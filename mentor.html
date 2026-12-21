@@ -53,6 +53,7 @@ details summary{cursor:pointer;font-weight:600;padding:10px 0}
 <button role="tab" data-t="enq" aria-selected="false">Enquiries<span class="n" id="nEnq"></span></button>
 <button role="tab" data-t="diag" aria-selected="false">Free test leads<span class="n" id="nDiag"></span></button>
 <button role="tab" data-t="wait" aria-selected="false">Waitlist<span class="n" id="nWait"></span></button>
+<button role="tab" data-t="fb" aria-selected="false">Feedback</button>
 <button role="tab" data-t="log" aria-selected="false">Call log</button>
 </div>
 <section id="t_call"></section>
@@ -60,6 +61,7 @@ details summary{cursor:pointer;font-weight:600;padding:10px 0}
 <section id="t_enq" class="hide"></section>
 <section id="t_diag" class="hide"></section>
 <section id="t_wait" class="hide"></section>
+<section id="t_fb" class="hide"></section>
 <section id="t_log" class="hide"></section>
 </div>
 </main>
@@ -68,7 +70,8 @@ const API='https://script.google.com/macros/s/AKfycbywKxmRZRDqnDciVl8X_gBXql0ngT
 const $=i=>document.getElementById(i);
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const call=o=>fetch(API,{method:'POST',body:JSON.stringify(Object.assign({pin:PIN},o))}).then(r=>r.json());
-let PIN='',ME='',D=null,filt={enq:'New',diag:'New'};
+let PIN='',ME='',D=null,MINE=false,filt={enq:'New',diag:'New'};
+const mine=s=>!MINE||String(s.mentor||'').toLowerCase().includes(ME.toLowerCase().split(/\s+/)[0]);
 const ph=p=>{p=String(p||'').replace(/\D/g,'');if(p.length===10)p='91'+p;return p};
 const waTo=(p,t)=>'https://wa.me/'+ph(p)+'?text='+encodeURIComponent(t);
 const first=n=>String(n||'').trim().split(/\s+/)[0]||'';
@@ -91,9 +94,9 @@ function template(s){
  return `Hi ${n}, ${ME} here. Good work this week. Keep the streak going!`;
 }
 function draw(){
- const c=D.call,need=c.filter(s=>s.why.length),fine=c.filter(s=>!s.why.length);
+ const c=D.call.filter(mine),need=c.filter(s=>s.why.length),fine=c.filter(s=>!s.why.length);
  $('nCall').textContent=need.length;
- $('t_call').innerHTML=(c.length?'':`<p class="card">No students yet. Add them in the <b>Students</b> tab of the admin sheet (roll number, PIN, name, programme, mentor, phone, Active = Yes).</p>`)+
+ $('t_call').innerHTML=`<label class="cb" style="display:flex;gap:8px;align-items:center;font-weight:600;margin-bottom:6px"><input type="checkbox" id="mineBox" style="width:auto;min-height:0"${MINE?' checked':''}> Show only my students (${esc(ME)})</label>`+(D.call.length?'':`<p class="card">No students yet. Add them in the <b>Students</b> tab of the admin sheet (roll number, PIN, name, programme, mentor, phone, Active = Yes).</p>`)+
   need.map(s=>studentRow(s)).join('')+(fine.length?`<details><summary>On track (${fine.length})</summary>${fine.map(s=>studentRow(s)).join('')}</details>`:'');
  const db=D.doubts||[],open=db.filter(x=>x.status!=='Answered'),done=db.filter(x=>x.status==='Answered');$('nDbt').textContent=open.length;
  $('t_dbt').innerHTML=(open.map(doubtRow).join('')||'<p class="muted">No doubts waiting.</p>')+(done.length?`<details><summary>Answered (${done.length})</summary>${done.map(doubtRow).join('')}</details>`:'');
@@ -103,7 +106,9 @@ function draw(){
  $('t_diag').innerHTML=filters('diag',['New','Called','Interested','Joined','Not interested','All'])+(dg.map(x=>leadRow('Diagnostic',x,`Score ${esc(x.total)}/15 (Eng ${esc(x.e)}, Quants ${esc(x.q)}, Reasoning ${esc(x.rs)}) · weak: ${esc(x.weak)}`,`${x.stage?x.stage+' · ':''}${x.exam?x.exam+' · ':''}Suggested: ${x.rec}`,['New','Called','Interested','Joined','Not interested'])).join('')||'<p class="muted">Nothing here.</p>');
  const W=D.wait,by={};W.forEach(x=>{(by[x.prog]=by[x.prog]||[]).push(x)});$('nWait').textContent=W.filter(x=>x.status==='Waiting').length;
  $('t_wait').innerHTML=Object.keys(by).map(p=>{const l=by[p],w=l.filter(x=>x.status==='Waiting');return `<div class="card" style="margin-bottom:14px"><h3 style="font-size:18px">${esc(p)}</h3><p class="muted" style="margin:4px 0 10px">${w.length} waiting · ${l.length} total</p><div class="acts"><button class="btn ghost sm" type="button" data-copy="${esc(w.map(x=>x.phone).join(', '))}">Copy waiting numbers</button></div>${l.map(x=>leadRow('Waitlist',x,'',x.exam,['Waiting','Informed','Joined'],`Hi ${first(x.name)}, good news! Admissions for the ${p} are open now. Reply here and we'll send you the joining link.`)).join('')}</div>`}).join('')||'<p class="muted">No one on the waitlist yet.</p>';
- $('t_log').innerHTML=D.calls.length?`<div class="tw"><table><thead><tr><th>When</th><th>Mentor</th><th>Who</th><th>Outcome</th><th>Note</th></tr></thead><tbody>${D.calls.map(x=>`<tr><td>${esc(x.when)}</td><td>${esc(x.mentor)}</td><td>${esc(x.name)} <span class="muted">${esc(x.who)}</span></td><td>${esc(x.outcome)}</td><td>${esc(x.note)}</td></tr>`).join('')}</tbody></table></div>`:'<p class="muted">No calls logged yet.</p>';
+ const F=D.feedback||{groups:[],comments:[]};$('t_fb').innerHTML=F.groups.length?`<div class="tw"><table><thead><tr><th>Programme</th><th>Responses</th><th>Average rating</th><th>Doubts cleared</th><th>Homework done</th></tr></thead><tbody>${F.groups.map(g=>`<tr><td>${esc(g.prog)}</td><td>${esc(g.n)}</td><td><b>${esc(g.avg)}</b> / 5</td><td>${esc(g.doubts)}%</td><td>${esc(g.hw)}%</td></tr>`).join('')}</tbody></table></div>${F.comments.length?'<h3 style="font-size:16px;margin:18px 0 4px">What students wrote</h3>'+F.comments.map(x=>`<div class="row"><div class="muted" style="font-size:13.5px">${esc(x.roll)} · ${esc(x.prog)} · rated ${esc(x.rating)}/5 · ${esc(x.when)}</div><div>${esc(x.comment)}</div></div>`).join(''):''}`:'<p class="muted">No feedback yet. Students send it once a month from their progress page.</p>';
+ const per={};D.calls.forEach(x=>{per[x.mentor]=(per[x.mentor]||0)+1});const perTxt=Object.keys(per).map(k=>`<span class="chip">${esc(k)}: ${per[k]}</span>`).join('');
+ $('t_log').innerHTML=D.calls.length?`<p style="margin:0 0 10px"><span class="muted" style="font-size:13.5px">Last ${D.calls.length} calls, by mentor: </span>${perTxt}</p>`+`<div class="tw"><table><thead><tr><th>When</th><th>Mentor</th><th>Who</th><th>Outcome</th><th>Note</th></tr></thead><tbody>${D.calls.map(x=>`<tr><td>${esc(x.when)}</td><td>${esc(x.mentor)}</td><td>${esc(x.name)} <span class="muted">${esc(x.who)}</span></td><td>${esc(x.outcome)}</td><td>${esc(x.note)}</td></tr>`).join('')}</tbody></table></div>`:'<p class="muted">No calls logged yet.</p>';
 }
 function filters(k,list){return `<div class="filters" data-f="${k}">${list.map(s=>`<button type="button" aria-pressed="${filt[k]===s}" data-s="${s}">${s}</button>`).join('')}</div>`}
 function studentRow(s){
@@ -124,7 +129,7 @@ document.addEventListener('click',e=>{
  const p=e.target.closest('[data-pic]');if(p){p.disabled=true;p.textContent='Loading…';call({type:'doubtPhoto',id:p.dataset.pic}).then(r=>{if(r.ok){const i=new Image();i.src=r.photo;i.alt='Photo sent with the doubt';i.style.cssText='max-width:100%;border:1px solid var(--line);border-radius:10px';p.replaceWith(i)}else{p.textContent='Photo not found'}}).catch(()=>{p.disabled=false;p.textContent='View photo'});return}
  const c=e.target.closest('[data-copy]');if(c){navigator.clipboard?.writeText(c.dataset.copy).then(()=>{c.textContent='Copied'})}
 });
-document.addEventListener('change',e=>{const s=e.target.closest('select[data-sheet]');if(!s)return;s.disabled=true;
+document.addEventListener('change',e=>{if(e.target.id==='mineBox'){MINE=e.target.checked;draw();return}const s=e.target.closest('select[data-sheet]');if(!s)return;s.disabled=true;
  call({type:'lead',sheet:s.dataset.sheet,row:s.dataset.row,status:s.value}).then(r=>{if(!r.ok)alertBox(s,'Not saved');else{const list=s.dataset.sheet==='Enquiries'?D.enq:s.dataset.sheet==='Diagnostic'?D.diag:D.wait;const it=list.find(x=>String(x.row)===s.dataset.row);if(it)it.status=s.value;flash(s)}}).catch(()=>alertBox(s,'Not saved')).finally(()=>{s.disabled=false})});
 document.addEventListener('keydown',e=>{const i=e.target.closest('input[data-note]');if(!i||e.key!=='Enter'||!i.value.trim())return;e.preventDefault();
  const sel=i.parentElement.querySelector('select');i.disabled=true;

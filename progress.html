@@ -78,8 +78,24 @@ td:first-child{white-space:nowrap}
 <button class="btn gold" id="dBtn" type="submit">Send to my mentor</button><p id="dMsg" role="status" style="margin:0"></p></form>
 <div class="card"><h3 class="sh">Your doubts</h3><div id="dList"></div></div>
 </section>
+<section class="grid two" id="mocks">
+<form class="card f" id="mf"><h3 class="sh" style="margin:0">Log an outside mock</h3>
+<label>Where did you take it?<select id="mSrc"><option>Oliveboard</option><option>Guidely</option><option>PracticeMock</option><option>Adda247</option><option>Testbook</option><option>Other</option></select></label>
+<label>Mock name<input id="mName" required maxlength="80" placeholder="e.g. IBPS PO Prelims Mock 12"></label>
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px"><label>Your score<input id="mScore" required type="number" step="0.01" inputmode="decimal"></label><label>Out of<input id="mMax" required type="number" min="1" step="0.01" inputmode="decimal"></label></div>
+<label>Date taken<input id="mDate" type="date"></label>
+<button class="btn gold" id="mBtn" type="submit">Save this mock</button><p id="mMsg" role="status" style="margin:0"></p></form>
+<div class="card"><h3 class="sh">Your outside mocks</h3><div id="mList"></div></div>
+</section>
+<section class="card" id="fbCard"><h3 class="sh">This month's feedback</h3>
+<form class="f" id="ff" style="max-width:560px">
+<label>How would you rate the programme this month?<select id="fRate"><option value="5">5 – Excellent</option><option value="4">4 – Good</option><option value="3">3 – Okay</option><option value="2">2 – Poor</option><option value="1">1 – Very poor</option></select></label>
+<label>Are your doubts getting cleared?<select id="fDoubt"><option>Yes</option><option>No</option></select></label>
+<label>Are you able to finish the homework?<select id="fHw"><option>Yes</option><option>No</option></select></label>
+<label>Anything we should change? (optional)<textarea id="fTxt" rows="2" maxlength="1000"></textarea></label>
+<div><button class="btn gold" id="fBtn" type="submit">Send feedback</button></div></form><p id="fMsg" role="status" style="margin:8px 0 0"></p></section>
 <section class="card"><h3 style="font-size:17px;margin-bottom:8px">All your tests</h3><div class="tw"><table><thead><tr><th>Week</th><th>Test</th><th>Score</th><th>%</th><th>Rank</th></tr></thead><tbody id="rows"></tbody></table></div></section>
-<p style="display:flex;gap:10px;flex-wrap:wrap"><a class="btn gold" id="ciLink" href="./#students">Do today's check-in</a><a class="btn ghost" href="#doubts">Ask a doubt</a><a class="btn wa" href="https://wa.me/916384053889?text=Hi%20Sir%2C%20I%20have%20a%20doubt.">Message my mentor</a></p>
+<p style="display:flex;gap:10px;flex-wrap:wrap"><a class="btn gold" id="ciLink" href="./#students">Do today's check-in</a><a class="btn ghost" href="#doubts">Ask a doubt</a><a class="btn ghost" href="#mocks">Log a mock</a><a class="btn ghost" href="plan.html">My study plan</a><a class="btn wa" href="https://wa.me/916384053889?text=Hi%20Sir%2C%20I%20have%20a%20doubt.">Message my mentor</a></p>
 </div>
 </main>
 <script>
@@ -87,7 +103,7 @@ const API='https://script.google.com/macros/s/AKfycbywKxmRZRDqnDciVl8X_gBXql0ngT
 const $=i=>document.getElementById(i);
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const call=o=>fetch(API,{method:'POST',body:JSON.stringify(o)}).then(r=>r.json());
-let AUTH=null;
+let AUTH=null,CUT=40;
 try{const r=localStorage.getItem('roll');if(r)$('lr').value=r}catch(e){}
 $('lf').addEventListener('submit',e=>{e.preventDefault();
  const roll=$('lr').value.trim().toUpperCase(),pin=$('lp').value.trim();
@@ -132,11 +148,16 @@ function show(d,roll){
  $('kStreakD').textContent=ds.best?('Best run '+ds.best+' day'+(ds.best>1?'s':'')+' · '+ds.total+' active day'+(ds.total>1?'s':'')+' in all'):'';
  const lb=d.board;if(lb&&lb.list&&lb.list.length){$('lbCard').classList.remove('hide');$('lbSub').textContent=lb.test+' · '+lb.size+' students in your batch took it';
   $('lbRows').innerHTML=lb.list.map(x=>'<tr'+(x.me?' class="me"':'')+'><td>'+esc(x.pos)+'</td><td>'+esc(x.roll)+(x.me?' (you)':'')+'</td><td>'+esc(x.pct)+'%</td></tr>').join('')}else $('lbCard').classList.add('hide');
- drawDoubts(d.doubts||[]);
+ drawDoubts(d.doubts||[]);drawMocks(d.mocks||[],d.cutoff);CUT=d.cutoff;
+ $('ff').classList.toggle('hide',!!d.fbDone);$('fMsg').className=d.fbDone?'ok':'';$('fMsg').textContent=d.fbDone?'Thank you. Your feedback for this month is in.':'';
  $('rows').innerHTML=w.slice().reverse().map(x=>'<tr><td>'+esc(x.date)+'</td><td>'+esc(x.test)+'</td><td>'+esc(x.score==null?'':x.score)+(x.max?' / '+esc(x.max):'')+'</td><td>'+(x.pct==null?'':esc(x.pct)+'%')+'</td><td>'+esc(x.rank)+(x.size?' / '+esc(x.size):'')+'</td></tr>').join('')||'<tr><td colspan="5" class="muted">No tests yet.</td></tr>';
  chart(w.filter(x=>x.pct!=null),d.cutoff);
 }
 function drawDoubts(L){$('dList').innerHTML=L.length?L.map(x=>'<div class="dq"><span class="chip '+(x.status==='Answered'?'good':'warn')+'">'+(x.status==='Answered'?'Answered':'Waiting for your mentor')+'</span><span class="muted" style="font-size:13px">'+esc(x.subject)+' · '+esc(x.when)+(x.photo?' · photo attached':'')+'</span><p>'+esc(x.text||'(photo only)')+'</p>'+(x.answer?'<div class="ans"><b>'+esc(x.by||'Mentor')+':</b> '+esc(x.answer)+'</div>':'')+'</div>').join(''):'<p class="muted" style="margin:0">No doubts yet. Ask one and your mentor answers it here.</p>'}
+function drawMocks(L,cut){$('mList').innerHTML=L.length?'<div class="tw"><table class="wk"><thead><tr><th>Mock</th><th>Score</th><th>%</th><th>Cut-off</th></tr></thead><tbody>'+L.slice().reverse().map(x=>'<tr><td>'+esc(x.name)+'<br><span class="muted" style="font-size:12.5px">'+esc(x.source)+' · '+esc(x.date)+'</span></td><td>'+esc(x.score)+' / '+esc(x.max)+'</td><td>'+esc(x.pct)+'%</td><td style="font-weight:400">'+(x.pct>=cut?'<span class="up">Cleared</span>':'<span class="down">Below</span>')+'</td></tr>').join('')+'</tbody></table></div>':'<p class="muted" style="margin:0">No outside mocks yet. Log each one so your mentor sees the full picture.</p>'}
+const post=(btn,msg,o,okText,after)=>{btn.disabled=true;msg.className='';msg.textContent='';return call(Object.assign({roll:AUTH.roll,pin:AUTH.pin},o)).then(r=>{if(!r.ok){msg.className='err';msg.textContent=r.err==='score'?'Check the score and the maximum marks.':r.err==='done'?'You have already sent feedback this month.':r.err==='bad'||r.err==='locked'?'Please log out and log in again.':'Could not save. Try again.';return}msg.className='ok';msg.textContent=okText;return after&&after()}).catch(()=>{msg.className='err';msg.textContent='Could not connect. Try again.'}).finally(()=>{btn.disabled=false})};
+$('mf').addEventListener('submit',e=>{e.preventDefault();if(!AUTH)return;post($('mBtn'),$('mMsg'),{type:'mock',source:$('mSrc').value,name:$('mName').value.trim(),score:$('mScore').value,max:$('mMax').value,date:$('mDate').value},'Saved.',()=>{$('mName').value='';$('mScore').value='';return call({type:'progress',roll:AUTH.roll,pin:AUTH.pin}).then(d=>{if(d.ok)drawMocks(d.mocks||[],d.cutoff)})})});
+$('ff').addEventListener('submit',e=>{e.preventDefault();if(!AUTH)return;post($('fBtn'),$('fMsg'),{type:'feedback',rating:$('fRate').value,doubts:$('fDoubt').value,homework:$('fHw').value,comment:$('fTxt').value.trim()},'Thank you. Your feedback for this month is in.',()=>{$('ff').classList.add('hide')})});
 function shrink(file){return new Promise((res,rej)=>{const img=new Image(),u=URL.createObjectURL(file);img.onload=()=>{let side=1100,q=.6,out='';for(let i=0;i<7;i++){const k=Math.min(1,side/Math.max(img.width,img.height)),c=document.createElement('canvas');c.width=Math.round(img.width*k);c.height=Math.round(img.height*k);const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);g.drawImage(img,0,0,c.width,c.height);out=c.toDataURL('image/jpeg',q);if(out.length<=135000)break;side=Math.round(side*.8);q=Math.max(.35,q-.07)}URL.revokeObjectURL(u);out.length<=135000?res(out):rej()};img.onerror=()=>{URL.revokeObjectURL(u);rej()};img.src=u})}
 $('df').addEventListener('submit',async e=>{e.preventDefault();if(!AUTH)return;const m=$('dMsg'),text=$('dTxt').value.trim(),f=$('dPic').files[0];m.className='';m.textContent='';
  if(!text&&!f){m.className='err';m.textContent='Type your doubt or add a photo.';return}

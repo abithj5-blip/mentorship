@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Which mentorship fits me? | Abith Sir English</title>
+<meta name="description" content="Answer five quick questions and find the bank exam mentorship programme that fits your stage: Beginners, Quants or English.">
+<link rel="canonical" href="https://mentorship.abithsirenglish.com/fit.html">
+<meta property="og:title" content="Which mentorship fits me? | Abith Sir English">
+<meta property="og:description" content="Five quick questions. Find the programme that fits your stage.">
+<meta property="og:image" content="https://mentorship.abithsirenglish.com/og.png">
+<link rel="icon" type="image/png" href="logo_gold.png">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@600;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="app.css">
+<style>
+main{max-width:720px}
+.q{margin-bottom:14px}.q legend{font-weight:700;padding:0;margin-bottom:8px;font-size:17px}
+.q{border:1px solid var(--line)}
+.opt{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border:1px solid var(--line);border-radius:10px;margin:6px 0;cursor:pointer;font-weight:400}
+.opt input{width:auto;min-height:0;margin-top:4px}
+.opt:has(input:checked){border-color:var(--gold);background:color-mix(in srgb,var(--gold) 14%,transparent)}
+.rec{border:2px solid var(--gold)}
+</style>
+</head>
+<body>
+<header class="top"><div class="in"><a href="./"><img src="logo_white.png" alt="" width="70" height="38">Which mentorship fits me?</a><a class="back" href="./">← Mentorship home</a></div></header>
+<main>
+<section id="quiz">
+<h1 style="font-size:clamp(26px,5vw,36px)">Find your programme in one minute</h1>
+<p class="muted">Five questions. No test, no marks.</p>
+<form id="qf"><div id="qs"></div><button class="btn gold" type="submit" style="width:100%">Show my programme</button><p id="qe" class="err" role="alert" style="margin-top:10px"></p></form>
+</section>
+<section id="result" class="hide grid"></section>
+</main>
+<script>
+const API='https://script.google.com/macros/s/AKfycbywKxmRZRDqnDciVl8X_gBXql0ngT0cAuBTuKYckuMNcGLroB_e4l1WZ_RcuIUkFTzB2Q/exec';
+const $=i=>document.getElementById(i);
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const Q=[
+['stage','Where are you in your preparation?',['I am just starting','I have written Prelims but not cleared it','I clear Prelims but miss Mains','I have cleared Mains at least once']],
+['weak','Which section costs you the most marks?',['English','Quants','Reasoning','All of them equally']],
+['time','How do you spend your day?',['Full time preparation','I have a job','I manage a home','I am in college']],
+['need','What do you need most right now?',['Someone to teach me from the basics','A daily plan and someone who checks on me','Speed and accuracy in one section','Mains-level practice and feedback']],
+['exam','Which exam are you aiming for first?',['IBPS PO / SBI PO','IBPS Clerk / SBI Clerk','IBPS RRB PO / RRB Clerk','Not decided yet']]
+];
+$('qs').innerHTML=Q.map(([k,t,o],i)=>`<fieldset class="card q"><legend>${i+1}. ${esc(t)}</legend>${o.map((x,j)=>`<label class="opt"><input type="radio" name="${k}" value="${j}"><span>${esc(x)}</span></label>`).join('')}</fieldset>`).join('');
+let P=[];fetch(API).then(r=>r.json()).then(d=>{if(Array.isArray(d))P=d}).catch(()=>{});
+const B='Beginners Guidance Programme',QN='Personal Mentorship Program for Quants',EN='Personal Mentorship Program for English';
+$('qf').addEventListener('submit',e=>{e.preventDefault();
+ const a={};for(const [k] of Q){const c=document.querySelector(`input[name=${k}]:checked`);if(!c){$('qe').textContent='Please answer all five questions.';return}a[k]=+c.value}
+ let rec,why;
+ if(a.stage===0||a.need===0){rec=B;why='You are building from the base. This programme gives you every beginner class in English, Aptitude and Reasoning, a schedule made for your day, and a mentor who follows up daily.'}
+ else if(a.weak===1||(a.need===2&&a.weak!==0)){rec=QN;why='Quants is where your marks are going. Velu Sir\'s programme starts with a weak-topic assessment, then daily homework, same-day doubt clearing and weekly sectional tests.'}
+ else if(a.weak===0&&a.stage>=2){rec=EN;why='You are at Mains level and English is holding your score down. This programme gives you 1-to-1 English mentoring with Abith Sir\'s team, tracked sectionals and a weekly report card.'}
+ else if(a.stage>=2&&a.need===3){rec=EN;why='You clear Prelims and need Mains-level practice with feedback. The English programme is built for Mains aspirants, with 1-to-1 mentoring and a weekly report card.'}
+ else{rec=B;why='You need a daily plan and steady follow-up across all three sections before going deep into one. This programme gives you the plan, the classes and a mentor who checks on you every day.'}
+ const p=P.find(x=>x.name===rec)||{};
+ const open=p.status==='Open'&&p.plan;
+ const ans=Q.map(([k,t,o])=>t+' '+o[a[k]]).join(' | ');
+ const batch=['Full Time Aspirants','Working Aspirants','Homemakers','Full Time Aspirants'][a.time];
+ const msg=`Hi Sir, the programme finder suggested the ${rec} for me. I would like to know more.`;
+ $('result').innerHTML=`<div class="card rec"><div class="muted" style="font-weight:600;font-size:13px;text-transform:uppercase;letter-spacing:.08em">The mentorship that fits you</div><h1 style="font-size:clamp(24px,5vw,32px);margin:6px 0 10px">${esc(rec)}</h1><p>${esc(why)}</p>
+ <p class="muted" style="margin:0 0 14px">${p.fee?esc(p.fee)+' for '+esc(p.dur)+' · ':''}Your batch type: <b>${esc(batch)}</b>${p.status?' · Admissions: '+esc(p.status.toLowerCase()):''}</p>
+ <div style="display:flex;gap:10px;flex-wrap:wrap">${open?`<a class="btn gold" href="${esc(p.plan)}" target="_blank" rel="noopener">Join now</a>`:''}<a class="btn wa" target="_blank" rel="noopener" href="https://wa.me/916384053889?text=${encodeURIComponent(msg)}">Talk to us on WhatsApp</a><a class="btn ghost" href="test.html">Take the free 15-minute test</a></div></div>
+ <form class="card f" id="lf"><h2 style="font-size:19px">${open?'Want a call before you join?':'Want us to tell you when the batch opens?'}</h2>
+ <label>Your name<input id="ln" required autocomplete="name"></label>
+ <label>Phone / WhatsApp number<input id="lp" required type="tel" inputmode="tel" pattern="[0-9+ ]{10,15}" autocomplete="tel"></label>
+ <button class="btn gold" type="submit">${open?'Ask for a call':'Add me to the waitlist'}</button>
+ <p class="muted" style="font-size:13px;margin:0">We use your number only to contact you about admissions. We never share it.</p><p id="lm" class="ok" role="status"></p></form>`;
+ $('quiz').classList.add('hide');$('result').classList.remove('hide');scrollTo(0,0);
+ $('lf').addEventListener('submit',ev=>{ev.preventDefault();const o=open?{type:'enquiry',name:$('ln').value.trim(),phone:$('lp').value.trim(),prog:rec,kind:batch,exam:Q[4][2][a.exam],msg:'From the programme finder. '+ans}:{type:'waitlist',name:$('ln').value.trim(),phone:$('lp').value.trim(),prog:rec,exam:Q[4][2][a.exam]};
+  fetch(API,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(o)}).catch(()=>{});
+  $('lm').textContent=open?'Thank you. Our team will call you soon.':'You are on the waitlist. We will message you on WhatsApp the day the batch opens.';ev.target.querySelector('button').disabled=true});
+});
+</script>
+<script defer src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "898c0ebd6bab481fbfb41888e32682ef"}'></script>
+</body>
+</html>

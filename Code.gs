@@ -91,6 +91,17 @@ function studentAuth(ss, d) {
   if (!s) { failed(key); return { err: 'bad' }; }
   return { s: s, r: r };
 }
+function fbRows(ss) {
+  return body(ss.getSheetByName('Feedback')).filter(function (x) { return x[1]; }).map(function (x) {
+    return { when: when(x[0]), roll: roll(x[1]), prog: txt(x[3]), rating: num(x[4]), doubts: /^y/i.test(x[5]), hw: /^y/i.test(x[6]), comment: txt(x[7]), month: txt(x[8]) };
+  });
+}
+function mockRows(ss, r) {
+  return body(ss.getSheetByName('Mocks')).filter(function (x) { return roll(x[1]) === r; }).map(function (x) {
+    const sc = num(x[5]), mx = num(x[6]);
+    return { date: txt(x[7]) || when(x[0]).slice(0, 10), source: txt(x[3]), name: txt(x[4]), score: sc, max: mx, pct: (sc != null && mx) ? Math.round(sc / mx * 1000) / 10 : null };
+  }).slice(-30);
+}
 function doubtRows(ss) {
   return body(ss.getSheetByName('Doubts')).map(function (d, i) {
     return { row: i + 2, when: when(d[0]), roll: roll(d[1]), name: txt(d[2]), subject: txt(d[3]), text: txt(d[4]), photo: /^y/i.test(d[5]),
@@ -135,7 +146,8 @@ function myProgress(ss, d) {
   return { ok: true, name: txt(s[2]), prog: txt(s[3]), mentor: txt(s[4]), batch: txt(s[5]), exam: txt(s[6]),
     cutoff: cut, weeks: weeks, days: dayStats(set), week: week, sections: sections,
     completion: comps.length ? comps[comps.length - 1] : null, clear: clear,
-    examDays: ex && ex >= today() ? Math.round((ex - today()) / 86400000) : null, mains: txt(s[11]), board: lb,
+    examDays: ex && ex >= today() ? Math.round((ex - today()) / 86400000) : null, mains: txt(s[11]), board: lb, mocks: mockRows(ss, r),
+    fbDone: fbRows(ss).some(function (x) { return x.roll === r && x.month === Utilities.formatDate(new Date(), TZ, 'yyyy-MM'); }),
     doubts: doubtRows(ss).filter(function (x) { return x.roll === r; }).reverse().slice(0, 20).map(function (x) { return { when: x.when, subject: x.subject, text: x.text, photo: x.photo, status: x.status, answer: x.answer, by: x.by }; }) };
 }
 function weekStats(ss, r, name, mine) {
@@ -193,7 +205,11 @@ function mentorView(ss) {
   }).reverse().slice(0, 60);
   const dbt = doubtRows(ss).reverse();
   const doubts = dbt.filter(function (x) { return x.status !== 'Answered'; }).concat(dbt.filter(function (x) { return x.status === 'Answered'; }).slice(0, 40));
-  return { ok: true, call: call, enq: enq, wait: wait, diag: diag, calls: calls, doubts: doubts, counts: { students: students.length } };
+  const fb = fbRows(ss), byP = {};
+  fb.forEach(function (x) { const k = x.prog || 'Other', o = byP[k] = byP[k] || { prog: k, n: 0, sum: 0, doubts: 0, hw: 0 }; o.n++; o.sum += x.rating || 0; if (x.doubts) o.doubts++; if (x.hw) o.hw++; });
+  const feedback = { groups: Object.keys(byP).map(function (k) { const o = byP[k]; return { prog: o.prog, n: o.n, avg: Math.round(o.sum / o.n * 10) / 10, doubts: Math.round(o.doubts / o.n * 100), hw: Math.round(o.hw / o.n * 100) }; }),
+    comments: fb.filter(function (x) { return x.comment; }).reverse().slice(0, 30).map(function (x) { return { when: x.when, roll: x.roll, prog: x.prog, rating: x.rating, comment: x.comment }; }) };
+  return { ok: true, call: call, enq: enq, wait: wait, diag: diag, calls: calls, doubts: doubts, feedback: feedback, counts: { students: students.length } };
 }
 
 /* ---------- write ---------- */
@@ -221,6 +237,22 @@ function doPost(e) {
         const b = photo.slice(23), parts = [id];
         for (let i = 0; i < b.length; i += 45000) parts.push('b:' + b.slice(i, i + 45000));
         ss.getSheetByName('DoubtPhotos').appendRow(parts);
+      }
+      return out({ ok: true });
+    }
+    if (d.type === 'mock' || d.type === 'feedback') {
+      const a = studentAuth(ss, d);
+      if (a.err) return out({ ok: false, err: a.err });
+      lock.waitLock(10000);
+      if (d.type === 'mock') {
+        const sc = num(d.score), mx = num(d.max);
+        if (sc == null || !mx || mx <= 0 || sc > mx || sc < -mx || !String(d.name || '').trim()) return out({ ok: false, err: 'score' });
+        ss.getSheetByName('Mocks').appendRow([t, a.r, clean(a.s[2], 100), clean(d.source, 40), clean(d.name, 80), sc, mx, clean(d.date, 12)]);
+      } else {
+        const r1 = parseInt(d.rating, 10), month = Utilities.formatDate(t, TZ, 'yyyy-MM');
+        if (!(r1 >= 1 && r1 <= 5)) return out({ ok: false, err: 'rating' });
+        if (fbRows(ss).some(function (x) { return x.roll === a.r && x.month === month; })) return out({ ok: false, err: 'done' });
+        ss.getSheetByName('Feedback').appendRow([t, a.r, clean(a.s[2], 100), clean(a.s[3], 100), r1, /^y/i.test(d.doubts) ? 'Yes' : 'No', /^y/i.test(d.homework) ? 'Yes' : 'No', clean(d.comment, 1000), month]);
       }
       return out({ ok: true });
     }
