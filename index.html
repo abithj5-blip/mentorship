@@ -194,7 +194,8 @@ details p{color:var(--mute);margin:10px 0 0;max-width:60em}
 <label>Hours studied<input id="ciHours" type="number" min="0" max="16" step="0.5" inputmode="decimal"></label>
 <label>Doubts for your mentor (optional)<textarea id="ciDoubt" rows="2"></textarea></label>
 <button class="btn gold" type="submit">Prepare WhatsApp update</button>
-<a class="btn ghost wa" id="ciOut" href="#">Open WhatsApp and send</a>
+<p id="ciNote" role="status" style="margin:0;font-weight:600;color:#1f8a55"></p>
+<a class="btn ghost wa" id="ciOut" href="#" target="_blank" rel="noopener">Open WhatsApp and send</a>
 </form>
 <div>
 <h3 style="font-size:20px">Your week</h3>
@@ -222,18 +223,20 @@ input,select,textarea{font:16px Inter,sans-serif;padding:12px;border-radius:10px
 <section class="sec" id="enquire"><div class="wrap enq">
 <div class="contact">
 <h2>Ask before you join</h2>
-<p class="lead">Fill this in and your message opens in WhatsApp, ready to send. Or call us directly.</p>
+<p class="lead">Fill this in and our team gets your details straight away. You can also send it on WhatsApp, or call us directly.</p>
 <p>Call or WhatsApp: <b>88389 00250</b></p><p>Call or WhatsApp: <b>82204 45281</b></p>
 <p style="font-size:15px;color:var(--mute)">Telegram: @Martinluther5 · abithsirenglish.com</p>
 </div>
 <form id="enqForm" class="f">
 <label>Your name<input id="fName" required autocomplete="name"></label>
 <label>Programme<select id="fProg"></select></label>
+<label>Phone / WhatsApp number<input id="fPhone" type="tel" inputmode="tel" autocomplete="tel" required></label>
 <label>You are a<select id="fType"><option>Full Time Aspirant</option><option>Working Aspirant</option><option>Homemaker</option><option>College student</option></select></label>
 <label>Exam you are preparing for<input id="fExam" placeholder="e.g. IBPS PO, SBI Clerk, RRB PO"></label>
 <label>Question (optional)<textarea id="fMsg" rows="3"></textarea></label>
 <button class="btn gold" type="submit">Prepare WhatsApp message</button>
-<a class="btn ghost wa" id="waOut" href="#">Open WhatsApp and send</a>
+<p id="enqNote" role="status" style="margin:0;font-weight:600;color:#1f8a55"></p>
+<a class="btn ghost wa" id="waOut" href="#" target="_blank" rel="noopener">Open WhatsApp and send</a>
 </form>
 </div></section>
 
@@ -247,7 +250,7 @@ footer b{color:#fff}
 <script>
 {
 const S='https://abithsirenglish.com';
-const P=[
+let P=[
  {id:'qa',name:'Personal Mentorship Program for Quants',short:'Quants',open:true,who:'For aspirants who lose marks in Quants and want Mains-level speed',fee:'₹3,600',dur:'6 months',forW:'Prelims and Mains',
   tags:['Educator: Velu Sir','60 seats only','4 courses'],
   pts:['Weak-topic assessment when you join','Daily homework and same-day doubt clearing','Weekly sectional tests with mark review','4 courses: Quants Test Batch, Complete DI Course, Beginners Quants Course, SBI PO/Clerk PDF Course'],
@@ -274,9 +277,11 @@ const F=[
  ['Can I join more than one programme?','Yes. Many students take the Beginners Guidance Programme and add Quants later.'],
  ['Admissions are closed for my programme. What now?','Call or WhatsApp us and we will tell you when the next batch opens.']
 ];
+const API='https://script.google.com/macros/s/AKfycbywKxmRZRDqnDciVl8X_gBXql0ngT0cAuBTuKYckuMNcGLroB_e4l1WZ_RcuIUkFTzB2Q/exec';
 const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const wa=t=>'https://wa.me/918838900250?text='+encodeURIComponent(t);
 const $=id=>document.getElementById(id);
+function render(){
 $('progGrid').innerHTML=P.map(p=>p.soon?`<article class="prog"><div class="status soon">● Batch coming soon · ${esc(p.short)}</div><h3>${esc(p.name)}</h3><div class="who">The new batch is coming soon.</div><a class="btn ghost" href="${wa('Hi Sir, please tell me when the '+p.name+' batch opens.')}" target="_blank" rel="noopener">Notify me on WhatsApp</a></article>`:`<article class="prog">
 <div class="status ${p.open?'open':'shut'}">● Admissions ${p.open?'open':'closed'} · ${esc(p.short)}</div>
 <h3>${esc(p.name)}</h3><div class="who">${esc(p.who)}</div>
@@ -290,13 +295,21 @@ $('feeRows').innerHTML=P.map(p=>p.soon?`<tr><td><b>${esc(p.short)}</b></td><td>C
 $('faqList').innerHTML=F.map(([q,a])=>`<details><summary>${esc(q)}</summary><p>${esc(a)}</p></details>`).join('');
 $('courseLinks').innerHTML=P.map(p=>`<a href="${p.course}" target="_blank" rel="noopener"><small>${esc(p.short)}</small><b>${esc(p.name)}</b><span>Open my course →</span></a>`).join('');
 const opts=P.map(p=>`<option>${esc(p.name)}</option>`).join('');$('fProg').innerHTML=opts;$('ciProg').innerHTML=opts;
+}
+render();
+fetch(API).then(r=>r.json()).then(d=>{if(Array.isArray(d)&&d.length){P=d.map(x=>({...x,open:x.status==='Open',soon:x.status==='Coming soon',tags:x.tags||[],pts:x.pts||[]}));render();}}).catch(()=>{});
+const save=o=>fetch(API,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(o)}).catch(()=>{});
 const v=id=>$(id).value.trim();
 $('enqForm').addEventListener('submit',e=>{e.preventDefault();
  const t=`Hi Sir, I am ${v('fName')} (${v('fType')}).\nI want to join: ${v('fProg')}.`+(v('fExam')?`\nPreparing for: ${v('fExam')}.`:'')+(v('fMsg')?`\n${v('fMsg')}`:'');
- const o=$('waOut');o.href=wa(t);o.style.display='inline-flex';o.focus();});
+ save({type:'enquiry',name:v('fName'),phone:v('fPhone'),prog:v('fProg'),kind:v('fType'),exam:v('fExam'),msg:v('fMsg')});
+ $('enqNote').textContent='Thank you! We have your enquiry and will contact you soon. You can also send it on WhatsApp below.';
+ const o=$('waOut');o.href=wa(t+`\nPhone: ${v('fPhone')}`);o.style.display='inline-flex';o.focus();});
 $('ciForm').addEventListener('submit',e=>{e.preventDefault();
  const d=new Date().toLocaleDateString('en-IN',{day:'numeric',month:'short'});
  const t=`Daily check-in, ${d}\nName: ${v('ciName')}\nProgramme: ${v('ciProg')}\nClass: ${$('ciClass').checked?'Attended':'Missed'}\nQuiz: ${$('ciQuiz').checked?'Done':'Not done'}`+(v('ciScore')?`\nScore: ${v('ciScore')}`:'')+(v('ciHours')?`\nHours studied: ${v('ciHours')}`:'')+(v('ciDoubt')?`\nDoubts: ${v('ciDoubt')}`:'');
+ save({type:'checkin',name:v('ciName'),prog:v('ciProg'),cls:$('ciClass').checked?'Yes':'No',quiz:$('ciQuiz').checked?'Yes':'No',score:v('ciScore'),hours:v('ciHours'),doubt:v('ciDoubt')});
+ $('ciNote').textContent='Check-in saved. Send it to your mentor on WhatsApp too.';
  const o=$('ciOut');o.href=wa(t);o.style.display='inline-flex';o.focus();});
 }
 </script>
