@@ -37,12 +37,15 @@ function doGet() {
 }
 
 function progressRows(ss) {
-  return body(ss.getSheetByName('Progress')).filter(function (r) { return r[0]; }).map(function (r) {
+  const rows = body(ss.getSheetByName('Progress')).filter(function (r) { return r[0]; }).map(function (r) {
     const s = num(r[3]), mx = num(r[4]);
     return { roll: roll(r[0]), d: day(r[1]), date: txt(r[1]), test: txt(r[2]), score: s, max: mx,
       pct: (s != null && mx) ? Math.round(s / mx * 1000) / 10 : null, rank: txt(r[5]), size: txt(r[6]),
       att: num(r[7]), quiz: txt(r[8]), track: txt(r[9]), next: txt(r[10]), revise: txt(r[11]), note: txt(r[12]) };
-  }).sort(function (a, b) { return (a.d || 0) - (b.d || 0); });
+  });
+  const seen = {};
+  rows.forEach(function (p) { if (p.d) seen[p.roll] = p.d; else p.d = seen[p.roll] || 0; });
+  return rows.map(function (p, i) { p.i = i; return p; }).sort(function (a, b) { return (a.d - b.d) || (a.i - b.i); });
 }
 function checkinDays(ss) {
   const byRoll = {}, byName = {};
@@ -75,7 +78,7 @@ function myProgress(ss, d) {
   if (tries(key) >= 5) return { ok: false, err: 'locked' };
   const s = studentByLogin(ss, r, d.pin);
   if (!s) { failed(key); return { ok: false, err: 'bad' }; }
-  const weeks = progressRows(ss).filter(function (p) { return p.roll === r; }).map(function (p) { delete p.d; delete p.roll; return p; });
+  const weeks = progressRows(ss).filter(function (p) { return p.roll === r; }).map(function (p) { delete p.d; delete p.i; delete p.roll; return p; });
   const ck = checkinDays(ss);
   const set = Object.assign({}, ck.byName[String(s[2]).trim().toLowerCase()] || {}, ck.byRoll[r] || {});
   return { ok: true, name: txt(s[2]), prog: txt(s[3]), mentor: txt(s[4]), batch: txt(s[5]), exam: txt(s[6]),
