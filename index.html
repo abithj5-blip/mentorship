@@ -244,7 +244,7 @@ input,select,textarea{font:16px Inter,sans-serif;padding:12px;border-radius:10px
 <div class="contact">
 <h2 data-ta="சேருவதற்கு முன் கேளுங்கள்">Ask before you join</h2>
 <p class="lead" data-ta="இதை நிரப்பினால் உங்கள் விவரங்கள் உடனே எங்கள் குழுவுக்குக் கிடைக்கும். வாட்ஸ்அப்பிலும் அனுப்பலாம், அல்லது நேரடியாக அழைக்கலாம்.">Fill this in and our team gets your details straight away. You can also send it on WhatsApp, or call us directly.</p>
-<p><span data-ta="அழைக்க / வாட்ஸ்அப்:">Call or WhatsApp:</span> <b>88389 00250</b></p><p><span data-ta="அழைக்க / வாட்ஸ்அப்:">Call or WhatsApp:</span> <b>82204 45281</b></p>
+<p><span data-ta="அழைக்க / வாட்ஸ்அப்:">Call or WhatsApp:</span> <b>63840 53889</b></p><p><span data-ta="அழைக்க / வாட்ஸ்அப்:">Call or WhatsApp:</span> <b>82204 45281</b></p>
 <p style="font-size:15px;color:var(--mute)">Telegram: @Martinluther5 · abithsirenglish.com</p>
 </div>
 <form id="enqForm" class="f">
@@ -266,8 +266,8 @@ footer{background:var(--navy);color:#c9d4ea;padding:30px 0;font-size:14px}
 footer .wrap{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap}
 footer b{color:#fff}
 </style>
-<a class="waf" id="waFloat" href="https://wa.me/918838900250" target="_blank" rel="noopener" aria-label="Chat with us on WhatsApp"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.5 8.5 0 0 1-12.6 7.4L3 20.5l1.6-5.2A8.5 8.5 0 1 1 21 11.5z"/></svg><span data-ta="வாட்ஸ்அப்பில் பேசுங்கள்">Chat on WhatsApp</span></a>
-<footer><div class="wrap"><img src="logo_gold.png" alt="Abith Sir English" width="110" height="60" style="height:56px;width:auto"><span>© 2026 <b>Bounce and Rise 369 Private Limited</b> · Abith Sir English</span><span>88389 00250 · 82204 45281 · abithsirenglish.com · <a href="mentor.html" style="color:#c9d4ea">Mentor login</a></span></div></footer>
+<a class="waf" id="waFloat" href="https://wa.me/916384053889" target="_blank" rel="noopener" aria-label="Chat with us on WhatsApp"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.5 8.5 0 0 1-12.6 7.4L3 20.5l1.6-5.2A8.5 8.5 0 1 1 21 11.5z"/></svg><span data-ta="வாட்ஸ்அப்பில் பேசுங்கள்">Chat on WhatsApp</span></a>
+<footer><div class="wrap"><img src="logo_gold.png" alt="Abith Sir English" width="110" height="60" style="height:56px;width:auto"><span>© 2026 <b>Bounce and Rise 369 Private Limited</b> · Abith Sir English</span><span>63840 53889 · 82204 45281 · abithsirenglish.com · <a href="mentor.html" style="color:#c9d4ea">Mentor login</a></span></div></footer>
 
 <script>
 {
@@ -312,7 +312,7 @@ const FT=[
 ];
 const API='https://script.google.com/macros/s/AKfycbywKxmRZRDqnDciVl8X_gBXql0ngT0cAuBTuKYckuMNcGLroB_e4l1WZ_RcuIUkFTzB2Q/exec';
 const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
-const wa=t=>'https://wa.me/918838900250?text='+encodeURIComponent(t);
+const wa=t=>'https://wa.me/916384053889?text='+encodeURIComponent(t);
 const $=id=>document.getElementById(id);
 function render(){
 $('progGrid').innerHTML=P.map(p=>p.soon?`<article class="prog"><div class="status soon">● ${L('Batch coming soon','புதிய பேட்ச் விரைவில்')} · ${esc(p.short)}</div><h3>${esc(p.name)}</h3><div class="who">${L('The new batch is coming soon.','புதிய பேட்ச் விரைவில் தொடங்கும்.')}</div><button class="btn ghost" type="button" data-wl="${esc(p.name)}">${L('Join the waitlist','காத்திருப்புப் பட்டியலில் சேருங்கள்')}</button><form class="wl" hidden><input name="n" required placeholder="${L('Your name','உங்கள் பெயர்')}" autocomplete="name"><input name="p" required type="tel" inputmode="tel" pattern="[0-9+ ]{10,15}" placeholder="${L('Phone / WhatsApp','போன் / வாட்ஸ்அப்')}" autocomplete="tel"><button class="btn gold" type="submit">${L('Add me','என்னைச் சேருங்கள்')}</button></form></article>`:`<article class="prog">
