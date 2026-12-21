@@ -93,7 +93,7 @@ function studentAuth(ss, d) {
 }
 function fbRows(ss) {
   return body(ss.getSheetByName('Feedback')).filter(function (x) { return x[1]; }).map(function (x) {
-    return { when: when(x[0]), roll: roll(x[1]), prog: txt(x[3]), rating: num(x[4]), doubts: /^y/i.test(x[5]), hw: /^y/i.test(x[6]), comment: txt(x[7]), month: txt(x[8]) };
+    return { when: when(x[0]), roll: roll(x[1]), prog: txt(x[3]), rating: num(x[4]), doubts: /^y/i.test(x[5]), hw: /^y/i.test(x[6]), comment: txt(x[7]), month: x[0] instanceof Date ? Utilities.formatDate(x[0], TZ, 'yyyy-MM') : txt(x[8]) };
   });
 }
 function mockRows(ss, r) {
