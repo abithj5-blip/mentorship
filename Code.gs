@@ -1,0 +1,171 @@
+const SS_ID = '1-DOu6rwJs5j0ptfE-N7w48gUazOymsyxBcjwXs_sG4Q';
+const TZ = 'Asia/Kolkata';
+function book() { return SpreadsheetApp.openById(SS_ID); }
+function clean(v, max) { v = String(v == null ? '' : v).slice(0, max || 500); return /^[=+\-@]/.test(v) ? "'" + v : v; }
+function split(v) { return String(v || '').split('|').map(function (s) { return s.trim(); }).filter(String); }
+function out(o) { return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON); }
+function body(sh) { const v = sh.getDataRange().getValues(); v.shift(); return v; }
+function txt(v) { return v instanceof Date ? Utilities.formatDate(v, TZ, 'dd-MM-yyyy') : String(v == null ? '' : v).trim(); }
+function when(v) { return v instanceof Date ? Utilities.formatDate(v, TZ, 'dd-MM-yyyy hh:mm a') : String(v || ''); }
+function day(v) {
+  if (v instanceof Date) { const k = Utilities.formatDate(v, TZ, 'yyyy-MM-dd').split('-'); return Date.UTC(+k[0], +k[1] - 1, +k[2]); }
+  const m = String(v || '').match(/(\d{1,2})[-\/.](\d{1,2})[-\/.](\d{4})/);
+  return m ? Date.UTC(+m[3], +m[2] - 1, +m[1]) : null;
+}
+function num(v) { const n = parseFloat(String(v).replace(/[^0-9.\-]/g, '')); return isNaN(n) ? null : n; }
+function roll(v) { return String(v || '').trim().toUpperCase(); }
+function settings(ss) {
+  const m = {};
+  body(ss.getSheetByName('Settings')).forEach(function (r) { m[String(r[0]).trim()] = String(r[1]).trim(); });
+  return m;
+}
+function tries(key) { return Number(CacheService.getScriptCache().get('f_' + key) || 0); }
+function failed(key) { const c = CacheService.getScriptCache(); c.put('f_' + key, String(tries(key) + 1), 900); }
+function mentorOk(ss, pin) {
+  if (tries('mentor') >= 10) return 'locked';
+  if (String(pin || '').trim() && String(pin).trim() === settings(ss)['Mentor PIN']) return 'ok';
+  failed('mentor'); return 'bad';
+}
+
+/* ---------- read ---------- */
+function doGet() {
+  const rows = book().getSheetByName('Programmes').getDataRange().getDisplayValues();
+  rows.shift();
+  return out(rows.filter(function (r) { return r[0] && String(r[11]).toLowerCase() !== 'no'; }).map(function (r) {
+    return { name: r[0], short: r[1], status: r[2], fee: r[3], dur: r[4], who: r[5], forW: r[6], tags: split(r[7]), pts: split(r[8]), plan: r[9], course: r[10] };
+  }));
+}
+
+function progressRows(ss) {
+  return body(ss.getSheetByName('Progress')).filter(function (r) { return r[0]; }).map(function (r) {
+    const s = num(r[3]), mx = num(r[4]);
+    return { roll: roll(r[0]), d: day(r[1]), date: txt(r[1]), test: txt(r[2]), score: s, max: mx,
+      pct: (s != null && mx) ? Math.round(s / mx * 1000) / 10 : null, rank: txt(r[5]), size: txt(r[6]),
+      att: num(r[7]), quiz: txt(r[8]), track: txt(r[9]), next: txt(r[10]), revise: txt(r[11]), note: txt(r[12]) };
+  }).sort(function (a, b) { return (a.d || 0) - (b.d || 0); });
+}
+function checkinDays(ss) {
+  const byRoll = {}, byName = {};
+  body(ss.getSheetByName('Checkins')).forEach(function (r) {
+    const d = day(r[0]); if (!d) return;
+    const k = roll(r[8]), n = String(r[1] || '').trim().toLowerCase();
+    if (k) (byRoll[k] = byRoll[k] || {})[d] = 1;
+    if (n) (byName[n] = byName[n] || {})[d] = 1;
+  });
+  return { byRoll: byRoll, byName: byName };
+}
+function today() { return day(new Date()); }
+function dayStats(set) {
+  set = set || {};
+  const t = today(), D = 86400000, last14 = [];
+  for (let i = 13; i >= 0; i--) last14.push(!!set[t - i * D]);
+  let streak = 0, start = set[t] ? t : t - D;
+  while (set[start - streak * D]) streak++;
+  const keys = Object.keys(set).map(Number).sort(function (a, b) { return b - a; });
+  return { last14: last14, streak: streak, lastDays: keys.length ? Math.round((t - keys[0]) / D) : null };
+}
+function studentByLogin(ss, r, pin) {
+  return body(ss.getSheetByName('Students')).filter(function (s) {
+    return roll(s[0]) === r && String(s[1]).trim() === String(pin).trim() && String(s[8]).toLowerCase() !== 'no';
+  })[0];
+}
+function myProgress(ss, d) {
+  const r = roll(d.roll), key = 'p_' + r;
+  if (!r || !d.pin) return { ok: false, err: 'missing' };
+  if (tries(key) >= 5) return { ok: false, err: 'locked' };
+  const s = studentByLogin(ss, r, d.pin);
+  if (!s) { failed(key); return { ok: false, err: 'bad' }; }
+  const weeks = progressRows(ss).filter(function (p) { return p.roll === r; }).map(function (p) { delete p.d; delete p.roll; return p; });
+  const ck = checkinDays(ss);
+  const set = Object.assign({}, ck.byName[String(s[2]).trim().toLowerCase()] || {}, ck.byRoll[r] || {});
+  return { ok: true, name: txt(s[2]), prog: txt(s[3]), mentor: txt(s[4]), batch: txt(s[5]), exam: txt(s[6]),
+    cutoff: num(s[9]) || num(settings(ss)['Default cut-off %']) || 40, weeks: weeks, days: dayStats(set) };
+}
+
+function mentorView(ss) {
+  const st = settings(ss);
+  const cutDef = num(st['Default cut-off %']) || 40, silent = num(st['Silent after (days)']) || 2,
+    drop = num(st['Score drop flag (points)']) || 10, lowAtt = num(st['Low attendance %']) || 70;
+  const prog = progressRows(ss), ck = checkinDays(ss);
+  const students = body(ss.getSheetByName('Students')).filter(function (s) { return s[0] && String(s[8]).toLowerCase() !== 'no'; });
+  const call = students.map(function (s) {
+    const r = roll(s[0]);
+    const mine = prog.filter(function (p) { return p.roll === r && p.pct != null; });
+    const last = mine[mine.length - 1], prev = mine[mine.length - 2];
+    const set = Object.assign({}, ck.byName[String(s[2]).trim().toLowerCase()] || {}, ck.byRoll[r] || {});
+    const ds = dayStats(set), cut = num(s[9]) || cutDef, why = [];
+    let u = 0;
+    if (ds.lastDays == null) { why.push('Never checked in'); u += 5; }
+    else if (ds.lastDays >= silent) { why.push('Silent for ' + ds.lastDays + ' days'); u += Math.min(ds.lastDays, 10) * 2; }
+    if (last && last.pct < cut) { why.push('Below cut-off: ' + last.pct + '% (cut-off ' + cut + '%)'); u += 4; }
+    if (last && prev && prev.pct - last.pct >= drop) { why.push('Score fell ' + Math.round((prev.pct - last.pct) * 10) / 10 + ' points'); u += 3; }
+    const att = last ? last.att : null;
+    if (att != null && att < lowAtt) { why.push('Attendance ' + att + '%'); u += 2; }
+    return { roll: r, name: txt(s[2]), prog: txt(s[3]), mentor: txt(s[4]), batch: txt(s[5]), phone: txt(s[7]),
+      pct: last ? last.pct : null, test: last ? last.test : '', streak: ds.streak, lastDays: ds.lastDays, why: why, u: u };
+  }).sort(function (a, b) { return b.u - a.u; });
+  const enq = body(ss.getSheetByName('Enquiries')).map(function (r, i) {
+    return { row: i + 2, when: when(r[0]), name: txt(r[1]), phone: txt(r[2]), prog: txt(r[3]), kind: txt(r[4]), exam: txt(r[5]), msg: txt(r[6]), status: txt(r[7]) || 'New', notes: txt(r[9]) };
+  }).filter(function (e) { return e.name || e.phone; }).reverse().slice(0, 300);
+  const wait = body(ss.getSheetByName('Waitlist')).map(function (r, i) {
+    return { row: i + 2, when: when(r[0]), name: txt(r[1]), phone: txt(r[2]), prog: txt(r[3]), exam: txt(r[4]), status: txt(r[5]) || 'Waiting' };
+  }).filter(function (e) { return e.phone; }).reverse();
+  const diag = body(ss.getSheetByName('Diagnostic')).map(function (r, i) {
+    return { row: i + 2, when: when(r[0]), name: txt(r[1]), phone: txt(r[2]), exam: txt(r[3]), stage: txt(r[4]), e: txt(r[5]), q: txt(r[6]), rs: txt(r[7]), total: txt(r[8]), weak: txt(r[9]), rec: txt(r[10]), status: txt(r[11]) || 'New' };
+  }).filter(function (e) { return e.phone; }).reverse().slice(0, 300);
+  const calls = body(ss.getSheetByName('CallLog')).map(function (r) {
+    return { when: when(r[0]), mentor: txt(r[1]), who: txt(r[2]), name: txt(r[3]), outcome: txt(r[4]), note: txt(r[5]) };
+  }).reverse().slice(0, 60);
+  return { ok: true, call: call, enq: enq, wait: wait, diag: diag, calls: calls, counts: { students: students.length } };
+}
+
+/* ---------- write ---------- */
+const LEAD = { Enquiries: { status: 8, time: 9, notes: 10 }, Diagnostic: { status: 12 }, Waitlist: { status: 6 } };
+const OK_STATUS = ['New', 'Called', 'Interested', 'Joined', 'Not interested', 'Waiting', 'Informed'];
+
+function doPost(e) {
+  let d;
+  try { d = JSON.parse(e.postData.contents); } catch (x) { return out({ ok: false, err: 'bad json' }); }
+  const ss = book(), t = new Date();
+  const lock = LockService.getScriptLock();
+  try {
+    if (d.type === 'progress') return out(myProgress(ss, d));
+    if (d.type === 'mentor' || d.type === 'lead' || d.type === 'call') {
+      const m = mentorOk(ss, d.pin);
+      if (m !== 'ok') return out({ ok: false, err: m });
+      if (d.type === 'mentor') return out(mentorView(ss));
+      lock.waitLock(10000);
+      if (d.type === 'lead') {
+        const cfg = LEAD[d.sheet], sh = cfg && ss.getSheetByName(d.sheet), row = parseInt(d.row, 10);
+        if (!cfg || !(row >= 2 && row <= sh.getLastRow()) || OK_STATUS.indexOf(d.status) < 0) return out({ ok: false, err: 'bad lead' });
+        sh.getRange(row, cfg.status).setValue(d.status);
+        if (cfg.time) sh.getRange(row, cfg.time).setValue(t);
+        if (cfg.notes && d.note) {
+          const c = sh.getRange(row, cfg.notes), old = String(c.getValue() || '');
+          c.setValue(clean((old ? old + ' | ' : '') + Utilities.formatDate(t, TZ, 'dd-MM') + ': ' + d.note, 2000));
+        }
+        return out({ ok: true });
+      }
+      ss.getSheetByName('CallLog').appendRow([t, clean(d.mentor, 60), clean(d.who, 40), clean(d.name, 100), clean(d.outcome, 60), clean(d.note, 1000)]);
+      return out({ ok: true });
+    }
+    lock.waitLock(10000);
+    if (d.type === 'enquiry') {
+      ss.getSheetByName('Enquiries').appendRow([t, clean(d.name, 100), clean(d.phone, 20), clean(d.prog, 100), clean(d.kind, 50), clean(d.exam, 100), clean(d.msg), 'New']);
+    } else if (d.type === 'checkin') {
+      ss.getSheetByName('Checkins').appendRow([t, clean(d.name, 100), clean(d.prog, 100), clean(d.cls, 10), clean(d.quiz, 10), clean(d.score, 20), clean(d.hours, 10), clean(d.doubt), clean(roll(d.roll), 20)]);
+    } else if (d.type === 'waitlist') {
+      ss.getSheetByName('Waitlist').appendRow([t, clean(d.name, 100), clean(d.phone, 20), clean(d.prog, 100), clean(d.exam, 100), 'Waiting']);
+    } else if (d.type === 'diagnostic') {
+      const n = function (v) { const x = parseInt(v, 10); return x >= 0 && x <= 5 ? x : ''; };
+      const e1 = n(d.e), q1 = n(d.q), r1 = n(d.r);
+      ss.getSheetByName('Diagnostic').appendRow([t, clean(d.name, 100), clean(d.phone, 20), clean(d.exam, 100), clean(d.stage, 40), e1, q1, r1,
+        (e1 === '' || q1 === '' || r1 === '') ? '' : e1 + q1 + r1, clean(d.weak, 60), clean(d.rec, 100), 'New']);
+    } else {
+      return out({ ok: false, err: 'unknown type' });
+    }
+    return out({ ok: true });
+  } finally {
+    try { lock.releaseLock(); } catch (x) {}
+  }
+}

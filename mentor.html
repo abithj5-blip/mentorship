@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mentor desk | Abith Sir English mentorship</title>
+<meta name="robots" content="noindex, nofollow">
+<link rel="icon" type="image/png" href="logo_gold.png">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@600;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="app.css">
+<style>
+.login{max-width:420px;margin:30px auto}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;border-bottom:1px solid var(--line);margin:18px 0}
+.tabs button{background:none;border:0;border-bottom:3px solid transparent;padding:10px 12px;font:600 15px Inter,sans-serif;color:var(--mute);cursor:pointer}
+.tabs button[aria-selected=true]{color:var(--ink);border-color:var(--gold)}
+.tabs .n{display:inline-block;min-width:22px;padding:0 6px;border-radius:11px;background:var(--line);font-size:12px;margin-left:4px;color:var(--ink)}
+.row{display:grid;gap:8px;padding:14px 0;border-bottom:1px solid var(--line)}
+.row h3{font-size:16.5px}
+.acts{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.acts select,.acts input{min-height:38px;width:auto;font-size:14px;padding:4px 10px}
+.acts input{flex:1;min-width:160px}
+.lg{display:none;gap:8px;flex-wrap:wrap}
+.lg.on{display:flex}
+.filters{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:6px}
+.filters button{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:20px;padding:5px 12px;font:600 13px Inter,sans-serif;cursor:pointer}
+.filters button[aria-pressed=true]{background:var(--gold);color:#0b2a5b;border-color:var(--gold)}
+.sum{display:flex;gap:10px;flex-wrap:wrap}
+details summary{cursor:pointer;font-weight:600;padding:10px 0}
+</style>
+</head>
+<body>
+<header class="top"><div class="in"><a href="./"><img src="logo_white.png" alt="" width="70" height="38">Mentor desk</a><span class="back" id="who"></span></div></header>
+<main>
+<section id="loginBox" class="card login">
+<h1 style="font-size:26px">Mentor desk</h1>
+<p class="muted">For Abith Sir's mentors only.</p>
+<form id="lf" class="f">
+<label>Your name<input id="mn" required autocomplete="name" placeholder="e.g. Keerthana Mam"></label>
+<label>Mentor PIN<input id="mp" required type="password" inputmode="numeric" autocomplete="current-password" maxlength="12"></label>
+<button class="btn gold" id="lb" type="submit">Open the desk</button>
+<p id="le" class="err" role="alert"></p>
+</form>
+</section>
+
+<div id="desk" class="hide">
+<div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
+<h1 style="font-size:clamp(24px,4vw,32px)" id="hello"></h1>
+<div class="acts"><button class="btn ghost sm" id="refresh" type="button">Refresh</button><button class="btn ghost sm" id="out" type="button">Log out</button></div>
+</div>
+<div class="tabs" role="tablist">
+<button role="tab" data-t="call" aria-selected="true">Call today<span class="n" id="nCall"></span></button>
+<button role="tab" data-t="enq" aria-selected="false">Enquiries<span class="n" id="nEnq"></span></button>
+<button role="tab" data-t="diag" aria-selected="false">Free test leads<span class="n" id="nDiag"></span></button>
+<button role="tab" data-t="wait" aria-selected="false">Waitlist<span class="n" id="nWait"></span></button>
+<button role="tab" data-t="log" aria-selected="false">Call log</button>
+</div>
+<section id="t_call"></section>
+<section id="t_enq" class="hide"></section>
+<section id="t_diag" class="hide"></section>
+<section id="t_wait" class="hide"></section>
+<section id="t_log" class="hide"></section>
+</div>
+</main>
+<script>
+const API='https://script.google.com/macros/s/AKfycbywKxmRZRDqnDciVl8X_gBXql0ngT0cAuBTuKYckuMNcGLroB_e4l1WZ_RcuIUkFTzB2Q/exec';
+const $=i=>document.getElementById(i);
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const call=o=>fetch(API,{method:'POST',body:JSON.stringify(Object.assign({pin:PIN},o))}).then(r=>r.json());
+let PIN='',ME='',D=null,filt={enq:'New',diag:'New'};
+const ph=p=>{p=String(p||'').replace(/\D/g,'');if(p.length===10)p='91'+p;return p};
+const waTo=(p,t)=>'https://wa.me/'+ph(p)+'?text='+encodeURIComponent(t);
+const first=n=>String(n||'').trim().split(/\s+/)[0]||'';
+try{ME=localStorage.getItem('mentorName')||'';$('mn').value=ME}catch(e){}
+$('lf').addEventListener('submit',e=>{e.preventDefault();PIN=$('mp').value.trim();ME=$('mn').value.trim();$('lb').disabled=true;$('le').textContent='';
+ load().then(ok=>{if(ok){try{localStorage.setItem('mentorName',ME)}catch(e){}$('loginBox').classList.add('hide');$('desk').classList.remove('hide');$('hello').textContent='Hello, '+ME}}).finally(()=>{$('lb').disabled=false;$('mp').value=''})});
+$('out').addEventListener('click',()=>{PIN='';D=null;$('desk').classList.add('hide');$('loginBox').classList.remove('hide')});
+$('refresh').addEventListener('click',()=>load());
+document.querySelector('.tabs').addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(!b)return;
+ document.querySelectorAll('.tabs [data-t]').forEach(x=>{const on=x===b;x.setAttribute('aria-selected',on);$('t_'+x.dataset.t).classList.toggle('hide',!on)})});
+function load(){$('refresh').disabled=true;
+ return call({type:'mentor'}).then(d=>{if(!d.ok){$('le').textContent=d.err==='locked'?'Too many wrong tries. Wait 15 minutes.':'Wrong PIN.';return false}D=d;draw();return true})
+ .catch(()=>{$('le').textContent='Could not connect. Try again.';return false}).finally(()=>{$('refresh').disabled=false})}
+function template(s){
+ const n=first(s.name),w=(s.why[0]||'');
+ if(/Never|Silent/.test(w))return `Hi ${n}, this is ${ME} from Abith Sir English. We haven't seen your check-in for a few days. Is everything okay? Send me today's update and let's get back on track.`;
+ if(/Below cut-off|fell/.test(w))return `Hi ${n}, ${ME} here. Your last test (${s.test}) came in at ${s.pct}%. Let's fix the weak area this week. Can we talk for 10 minutes today?`;
+ if(/Attendance/.test(w))return `Hi ${n}, ${ME} here. You've missed a few classes. Recordings are on your course page. Please attend today's class and send your check-in.`;
+ return `Hi ${n}, ${ME} here. Good work this week. Keep the streak going!`;
+}
+function draw(){
+ const c=D.call,need=c.filter(s=>s.why.length),fine=c.filter(s=>!s.why.length);
+ $('nCall').textContent=need.length;
+ $('t_call').innerHTML=(c.length?'':`<p class="card">No students yet. Add them in the <b>Students</b> tab of the admin sheet (roll number, PIN, name, programme, mentor, phone, Active = Yes).</p>`)+
+  need.map(s=>studentRow(s)).join('')+(fine.length?`<details><summary>On track (${fine.length})</summary>${fine.map(s=>studentRow(s)).join('')}</details>`:'');
+ const enq=D.enq.filter(x=>filt.enq==='All'||x.status===filt.enq);$('nEnq').textContent=D.enq.filter(x=>x.status==='New').length;
+ $('t_enq').innerHTML=filters('enq',['New','Called','Interested','Joined','Not interested','All'])+(enq.map(x=>leadRow('Enquiries',x,`${esc(x.prog)}${x.kind?' · '+esc(x.kind):''}${x.exam?' · '+esc(x.exam):''}`,x.msg,['New','Called','Interested','Joined','Not interested'])).join('')||'<p class="muted">Nothing here.</p>');
+ const dg=D.diag.filter(x=>filt.diag==='All'||x.status===filt.diag);$('nDiag').textContent=D.diag.filter(x=>x.status==='New').length;
+ $('t_diag').innerHTML=filters('diag',['New','Called','Interested','Joined','Not interested','All'])+(dg.map(x=>leadRow('Diagnostic',x,`Score ${esc(x.total)}/15 (Eng ${esc(x.e)}, Quants ${esc(x.q)}, Reasoning ${esc(x.rs)}) · weak: ${esc(x.weak)}`,`${x.stage?x.stage+' · ':''}${x.exam?x.exam+' · ':''}Suggested: ${x.rec}`,['New','Called','Interested','Joined','Not interested'])).join('')||'<p class="muted">Nothing here.</p>');
+ const W=D.wait,by={};W.forEach(x=>{(by[x.prog]=by[x.prog]||[]).push(x)});$('nWait').textContent=W.filter(x=>x.status==='Waiting').length;
+ $('t_wait').innerHTML=Object.keys(by).map(p=>{const l=by[p],w=l.filter(x=>x.status==='Waiting');return `<div class="card" style="margin-bottom:14px"><h3 style="font-size:18px">${esc(p)}</h3><p class="muted" style="margin:4px 0 10px">${w.length} waiting · ${l.length} total</p><div class="acts"><button class="btn ghost sm" type="button" data-copy="${esc(w.map(x=>x.phone).join(', '))}">Copy waiting numbers</button></div>${l.map(x=>leadRow('Waitlist',x,'',x.exam,['Waiting','Informed','Joined'],`Hi ${first(x.name)}, good news! Admissions for the ${p} are open now. Reply here and we'll send you the joining link.`)).join('')}</div>`}).join('')||'<p class="muted">No one on the waitlist yet.</p>';
+ $('t_log').innerHTML=D.calls.length?`<div class="tw"><table><thead><tr><th>When</th><th>Mentor</th><th>Who</th><th>Outcome</th><th>Note</th></tr></thead><tbody>${D.calls.map(x=>`<tr><td>${esc(x.when)}</td><td>${esc(x.mentor)}</td><td>${esc(x.name)} <span class="muted">${esc(x.who)}</span></td><td>${esc(x.outcome)}</td><td>${esc(x.note)}</td></tr>`).join('')}</tbody></table></div>`:'<p class="muted">No calls logged yet.</p>';
+}
+function filters(k,list){return `<div class="filters" data-f="${k}">${list.map(s=>`<button type="button" aria-pressed="${filt[k]===s}" data-s="${s}">${s}</button>`).join('')}</div>`}
+function studentRow(s){
+ const chips=s.why.map(w=>`<span class="chip ${/fell|Below|Never/.test(w)?'bad':'warn'}">${esc(w)}</span>`).join('')||'<span class="chip good">On track</span>';
+ const meta=[s.roll,s.prog,s.batch,s.mentor&&('Mentor: '+s.mentor),s.pct!=null&&('Last: '+s.pct+'%'),'Streak: '+s.streak].filter(Boolean).map(esc).join(' · ');
+ return `<div class="row"><h3>${esc(s.name)}</h3><div class="muted" style="font-size:14px">${meta}</div><div>${chips}</div>
+ <div class="acts">${s.phone?`<a class="btn ghost sm" href="tel:${esc(ph(s.phone))}">Call</a><a class="btn wa sm" target="_blank" rel="noopener" href="${esc(waTo(s.phone,template(s)))}">WhatsApp</a>`:'<span class="muted">No phone in sheet</span>'}<button class="btn ghost sm" type="button" data-log="${esc(s.roll)}" data-name="${esc(s.name)}">Log call</button></div>
+ <form class="lg" data-who="${esc(s.roll)}" data-name="${esc(s.name)}"><select name="o"><option>Spoke</option><option>No answer</option><option>Call back later</option><option>Doubt cleared</option><option>Messaged on WhatsApp</option></select><input name="n" placeholder="Note (optional)"><button class="btn gold sm" type="submit">Save</button></form></div>`}
+function leadRow(sheet,x,line,sub,opts,msg){
+ msg=msg||`Hi ${first(x.name)}, this is ${ME} from Abith Sir English. Thanks for your interest${x.prog?' in the '+x.prog:''}. When is a good time to talk for 5 minutes?`;
+ return `<div class="row"><h3>${esc(x.name)} <span class="muted" style="font:400 14px Inter">${esc(x.when)}</span></h3>${line?`<div style="font-size:14.5px">${line}</div>`:''}${sub?`<div class="muted" style="font-size:14px">${esc(sub)}</div>`:''}${x.notes?`<div class="muted" style="font-size:13.5px">Notes: ${esc(x.notes)}</div>`:''}
+ <div class="acts"><a class="btn ghost sm" href="tel:${esc(ph(x.phone))}">${esc(x.phone)}</a><a class="btn wa sm" target="_blank" rel="noopener" href="${esc(waTo(x.phone,msg))}">WhatsApp</a>
+ <select data-sheet="${sheet}" data-row="${x.row}" aria-label="Status">${opts.map(o=>`<option${o===x.status?' selected':''}>${o}</option>`).join('')}</select>${sheet==='Enquiries'?`<input data-note="${x.row}" placeholder="Add a note and press Enter">`:''}</div></div>`}
+document.addEventListener('click',e=>{
+ const f=e.target.closest('.filters [data-s]');if(f){filt[f.parentElement.dataset.f]=f.dataset.s;draw();return}
+ const l=e.target.closest('[data-log]');if(l){l.closest('.row').querySelector('.lg').classList.toggle('on');return}
+ const c=e.target.closest('[data-copy]');if(c){navigator.clipboard?.writeText(c.dataset.copy).then(()=>{c.textContent='Copied'})}
+});
+document.addEventListener('change',e=>{const s=e.target.closest('select[data-sheet]');if(!s)return;s.disabled=true;
+ call({type:'lead',sheet:s.dataset.sheet,row:s.dataset.row,status:s.value}).then(r=>{if(!r.ok)alertBox(s,'Not saved');else{const list=s.dataset.sheet==='Enquiries'?D.enq:s.dataset.sheet==='Diagnostic'?D.diag:D.wait;const it=list.find(x=>String(x.row)===s.dataset.row);if(it)it.status=s.value;flash(s)}}).catch(()=>alertBox(s,'Not saved')).finally(()=>{s.disabled=false})});
+document.addEventListener('keydown',e=>{const i=e.target.closest('input[data-note]');if(!i||e.key!=='Enter'||!i.value.trim())return;e.preventDefault();
+ const sel=i.parentElement.querySelector('select');i.disabled=true;
+ call({type:'lead',sheet:'Enquiries',row:i.dataset.note,status:sel.value,note:ME+': '+i.value.trim()}).then(r=>{if(r.ok){i.value='';i.placeholder='Note saved';}else alertBox(i,'Not saved')}).finally(()=>{i.disabled=false})});
+document.addEventListener('submit',e=>{const f=e.target.closest('form.lg');if(!f)return;e.preventDefault();const b=f.querySelector('button');b.disabled=true;
+ call({type:'call',mentor:ME,who:f.dataset.who,name:f.dataset.name,outcome:f.o.value,note:f.n.value.trim()}).then(r=>{if(r.ok){f.classList.remove('on');f.insertAdjacentHTML('afterend','<p class="ok">Call logged.</p>')}else alertBox(b,'Not saved')}).finally(()=>{b.disabled=false})});
+function flash(el){el.style.outline='2px solid #1f8a55';setTimeout(()=>el.style.outline='',900)}
+function alertBox(el,t){el.insertAdjacentHTML('afterend',`<span class="err" style="font-size:13px">${t}</span>`)}
+</script>
+</body>
+</html>
