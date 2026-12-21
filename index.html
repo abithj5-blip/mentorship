@@ -138,11 +138,11 @@ nav .links{display:flex;gap:18px;flex-wrap:wrap}nav .links a{text-decoration:non
 <div class="step"><b data-ta="பின்தங்கும்போது">When you slip</b><h3 data-ta="சிறப்புப் பயிற்சிப் பாதை">Remedial track</h3><p data-ta="உங்கள் பலவீனமான பகுதியைப் பொறுத்து பாதை அமையும். மதிப்பெண் மீளும் வரை அந்தப் பகுதிக்கு கூடுதல் பயிற்சி.">Your weak area decides your track. Extra work targets that gap until your scores recover.</p></div>
 </div>
 <div class="tracks"><h3 data-ta="ஐந்து சிறப்புப் பயிற்சிப் பாதைகள்">The five remedial tracks</h3><div class="tl">
-<div><b>Descriptive from Scratch</b>Essay and letter writing basics</div>
-<div><b>Content Rebuild</b>Concepts relearnt topic by topic</div>
-<div><b>Consistency</b>Daily practice that doesn't skip</div>
-<div><b>Attendance First</b>Getting back to every class</div>
-<div><b>Advanced Depth</b>Mains-level questions for toppers</div>
+<div><b>Descriptive from Scratch</b><span data-ta="கட்டுரை, கடிதம் எழுதும் அடிப்படைகள்">Essay and letter writing basics</span></div>
+<div><b>Content Rebuild</b><span data-ta="பாடம் பாடமாக மீண்டும் கற்றல்">Concepts relearnt topic by topic</span></div>
+<div><b>Consistency</b><span data-ta="தவறாத தினசரி பயிற்சி">Daily practice that doesn't skip</span></div>
+<div><b>Attendance First</b><span data-ta="எல்லா வகுப்புகளுக்கும் மீண்டும் வருதல்">Getting back to every class</span></div>
+<div><b>Advanced Depth</b><span data-ta="முன்னணி மாணவர்களுக்கு Mains நிலைக் கேள்விகள்">Mains-level questions for toppers</span></div>
 </div></div>
 <div class="batch"><span data-ta="உங்கள் நாளுக்கு ஏற்ற பேட்ச்கள்:">Batches arranged around your day:</span> <span class="t" data-ta="இல்லத்தரசிகள்">Homemakers</span><span class="t" data-ta="வேலை செய்பவர்கள்">Working Aspirants</span><span class="t" data-ta="முழுநேர மாணவர்கள்">Full Time Aspirants</span></div>
 <div class="shots"><figure><img src="student-view.webp" width="1100" height="595" loading="lazy" alt="Student view of the ASE Progress Desk: next test to take, remedial track, latest mock score, cut-off clearance, streak and course completion"><figcaption data-ta="<b>நீங்கள் பார்ப்பது.</b> அடுத்து எழுத வேண்டிய டெஸ்ட், அதற்கு முன் எதைத் திருப்ப வேண்டும், உங்கள் பயிற்சிப் பாதை, கடைசி mock மதிப்பெண் cut-off-உடன் ஒப்பிட்டு, கோர்ஸில் எவ்வளவு முடித்தீர்கள்."><b>What you see.</b> The next test to take and what to revise before it, your remedial track and why you're on it, your latest mock against the cut-off, and how much of your course you've finished.</figcaption></figure><figure><img src="mentor-view.webp" width="1100" height="610" loading="lazy" alt="Mentor view of the ASE Progress Desk listing students to call today, ranked by urgency"><figcaption data-ta="<b>உங்கள் வழிகாட்டி பார்ப்பது.</b> அமைதியாகிவிட்டவர்கள், cut-off-க்குக் கீழே போனவர்கள் எல்லாரும், அவசரத்தின்படி வரிசையாக, அழைக்க வேண்டிய காரணத்துடன். யாரும் சத்தமில்லாமல் விலகிவிட முடியாது."><b>What your mentor sees.</b> Everyone who has gone silent or slipped below the cut-off, ranked by urgency, with the reason to call. Nobody quietly drops out.</figcaption></figure><p class="note" data-ta="மாதிரி மாணவர்களுடன் ASE Progress Desk திரைகள்.">Screens from the ASE Progress Desk with sample students.</p></div>
@@ -313,6 +313,7 @@ const F=[
 ];
 let lang='en';try{if(localStorage.getItem('lang')==='ta')lang='ta'}catch(e){}
 const L=(en,ta)=>lang==='ta'?ta:en;
+const D=d=>lang==='ta'?String(d||'').replace(/(\d+)\s*months?/i,'$1 மாதங்கள்'):d;
 const FT=[
  ['பணம் செலுத்திய பின் எப்போது கோர்ஸ் கிடைக்கும்?','உடனே. பணம் செலுத்தியவுடன் கோர்ஸ் திறக்கும். மாணவர் குழுவில் சேர, பணம் செலுத்தியதற்கான ஆதாரத்தை Telegram-இல் @Martinluther5-க்கு அனுப்புங்கள்.'],
  ['இடங்கள் ஏன் குறைவாக உள்ளன?','வழிகாட்டிகள் ஒவ்வொரு மாணவரையும் தினமும் தொடர்பு கொள்கிறார்கள். பேட்ச் பெரிதானால் அந்தத் தனிக் கவனம் இருக்காது.'],
@@ -331,11 +332,11 @@ $('progGrid').innerHTML=P.map(p=>p.soon?`<article class="prog"><div class="statu
 <h3>${esc(p.name)}</h3><div class="who">${esc(p.who)}</div>
 <div class="tags">${p.tags.map(t=>'<span>'+esc(t)+'</span>').join('')}</div>
 <ul>${p.pts.map(x=>'<li>'+esc(x)+'</li>').join('')}</ul>
-<div class="price">${esc(p.fee)} <small>/ ${esc(p.dur)}</small></div>
+<div class="price">${esc(p.fee)} <small>/ ${esc(D(p.dur))}</small></div>
 ${p.open&&p.plan?`<a class="btn gold" href="${p.plan}" target="_blank" rel="noopener">${L('Join now','இப்போதே சேருங்கள்')}</a>`:`<a class="btn ghost" href="${wa('Hi Sir, please tell me when the next batch of the '+p.name+' opens.')}" target="_blank" rel="noopener">${L('Ask about the next batch','அடுத்த பேட்ச் பற்றி கேளுங்கள்')}</a>`}
 </article>`).join('');
 $('people').innerHTML=M.map(m=>`<div class="pc"><div class="av">${m.i}</div><small>${esc(L(m.role,m.roleTa))}</small><h3>${esc(m.name)}</h3><p>${esc(L(m.txt,m.txtTa))}</p></div>`).join('');
-$('feeRows').innerHTML=P.map(p=>p.soon?`<tr><td><b>${esc(p.short)}</b></td><td>${L('Coming soon','விரைவில்')}</td><td></td><td></td><td>${L('Coming soon','விரைவில்')}</td></tr>`:`<tr><td><b>${esc(p.short)}</b></td><td>${esc(p.fee)}</td><td>${esc(p.dur)}</td><td>${esc(p.forW)}</td><td>${p.open?L('Open','திறந்துள்ளது'):L('Closed','முடிந்தது')}</td></tr>`).join('');
+$('feeRows').innerHTML=P.map(p=>p.soon?`<tr><td><b>${esc(p.short)}</b></td><td>${L('Coming soon','விரைவில்')}</td><td></td><td></td><td>${L('Coming soon','விரைவில்')}</td></tr>`:`<tr><td><b>${esc(p.short)}</b></td><td>${esc(p.fee)}</td><td>${esc(D(p.dur))}</td><td>${esc(p.forW)}</td><td>${p.open?L('Open','திறந்துள்ளது'):L('Closed','முடிந்தது')}</td></tr>`).join('');
 $('faqList').innerHTML=(lang==='ta'?FT:F).map(([q,a])=>`<details><summary>${esc(q)}</summary><p>${esc(a)}</p></details>`).join('');
 $('courseLinks').innerHTML=P.map(p=>`<a href="${p.course}" target="_blank" rel="noopener"><small>${esc(p.short)}</small><b>${esc(p.name)}</b><span>${L('Open my course →','என் கோர்ஸைத் திற →')}</span></a>`).join('');
 const opts=P.map(p=>`<option>${esc(p.name)}</option>`).join('');$('fProg').innerHTML=opts;$('ciProg').innerHTML=opts;
@@ -365,7 +366,6 @@ $('ciForm').addEventListener('submit',e=>{e.preventDefault();
 }
 </script>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
-<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
 <!-- Cloudflare Web Analytics --><script defer src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "898c0ebd6bab481fbfb41888e32682ef"}'></script>
 </body>
 </html>
