@@ -41,10 +41,11 @@ function progressRows(ss) {
     const s = num(r[3]), mx = num(r[4]);
     return { roll: roll(r[0]), d: day(r[1]), date: txt(r[1]), test: txt(r[2]), score: s, max: mx,
       pct: (s != null && mx) ? Math.round(s / mx * 1000) / 10 : null, rank: txt(r[5]), size: txt(r[6]),
-      att: num(r[7]), quiz: txt(r[8]), track: txt(r[9]), next: txt(r[10]), revise: txt(r[11]), note: txt(r[12]) };
+      att: num(r[7]), quiz: txt(r[8]), track: txt(r[9]), next: txt(r[10]), revise: txt(r[11]), note: txt(r[12]),
+      e: num(r[13]), q: num(r[14]), rs: num(r[15]), ga: num(r[16]), comp: num(r[17]) };
   });
   const seen = {};
-  rows.forEach(function (p) { if (p.d) seen[p.roll] = p.d; else p.d = seen[p.roll] || 0; });
+  rows.forEach(function (p) { p.rawd = p.d; if (p.d) seen[p.roll] = p.d; else p.d = seen[p.roll] || 0; });
   return rows.map(function (p, i) { p.i = i; return p; }).sort(function (a, b) { return (a.d - b.d) || (a.i - b.i); });
 }
 function checkinDays(ss) {
@@ -78,11 +79,40 @@ function myProgress(ss, d) {
   if (tries(key) >= 5) return { ok: false, err: 'locked' };
   const s = studentByLogin(ss, r, d.pin);
   if (!s) { failed(key); return { ok: false, err: 'bad' }; }
-  const weeks = progressRows(ss).filter(function (p) { return p.roll === r; }).map(function (p) { delete p.d; delete p.i; delete p.roll; return p; });
+  const mine = progressRows(ss).filter(function (p) { return p.roll === r; });
+  const cut = num(s[9]) || num(settings(ss)['Default cut-off %']) || 40;
+  const week = weekStats(ss, r, s[2], mine);
+  const sections = [['English', 'e'], ['Quants', 'q'], ['Reasoning', 'rs'], ['General Awareness', 'ga']].map(function (k) {
+    const v = mine.map(function (p) { return p[k[1]]; }).filter(function (x) { return x != null; });
+    return v.length ? { name: k[0], avg: Math.round(v.reduce(function (a, b) { return a + b; }, 0) / v.length * 10) / 10, n: v.length } : null;
+  }).filter(Boolean);
+  const comps = mine.map(function (p) { return p.comp; }).filter(function (x) { return x != null; });
+  const clear = mine.filter(function (p) { return p.pct != null; }).slice(-10).map(function (p) { return p.pct >= cut; });
+  const ex = day(s[10]);
+  const weeks = mine.map(function (p) { ['d', 'i', 'roll', 'rawd', 'e', 'q', 'rs', 'ga', 'comp'].forEach(function (k) { delete p[k]; }); return p; });
   const ck = checkinDays(ss);
   const set = Object.assign({}, ck.byName[String(s[2]).trim().toLowerCase()] || {}, ck.byRoll[r] || {});
   return { ok: true, name: txt(s[2]), prog: txt(s[3]), mentor: txt(s[4]), batch: txt(s[5]), exam: txt(s[6]),
-    cutoff: num(s[9]) || num(settings(ss)['Default cut-off %']) || 40, weeks: weeks, days: dayStats(set) };
+    cutoff: cut, weeks: weeks, days: dayStats(set), week: week, sections: sections,
+    completion: comps.length ? comps[comps.length - 1] : null, clear: clear,
+    examDays: ex && ex >= today() ? Math.round((ex - today()) / 86400000) : null, mains: txt(s[11]) };
+}
+function weekStats(ss, r, name, mine) {
+  const t = today(), D = 86400000, n = String(name).trim().toLowerCase();
+  const mk = function () { return { days: {}, classes: 0, quizzes: 0, hours: 0, tests: 0, sum: 0 }; };
+  const w = [mk(), mk()];
+  const slot = function (d) { const k = Math.floor((t - d) / (7 * D)); return (d <= t && k >= 0 && k < 2) ? w[k] : null; };
+  body(ss.getSheetByName('Checkins')).forEach(function (c) {
+    const d = day(c[0]); if (!d) return;
+    if (!(roll(c[8]) === r || String(c[1] || '').trim().toLowerCase() === n)) return;
+    const x = slot(d); if (!x) return;
+    x.days[d] = 1; if (/^y/i.test(c[3])) x.classes++; if (/^y/i.test(c[4])) x.quizzes++; x.hours += num(c[6]) || 0;
+  });
+  mine.forEach(function (p) { if (!p.rawd || p.pct == null) return; const x = slot(p.rawd); if (x) { x.tests++; x.sum += p.pct; } });
+  return w.map(function (x) {
+    return { days: Object.keys(x.days).length, classes: x.classes, quizzes: x.quizzes, hours: Math.round(x.hours * 10) / 10,
+      tests: x.tests, acc: x.tests ? Math.round(x.sum / x.tests * 10) / 10 : null };
+  });
 }
 
 function mentorView(ss) {

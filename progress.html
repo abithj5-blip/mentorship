@@ -21,6 +21,13 @@
 .id h1{font-size:clamp(26px,5vw,38px)}
 .chart svg{width:100%;height:auto;display:block}
 td:first-child{white-space:nowrap}
+.rc{font:700 12px Poppins,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:var(--mute);margin-bottom:6px}.rc span{background:var(--gold);color:#0b2a5b;border-radius:5px;padding:3px 7px;margin-right:6px}
+.cd{text-align:right}.cd b{display:block;font:800 38px/1 Poppins,sans-serif}.cd span{font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:var(--mute);font-weight:600}
+.sh{font:700 12.5px Poppins,sans-serif;letter-spacing:.1em;text-transform:uppercase;color:var(--warn);margin-bottom:8px}
+.wk td:not(:first-child),.wk th:not(:first-child){text-align:right}.wk td:nth-child(2){font-weight:700}.wk td:first-child{white-space:normal}
+.pip.miss{background:#d65151;opacity:.6}
+.pbar{height:10px;background:var(--line);border-radius:5px;overflow:hidden;margin-top:10px}.pbar i{display:block;height:100%;background:var(--gold)}
+.k4{grid-template-columns:repeat(auto-fit,minmax(min(100%,158px),1fr))}
 .two{grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr))}
 </style>
 </head>
@@ -42,8 +49,8 @@ td:first-child{white-space:nowrap}
 
 <div id="dash" class="hide grid">
 <div class="id" style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:12px">
-<div><h1 id="dName"></h1><div id="dMeta" style="margin-top:8px"></div></div>
-<button class="btn ghost sm" id="out" type="button">Log out</button>
+<div style="flex:1 1 300px"><div class="rc"><span>ASE</span> Weekly report card</div><h1 id="dName"></h1><div id="dMeta" style="margin-top:8px"></div></div>
+<div style="display:flex;gap:16px;align-items:flex-end"><div id="cd" class="cd hide"><b id="cdN"></b><span>days to your exam</span></div><button class="btn ghost sm" id="out" type="button">Log out</button></div>
 </div>
 <section class="card next" id="nextCard"><div class="bar">Next up</div><div class="b"><h2 id="nTest"></h2><p id="nRev" class="muted" style="margin:0"></p></div></section>
 <section class="grid k4">
@@ -51,7 +58,11 @@ td:first-child{white-space:nowrap}
 <div class="card kpi"><div class="k">Rank in batch</div><div class="v" id="kRank">–</div><div class="d" id="kRankD"></div></div>
 <div class="card kpi"><div class="k">Attendance</div><div class="v" id="kAtt">–</div><div class="d" id="kAttD"></div></div>
 <div class="card kpi"><div class="k">Check-in streak</div><div class="v" id="kStreak">–</div><div class="pips" id="pips" aria-label="Check-ins over the last 14 days"></div></div>
+<div class="card kpi"><div class="k">Cut-off clearance</div><div class="v" id="kClear">–</div><div class="d" id="kClearD"></div><div class="pips" id="cpips" aria-label="Which of your recent tests cleared the cut-off"></div></div>
+<div class="card kpi hide" id="compCard"><div class="k">Course completion</div><div class="v" id="kComp">–</div><div class="pbar"><i id="compBar"></i></div></div>
 </section>
+<section class="card"><h3 class="sh">This week against last week</h3><div class="tw"><table class="wk"><thead><tr><th></th><th>Last 7 days</th><th>7 days before</th><th>Change</th></tr></thead><tbody id="wkRows"></tbody></table></div><p class="muted" style="font-size:13px;margin:10px 0 0">Counted from your daily check-ins and dated tests.</p></section>
+<section class="card hide" id="secCard"><h3 class="sh">Sections, all tests to date</h3><div class="tw"><table class="wk"><thead><tr><th>Section</th><th>Accuracy</th><th>Tests</th><th>Read</th></tr></thead><tbody id="secRows"></tbody></table></div></section>
 <section class="grid two">
 <div class="card chart"><h3 style="font-size:17px">Your scores, test by test</h3><p class="muted" style="margin:2px 0 10px;font-size:14px">Dashed line: your cut-off target.</p><div id="chart"></div></div>
 <div class="card"><h3 style="font-size:17px">Your remedial track</h3><p id="track" style="font:700 20px Poppins,sans-serif;margin:8px 0"></p><h3 style="font-size:17px;margin-top:16px">Note from your mentor</h3><p id="note" class="muted" style="margin:6px 0 0"></p></div>
@@ -79,7 +90,7 @@ $('out').addEventListener('click',()=>{$('dash').classList.add('hide');$('loginB
 function show(d,roll){
  $('loginBox').classList.add('hide');$('dash').classList.remove('hide');
  $('dName').textContent=d.name;
- $('dMeta').innerHTML=[roll,d.prog,d.batch,d.mentor&&('Mentor: '+d.mentor),d.exam&&('Target: '+d.exam)].filter(Boolean).map(x=>'<span class="chip">'+esc(x)+'</span>').join('');
+ $('dMeta').innerHTML=[roll,d.prog,d.batch,d.mentor&&('Mentor: '+d.mentor),d.exam&&('Target: '+d.exam),d.mains&&('Mains written: '+d.mains)].filter(Boolean).map(x=>'<span class="chip">'+esc(x)+'</span>').join('');
  $('ciLink').href='./?roll='+encodeURIComponent(roll)+'#students';
  const w=d.weeks||[],last=w[w.length-1],prev=w[w.length-2];
  if(!last){$('nTest').textContent='Your first report card appears after your first weekly test.';$('nRev').textContent='Keep checking in every day. Your streak is already counted below.';}
@@ -95,6 +106,17 @@ function show(d,roll){
  $('pips').innerHTML=(ds.last14||[]).map(h=>'<span class="pip'+(h?' hit':'')+'"></span>').join('');
  $('track').textContent=(last&&last.track)||'None. You are on track.';
  $('note').textContent=(last&&last.note)||'No note this week.';
+ if(d.examDays!=null){$('cd').classList.remove('hide');$('cdN').textContent=d.examDays}else $('cd').classList.add('hide');
+ const cl=d.clear||[];if(cl.length){const hit=cl.filter(Boolean).length;$('kClear').innerHTML=hit+' <small>of '+cl.length+' test'+(cl.length>1?'s':'')+'</small>';$('kClearD').textContent=Math.round(hit/cl.length*100)+'% of your last '+cl.length+' cleared '+d.cutoff+'%';$('cpips').innerHTML=cl.map(h=>'<span class="pip '+(h?'hit':'miss')+'"></span>').join('')}else{$('kClear').textContent='–';$('kClearD').textContent='';$('cpips').innerHTML=''}
+ if(d.completion!=null){$('compCard').classList.remove('hide');$('kComp').innerHTML=esc(d.completion)+'<small>%</small>';$('compBar').style.width=Math.max(0,Math.min(100,d.completion))+'%'}else $('compCard').classList.add('hide');
+ const wk=d.week||[{},{}],a=wk[0]||{},b=wk[1]||{};
+ const chg=(x,y,u)=>{if(x==null||y==null)return '<span class="muted">–</span>';const df=Math.round((x-y)*10)/10;return df===0?'<span class="muted">no change</span>':'<span class="'+(df>0?'up':'down')+'">'+(df>0?'▲ +':'▼ −')+Math.abs(df)+(u||'')+'</span>'};
+ const val=(x,u)=>x==null?'–':esc(x)+(u||'');
+ $('wkRows').innerHTML=[['Active days',a.days,b.days,''],['Classes attended',a.classes,b.classes,''],['Quizzes done',a.quizzes,b.quizzes,''],['Tests taken',a.tests,b.tests,''],['Test accuracy',a.acc,b.acc,'%',' pts'],['Hours studied',a.hours,b.hours,'',' h']].map(r=>'<tr><td>'+r[0]+'</td><td>'+val(r[1],r[3])+'</td><td>'+val(r[2],r[3])+'</td><td>'+chg(r[1],r[2],r[4])+'</td></tr>').join('');
+ const sec=d.sections||[];if(sec.length){$('secCard').classList.remove('hide');const lo=Math.min(...sec.map(x=>x.avg));
+  $('secRows').innerHTML=sec.map(x=>'<tr><td>'+esc(x.name)+'</td><td>'+esc(x.avg)+'%</td><td>'+esc(x.n)+'</td><td style="font-weight:400">'+(sec.length>1&&x.avg===lo?'<span class="down">Revise first</span>':x.avg>=75?'Strong':x.avg>=50?'Building':'Needs work')+'</td></tr>').join('');
+  if(last&&!last.revise&&sec.length>1){const w0=sec.find(x=>x.avg===lo);$('nRev').innerHTML='<b>Revise first:</b> '+esc(w0.name)+', your weakest section at '+esc(w0.avg)+'% across '+esc(w0.n)+' test'+(w0.n>1?'s':'')+'.'}
+ }else $('secCard').classList.add('hide');
  $('rows').innerHTML=w.slice().reverse().map(x=>'<tr><td>'+esc(x.date)+'</td><td>'+esc(x.test)+'</td><td>'+esc(x.score==null?'':x.score)+(x.max?' / '+esc(x.max):'')+'</td><td>'+(x.pct==null?'':esc(x.pct)+'%')+'</td><td>'+esc(x.rank)+(x.size?' / '+esc(x.size):'')+'</td></tr>').join('')||'<tr><td colspan="5" class="muted">No tests yet.</td></tr>';
  chart(w.filter(x=>x.pct!=null),d.cutoff);
 }
