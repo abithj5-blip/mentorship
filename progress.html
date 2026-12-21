@@ -28,6 +28,8 @@ td:first-child{white-space:nowrap}
 .pip.miss{background:#d65151;opacity:.6}
 .pbar{height:10px;background:var(--line);border-radius:5px;overflow:hidden;margin-top:10px}.pbar i{display:block;height:100%;background:var(--gold)}
 .k4{grid-template-columns:repeat(auto-fit,minmax(min(100%,158px),1fr))}
+.lb td:nth-child(2){font-weight:400;text-align:left!important}.lb th:nth-child(2){text-align:left!important}.lb td:first-child,.lb th:first-child{width:70px}.lb tr.me td{background:color-mix(in srgb,var(--gold) 22%,transparent);font-weight:700}
+.dq{padding:12px 0;border-bottom:1px solid var(--line)}.dq:last-child{border:0}.dq p{margin:4px 0}.dq .ans{background:var(--bg);border-left:3px solid var(--good);padding:8px 10px;border-radius:6px;margin-top:6px}
 .two{grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr))}
 </style>
 </head>
@@ -57,7 +59,7 @@ td:first-child{white-space:nowrap}
 <div class="card kpi"><div class="k">Latest score</div><div class="v" id="kScore">–</div><div class="d" id="kScoreD"></div></div>
 <div class="card kpi"><div class="k">Rank in batch</div><div class="v" id="kRank">–</div><div class="d" id="kRankD"></div></div>
 <div class="card kpi"><div class="k">Attendance</div><div class="v" id="kAtt">–</div><div class="d" id="kAttD"></div></div>
-<div class="card kpi"><div class="k">Check-in streak</div><div class="v" id="kStreak">–</div><div class="pips" id="pips" aria-label="Check-ins over the last 14 days"></div></div>
+<div class="card kpi"><div class="k">Check-in streak</div><div class="v" id="kStreak">–</div><div class="pips" id="pips" aria-label="Check-ins over the last 14 days"></div><div class="d" id="kStreakD"></div></div>
 <div class="card kpi"><div class="k">Cut-off clearance</div><div class="v" id="kClear">–</div><div class="d" id="kClearD"></div><div class="pips" id="cpips" aria-label="Which of your recent tests cleared the cut-off"></div></div>
 <div class="card kpi hide" id="compCard"><div class="k">Course completion</div><div class="v" id="kComp">–</div><div class="pbar"><i id="compBar"></i></div></div>
 </section>
@@ -67,8 +69,17 @@ td:first-child{white-space:nowrap}
 <div class="card chart"><h3 style="font-size:17px">Your scores, test by test</h3><p class="muted" style="margin:2px 0 10px;font-size:14px">Dashed line: your cut-off target.</p><div id="chart"></div></div>
 <div class="card"><h3 style="font-size:17px">Your remedial track</h3><p id="track" style="font:700 20px Poppins,sans-serif;margin:8px 0"></p><h3 style="font-size:17px;margin-top:16px">Note from your mentor</h3><p id="note" class="muted" style="margin:6px 0 0"></p></div>
 </section>
+<section class="card hide" id="lbCard"><h3 class="sh">Batch leaderboard</h3><p class="muted" id="lbSub" style="margin:0 0 8px;font-size:14px"></p><div class="tw"><table class="wk lb"><thead><tr><th>Rank</th><th>Roll no</th><th>Score</th></tr></thead><tbody id="lbRows"></tbody></table></div><p class="muted" style="font-size:13px;margin:10px 0 0">Shown by roll number only. Names are never displayed.</p></section>
+<section class="grid two" id="doubts">
+<form class="card f" id="df"><h3 class="sh" style="margin:0">Ask a doubt</h3>
+<label>Subject<select id="dSub"><option>English</option><option>Quants</option><option>Reasoning</option><option>General Awareness</option><option>Other</option></select></label>
+<label>Your doubt<textarea id="dTxt" rows="3" maxlength="1500" placeholder="Type the question, or what you did not understand"></textarea></label>
+<label>Photo of the question (optional)<input id="dPic" type="file" accept="image/*"></label>
+<button class="btn gold" id="dBtn" type="submit">Send to my mentor</button><p id="dMsg" role="status" style="margin:0"></p></form>
+<div class="card"><h3 class="sh">Your doubts</h3><div id="dList"></div></div>
+</section>
 <section class="card"><h3 style="font-size:17px;margin-bottom:8px">All your tests</h3><div class="tw"><table><thead><tr><th>Week</th><th>Test</th><th>Score</th><th>%</th><th>Rank</th></tr></thead><tbody id="rows"></tbody></table></div></section>
-<p style="display:flex;gap:10px;flex-wrap:wrap"><a class="btn gold" id="ciLink" href="./#students">Do today's check-in</a><a class="btn wa" href="https://wa.me/916384053889?text=Hi%20Sir%2C%20I%20have%20a%20doubt.">Message my mentor</a></p>
+<p style="display:flex;gap:10px;flex-wrap:wrap"><a class="btn gold" id="ciLink" href="./#students">Do today's check-in</a><a class="btn ghost" href="#doubts">Ask a doubt</a><a class="btn wa" href="https://wa.me/916384053889?text=Hi%20Sir%2C%20I%20have%20a%20doubt.">Message my mentor</a></p>
 </div>
 </main>
 <script>
@@ -76,6 +87,7 @@ const API='https://script.google.com/macros/s/AKfycbywKxmRZRDqnDciVl8X_gBXql0ngT
 const $=i=>document.getElementById(i);
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const call=o=>fetch(API,{method:'POST',body:JSON.stringify(o)}).then(r=>r.json());
+let AUTH=null;
 try{const r=localStorage.getItem('roll');if(r)$('lr').value=r}catch(e){}
 $('lf').addEventListener('submit',e=>{e.preventDefault();
  const roll=$('lr').value.trim().toUpperCase(),pin=$('lp').value.trim();
@@ -83,10 +95,10 @@ $('lf').addEventListener('submit',e=>{e.preventDefault();
  call({type:'progress',roll,pin}).then(d=>{
   if(!d.ok){$('le').textContent=d.err==='locked'?'Too many wrong tries. Wait 15 minutes and try again.':'Roll number or PIN is wrong. Check with your mentor.';return}
   try{localStorage.setItem('roll',roll)}catch(e){}
-  show(d,roll);
+  AUTH={roll,pin};show(d,roll);
  }).catch(()=>{$('le').textContent='Could not connect. Check your internet and try again.'}).finally(()=>{$('lb').disabled=false;$('lp').value=''});
 });
-$('out').addEventListener('click',()=>{$('dash').classList.add('hide');$('loginBox').classList.remove('hide');$('lp').focus()});
+$('out').addEventListener('click',()=>{AUTH=null;$('dash').classList.add('hide');$('loginBox').classList.remove('hide');$('lp').focus()});
 function show(d,roll){
  $('loginBox').classList.add('hide');$('dash').classList.remove('hide');
  $('dName').textContent=d.name;
@@ -117,9 +129,24 @@ function show(d,roll){
   $('secRows').innerHTML=sec.map(x=>'<tr><td>'+esc(x.name)+'</td><td>'+esc(x.avg)+'%</td><td>'+esc(x.n)+'</td><td style="font-weight:400">'+(sec.length>1&&x.avg===lo?'<span class="down">Revise first</span>':x.avg>=75?'Strong':x.avg>=50?'Building':'Needs work')+'</td></tr>').join('');
   if(last&&!last.revise&&sec.length>1){const w0=sec.find(x=>x.avg===lo);$('nRev').innerHTML='<b>Revise first:</b> '+esc(w0.name)+', your weakest section at '+esc(w0.avg)+'% across '+esc(w0.n)+' test'+(w0.n>1?'s':'')+'.'}
  }else $('secCard').classList.add('hide');
+ $('kStreakD').textContent=ds.best?('Best run '+ds.best+' day'+(ds.best>1?'s':'')+' · '+ds.total+' active day'+(ds.total>1?'s':'')+' in all'):'';
+ const lb=d.board;if(lb&&lb.list&&lb.list.length){$('lbCard').classList.remove('hide');$('lbSub').textContent=lb.test+' · '+lb.size+' students in your batch took it';
+  $('lbRows').innerHTML=lb.list.map(x=>'<tr'+(x.me?' class="me"':'')+'><td>'+esc(x.pos)+'</td><td>'+esc(x.roll)+(x.me?' (you)':'')+'</td><td>'+esc(x.pct)+'%</td></tr>').join('')}else $('lbCard').classList.add('hide');
+ drawDoubts(d.doubts||[]);
  $('rows').innerHTML=w.slice().reverse().map(x=>'<tr><td>'+esc(x.date)+'</td><td>'+esc(x.test)+'</td><td>'+esc(x.score==null?'':x.score)+(x.max?' / '+esc(x.max):'')+'</td><td>'+(x.pct==null?'':esc(x.pct)+'%')+'</td><td>'+esc(x.rank)+(x.size?' / '+esc(x.size):'')+'</td></tr>').join('')||'<tr><td colspan="5" class="muted">No tests yet.</td></tr>';
  chart(w.filter(x=>x.pct!=null),d.cutoff);
 }
+function drawDoubts(L){$('dList').innerHTML=L.length?L.map(x=>'<div class="dq"><span class="chip '+(x.status==='Answered'?'good':'warn')+'">'+(x.status==='Answered'?'Answered':'Waiting for your mentor')+'</span><span class="muted" style="font-size:13px">'+esc(x.subject)+' · '+esc(x.when)+(x.photo?' · photo attached':'')+'</span><p>'+esc(x.text||'(photo only)')+'</p>'+(x.answer?'<div class="ans"><b>'+esc(x.by||'Mentor')+':</b> '+esc(x.answer)+'</div>':'')+'</div>').join(''):'<p class="muted" style="margin:0">No doubts yet. Ask one and your mentor answers it here.</p>'}
+function shrink(file){return new Promise((res,rej)=>{const img=new Image(),u=URL.createObjectURL(file);img.onload=()=>{let side=1100,q=.6,out='';for(let i=0;i<7;i++){const k=Math.min(1,side/Math.max(img.width,img.height)),c=document.createElement('canvas');c.width=Math.round(img.width*k);c.height=Math.round(img.height*k);const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);g.drawImage(img,0,0,c.width,c.height);out=c.toDataURL('image/jpeg',q);if(out.length<=135000)break;side=Math.round(side*.8);q=Math.max(.35,q-.07)}URL.revokeObjectURL(u);out.length<=135000?res(out):rej()};img.onerror=()=>{URL.revokeObjectURL(u);rej()};img.src=u})}
+$('df').addEventListener('submit',async e=>{e.preventDefault();if(!AUTH)return;const m=$('dMsg'),text=$('dTxt').value.trim(),f=$('dPic').files[0];m.className='';m.textContent='';
+ if(!text&&!f){m.className='err';m.textContent='Type your doubt or add a photo.';return}
+ $('dBtn').disabled=true;let photo='';
+ try{if(f)photo=await shrink(f)}catch(x){m.className='err';m.textContent='That photo could not be read. Try another photo.';$('dBtn').disabled=false;return}
+ call({type:'doubt',roll:AUTH.roll,pin:AUTH.pin,subject:$('dSub').value,text,photo}).then(r=>{
+  if(!r.ok){m.className='err';m.textContent=r.err==='limit'?'You already have 5 doubts waiting. Wait for your mentor to answer one.':r.err==='locked'||r.err==='bad'?'Please log out and log in again.':'Could not send. Try again.';return}
+  m.className='ok';m.textContent='Sent. Your mentor will answer it here.';$('dTxt').value='';$('dPic').value='';
+  return call({type:'progress',roll:AUTH.roll,pin:AUTH.pin}).then(d=>{if(d.ok)drawDoubts(d.doubts||[])})
+ }).catch(()=>{m.className='err';m.textContent='Could not connect. Try again.'}).finally(()=>{$('dBtn').disabled=false})});
 function chart(w,cut){
  if(w.length<1){$('chart').innerHTML='<p class="muted">Your chart appears after your first test.</p>';return}
  const W=520,H=220,L=36,R=14,T=14,B=30,x=i=>w.length<2?L+(W-L-R)/2:L+i*(W-L-R)/(w.length-1),y=v=>T+(100-v)*(H-T-B)/100;

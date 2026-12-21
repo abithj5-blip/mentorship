@@ -187,6 +187,19 @@ details p{color:var(--mute);margin:10px 0 0;max-width:60em}
 </div></section>
 
 <style>
+.ex{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:14px}
+.ex div{background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:18px}
+.ex b{display:block;font:800 40px/1 Poppins,sans-serif;color:var(--acc)}.ex small{color:var(--mute);font-weight:600;text-transform:uppercase;letter-spacing:.06em;font-size:12px}
+.ex h3{font-size:18px;margin:10px 0 4px}.ex p{margin:0;color:var(--mute);font-size:14px}
+</style>
+<section class="sec soft" id="exams" hidden><div class="wrap">
+<h2 data-ta="தேர்வு நாட்காட்டி">Exam calendar</h2>
+<p class="lead" data-ta="அடுத்து வரும் வங்கித் தேர்வுகள், இன்னும் எத்தனை நாட்கள் உள்ளன.">Upcoming bank exams and the days left for each.</p>
+<div class="ex" id="exGrid"></div>
+<p class="priv" style="margin-top:14px" data-ta="தேதிகள் அதிகாரப்பூர்வ அறிவிப்பின்படி; மாற்றம் இருந்தால் அதிகாரப்பூர்வ இணையதளத்தைப் பாருங்கள்.">Dates follow the official notification. Check the official website for any change.</p>
+</div></section>
+
+<style>
 .sc{background:var(--navy);color:#fff}
 .sc .lead{color:#c9d4ea}
 .cl{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:14px}
@@ -200,7 +213,7 @@ details p{color:var(--mute);margin:10px 0 0;max-width:60em}
 <section class="sec sc" id="students"><div class="wrap">
 <h2 data-ta="மாணவர் பகுதி">Student Corner</h2>
 <p class="lead" data-ta="ஏற்கனவே திட்டத்தில் இருக்கிறீர்களா? உங்கள் கோர்ஸைத் திறந்து, இன்றைய வேலையை முடித்து, தினசரி அப்டேட்டை வழிகாட்டிக்கு அனுப்புங்கள். இந்தப் பகுதியை போனில் bookmark செய்துகொள்ளுங்கள்.">Already in a programme? Open your course, tick off today's work and send your daily update to your mentor. Bookmark this section on your phone.</p>
-<p style="margin:0 0 22px"><a class="btn gold" href="progress.html" data-ta="என் முன்னேற்றம், தரவரிசை பாருங்கள் →">See my progress and rank →</a></p>
+<p style="margin:0 0 22px"><a class="btn gold" href="progress.html" data-ta="என் முன்னேற்றம், தரவரிசை பாருங்கள் →">See my progress and rank →</a> <a class="btn ghost" href="progress.html#doubts" data-ta="சந்தேகம் கேளுங்கள்">Ask a doubt</a> <a class="btn ghost" href="#exams" data-ta="தேர்வு நாட்காட்டி">Exam calendar</a></p>
 <div class="cl" id="courseLinks"></div>
 <div class="ci">
 <form id="ciForm" class="f">
@@ -331,10 +344,12 @@ const opts=P.map(p=>`<option>${esc(p.name)}</option>`).join('');$('fProg').inner
 }
 render();
 fetch(API).then(r=>r.json()).then(d=>{if(Array.isArray(d)&&d.length){P=d.map(x=>({...x,open:x.status==='Open',soon:x.status==='Coming soon',tags:x.tags||[],pts:x.pts||[]}));render();}}).catch(()=>{});
+let EX=[];function drawEx(){const s=$('exams');if(!EX.length){s.hidden=true;return}s.hidden=false;$('exGrid').innerHTML=EX.map(e=>`<div><b>${esc(e.days)}</b><small>${e.days===1?L('day left','நாள் உள்ளது'):e.days===0?L('today','இன்று'):L('days left','நாட்கள் உள்ளன')}</small><h3>${esc(e.name)}</h3><p>${esc(e.date)}${e.note?' · '+esc(e.note):''}</p></div>`).join('')}
+fetch(API+'?what=exams').then(r=>r.json()).then(d=>{if(Array.isArray(d)){EX=d;drawEx()}}).catch(()=>{});
 function setLang(l){lang=l;try{localStorage.setItem('lang',l)}catch(e){}
  document.documentElement.lang=l;
  document.querySelectorAll('[data-ta]').forEach(e=>{if(e.dataset.en===undefined)e.dataset.en=e.innerHTML;e.innerHTML=l==='ta'?e.dataset.ta:e.dataset.en});
- $('langBtn').textContent=l==='ta'?'English':'தமிழ்';render();}
+ $('langBtn').textContent=l==='ta'?'English':'தமிழ்';render();drawEx();}
 $('langBtn').addEventListener('click',()=>setLang(lang==='ta'?'en':'ta'));
 if(lang==='ta')setLang('ta');
 try{const q=new URLSearchParams(location.search).get('roll')||localStorage.getItem('roll');if(q)$('ciRoll').value=q}catch(e){}

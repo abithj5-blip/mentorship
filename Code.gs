@@ -28,7 +28,14 @@ function mentorOk(ss, pin) {
 }
 
 /* ---------- read ---------- */
-function doGet() {
+function exams(ss) {
+  const t = today();
+  return body(ss.getSheetByName('Exams')).filter(function (r) { return r[0] && day(r[1]) && day(r[1]) >= t && String(r[3]).toLowerCase() !== 'no'; })
+    .map(function (r) { return { name: txt(r[0]), date: txt(r[1]), days: Math.round((day(r[1]) - t) / 86400000), note: txt(r[2]) }; })
+    .sort(function (a, b) { return a.days - b.days; }).slice(0, 12);
+}
+function doGet(e) {
+  if (e && e.parameter && e.parameter.what === 'exams') return out(exams(book()));
   const rows = book().getSheetByName('Programmes').getDataRange().getDisplayValues();
   rows.shift();
   return out(rows.filter(function (r) { return r[0] && String(r[11]).toLowerCase() !== 'no'; }).map(function (r) {
@@ -66,20 +73,53 @@ function dayStats(set) {
   let streak = 0, start = set[t] ? t : t - D;
   while (set[start - streak * D]) streak++;
   const keys = Object.keys(set).map(Number).sort(function (a, b) { return b - a; });
-  return { last14: last14, streak: streak, lastDays: keys.length ? Math.round((t - keys[0]) / D) : null };
+  let lastRun = 0; while (keys.length && set[keys[0] - lastRun * D]) lastRun++;
+  let best = 0, run = 0, prev = null;
+  keys.slice().reverse().forEach(function (k) { run = (prev != null && k - prev === D) ? run + 1 : 1; if (run > best) best = run; prev = k; });
+  return { last14: last14, streak: streak, lastDays: keys.length ? Math.round((t - keys[0]) / D) : null, lastRun: lastRun, best: best, total: keys.length };
 }
 function studentByLogin(ss, r, pin) {
   return body(ss.getSheetByName('Students')).filter(function (s) {
     return roll(s[0]) === r && String(s[1]).trim() === String(pin).trim() && String(s[8]).toLowerCase() !== 'no';
   })[0];
 }
-function myProgress(ss, d) {
+function studentAuth(ss, d) {
   const r = roll(d.roll), key = 'p_' + r;
-  if (!r || !d.pin) return { ok: false, err: 'missing' };
-  if (tries(key) >= 5) return { ok: false, err: 'locked' };
+  if (!r || !d.pin) return { err: 'missing' };
+  if (tries(key) >= 5) return { err: 'locked' };
   const s = studentByLogin(ss, r, d.pin);
-  if (!s) { failed(key); return { ok: false, err: 'bad' }; }
-  const mine = progressRows(ss).filter(function (p) { return p.roll === r; });
+  if (!s) { failed(key); return { err: 'bad' }; }
+  return { s: s, r: r };
+}
+function doubtRows(ss) {
+  return body(ss.getSheetByName('Doubts')).map(function (d, i) {
+    return { row: i + 2, when: when(d[0]), roll: roll(d[1]), name: txt(d[2]), subject: txt(d[3]), text: txt(d[4]), photo: /^y/i.test(d[5]),
+      status: txt(d[6]) || 'Open', answer: txt(d[7]), by: txt(d[8]), at: when(d[9]), id: txt(d[10]) };
+  }).filter(function (d) { return d.id; });
+}
+function board(ss, all, s, r, mine) {
+  const last = mine.filter(function (p) { return p.pct != null; }).pop();
+  if (!last) return null;
+  const peers = {};
+  body(ss.getSheetByName('Students')).forEach(function (x) {
+    if (x[0] && String(x[8]).toLowerCase() !== 'no' && txt(x[3]) === txt(s[3]) && txt(x[5]) === txt(s[5])) peers[roll(x[0])] = 1;
+  });
+  const best = {};
+  all.forEach(function (p) { if (peers[p.roll] && p.test === last.test && p.pct != null) best[p.roll] = p.pct; });
+  const list = Object.keys(best).map(function (k) { return { roll: k, pct: best[k], me: k === r }; }).sort(function (a, b) { return b.pct - a.pct; });
+  if (list.length < 3) return null;
+  list.forEach(function (x, i) { x.pos = (i && list[i - 1].pct === x.pct) ? list[i - 1].pos : i + 1; });
+  const top = list.slice(0, 10), me = list.filter(function (x) { return x.me; })[0];
+  if (me && top.indexOf(me) < 0) top.push(me);
+  return { test: last.test, size: list.length, list: top };
+}
+function myProgress(ss, d) {
+  const a = studentAuth(ss, d);
+  if (a.err) return { ok: false, err: a.err };
+  const s = a.s, r = a.r;
+  const all = progressRows(ss);
+  const mine = all.filter(function (p) { return p.roll === r; });
+  const lb = board(ss, all, s, r, mine);
   const cut = num(s[9]) || num(settings(ss)['Default cut-off %']) || 40;
   const week = weekStats(ss, r, s[2], mine);
   const sections = [['English', 'e'], ['Quants', 'q'], ['Reasoning', 'rs'], ['General Awareness', 'ga']].map(function (k) {
@@ -95,7 +135,8 @@ function myProgress(ss, d) {
   return { ok: true, name: txt(s[2]), prog: txt(s[3]), mentor: txt(s[4]), batch: txt(s[5]), exam: txt(s[6]),
     cutoff: cut, weeks: weeks, days: dayStats(set), week: week, sections: sections,
     completion: comps.length ? comps[comps.length - 1] : null, clear: clear,
-    examDays: ex && ex >= today() ? Math.round((ex - today()) / 86400000) : null, mains: txt(s[11]) };
+    examDays: ex && ex >= today() ? Math.round((ex - today()) / 86400000) : null, mains: txt(s[11]), board: lb,
+    doubts: doubtRows(ss).filter(function (x) { return x.roll === r; }).reverse().slice(0, 20).map(function (x) { return { when: x.when, subject: x.subject, text: x.text, photo: x.photo, status: x.status, answer: x.answer, by: x.by }; }) };
 }
 function weekStats(ss, r, name, mine) {
   const t = today(), D = 86400000, n = String(name).trim().toLowerCase();
@@ -130,6 +171,7 @@ function mentorView(ss) {
     let u = 0;
     if (ds.lastDays == null) { why.push('Never checked in'); u += 5; }
     else if (ds.lastDays >= silent) { why.push('Silent for ' + ds.lastDays + ' days'); u += Math.min(ds.lastDays, 10) * 2; }
+    if (ds.streak === 0 && ds.lastRun >= 3 && ds.lastDays != null && ds.lastDays >= 2) { why.unshift('Broke a ' + ds.lastRun + '-day streak'); u += 6 + Math.min(ds.lastRun, 10); }
     if (last && last.pct < cut) { why.push('Below cut-off: ' + last.pct + '% (cut-off ' + cut + '%)'); u += 4; }
     if (last && prev && prev.pct - last.pct >= drop) { why.push('Score fell ' + Math.round((prev.pct - last.pct) * 10) / 10 + ' points'); u += 3; }
     const att = last ? last.att : null;
@@ -149,7 +191,9 @@ function mentorView(ss) {
   const calls = body(ss.getSheetByName('CallLog')).map(function (r) {
     return { when: when(r[0]), mentor: txt(r[1]), who: txt(r[2]), name: txt(r[3]), outcome: txt(r[4]), note: txt(r[5]) };
   }).reverse().slice(0, 60);
-  return { ok: true, call: call, enq: enq, wait: wait, diag: diag, calls: calls, counts: { students: students.length } };
+  const dbt = doubtRows(ss).reverse();
+  const doubts = dbt.filter(function (x) { return x.status !== 'Answered'; }).concat(dbt.filter(function (x) { return x.status === 'Answered'; }).slice(0, 40));
+  return { ok: true, call: call, enq: enq, wait: wait, diag: diag, calls: calls, doubts: doubts, counts: { students: students.length } };
 }
 
 /* ---------- write ---------- */
@@ -163,11 +207,38 @@ function doPost(e) {
   const lock = LockService.getScriptLock();
   try {
     if (d.type === 'progress') return out(myProgress(ss, d));
-    if (d.type === 'mentor' || d.type === 'lead' || d.type === 'call') {
+    if (d.type === 'doubt') {
+      const a = studentAuth(ss, d);
+      if (a.err) return out({ ok: false, err: a.err });
+      const text = String(d.text || '').trim(), photo = String(d.photo || '');
+      if (!text && !photo) return out({ ok: false, err: 'empty' });
+      if (photo && (photo.indexOf('data:image/jpeg;base64,') !== 0 || photo.length > 140000)) return out({ ok: false, err: 'photo' });
+      lock.waitLock(10000);
+      if (doubtRows(ss).filter(function (x) { return x.roll === a.r && x.status !== 'Answered'; }).length >= 5) return out({ ok: false, err: 'limit' });
+      const id = Utilities.getUuid().slice(0, 8);
+      ss.getSheetByName('Doubts').appendRow([t, a.r, clean(a.s[2], 100), clean(d.subject, 40), clean(text, 1500), photo ? 'Yes' : 'No', 'Open', '', '', '', id]);
+      if (photo) {
+        const b = photo.slice(23), parts = [id];
+        for (let i = 0; i < b.length; i += 45000) parts.push('b:' + b.slice(i, i + 45000));
+        ss.getSheetByName('DoubtPhotos').appendRow(parts);
+      }
+      return out({ ok: true });
+    }
+    if (d.type === 'mentor' || d.type === 'lead' || d.type === 'call' || d.type === 'answer' || d.type === 'doubtPhoto') {
       const m = mentorOk(ss, d.pin);
       if (m !== 'ok') return out({ ok: false, err: m });
       if (d.type === 'mentor') return out(mentorView(ss));
+      if (d.type === 'doubtPhoto') {
+        const p = body(ss.getSheetByName('DoubtPhotos')).filter(function (x) { return txt(x[0]) === String(d.id); })[0];
+        return out(p ? { ok: true, photo: 'data:image/jpeg;base64,' + p.slice(1).map(function (c) { return String(c).replace(/^b:/, ''); }).join('') } : { ok: false, err: 'none' });
+      }
       lock.waitLock(10000);
+      if (d.type === 'answer') {
+        const dr = doubtRows(ss).filter(function (x) { return x.id === String(d.id); })[0], ans = String(d.answer || '').trim();
+        if (!dr || !ans) return out({ ok: false, err: 'bad answer' });
+        ss.getSheetByName('Doubts').getRange(dr.row, 7, 1, 4).setValues([['Answered', clean(ans, 2000), clean(d.mentor, 60), t]]);
+        return out({ ok: true });
+      }
       if (d.type === 'lead') {
         const cfg = LEAD[d.sheet], sh = cfg && ss.getSheetByName(d.sheet), row = parseInt(d.row, 10);
         if (!cfg || !(row >= 2 && row <= sh.getLastRow()) || OK_STATUS.indexOf(d.status) < 0) return out({ ok: false, err: 'bad lead' });
