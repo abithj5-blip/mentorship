@@ -36,5 +36,6 @@ table{width:100%;border-collapse:collapse;font-size:14.5px}
 th,td{text-align:left;padding:9px 8px;border-bottom:1px solid var(--line);vertical-align:top}
 th{font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--mute)}
 .tw{overflow-x:auto}
+@media(max-width:520px){table{font-size:13px}th,td{padding:8px 4px}th{font-size:11px;letter-spacing:.02em}}
 .hide{display:none!important}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}

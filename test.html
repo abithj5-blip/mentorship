@@ -90,22 +90,25 @@ function finish(){if(!timer)return;clearInterval(timer);timer=null;
  const sc={English:0,Quants:0,Reasoning:0};Q.forEach((q,i)=>{if(pick[i]===q.a)sc[q.s]++});
  const total=sc.English+sc.Quants+sc.Reasoning,min=Math.min(sc.English,sc.Quants,sc.Reasoning);
  const weak=Object.keys(sc).filter(k=>sc[k]===min);
+ const level=weak.length===3;
  let rec;
  if(who.stage==='Just starting'||total<=7)rec='Beginners Guidance Programme';
+ else if(level)rec=who.stage==='Preparing for Mains'?'Personal Mentorship Program for English':'Personal Mentorship Program for Quants';
  else if(weak.includes('Quants'))rec='Personal Mentorship Program for Quants';
  else if(weak.includes('English')&&who.stage==='Preparing for Mains')rec='Personal Mentorship Program for English';
  else rec='Beginners Guidance Programme';
- const weakTxt=total===15?'None':weak.join(' and ');
+ const weakTxt=total===15?'None':level?(total<=7?'All three sections':'None stands out. All three sections are level'):weak.join(' and ');
  fetch(API,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({type:'diagnostic',name:who.name,phone:who.phone,exam:who.exam,stage:who.stage,e:sc.English,q:sc.Quants,r:sc.Reasoning,weak:weakTxt,rec})}).catch(()=>{});
  const p=P.find(x=>x.name===rec)||{name:rec,status:''};
  const why={'Beginners Guidance Programme':'It builds English, Aptitude and Reasoning from the base, with a schedule made for you and a mentor who checks in daily.','Personal Mentorship Program for Quants':'Quants is where you lose the most marks. Velu Sir\'s programme starts with a weak-topic assessment, then daily homework and weekly sectionals.','Personal Mentorship Program for English':'English is your weakest section and you are preparing for Mains. This programme takes English from average to high-scoring with 1-to-1 mentoring.'}[rec];
+ const whyTxt=level&&rec!=='Beginners Guidance Programme'?(rec.includes('English')?'Your three sections are level, so the next gain is at Mains level. This programme gives you 1-to-1 English mentoring, tracked sectionals and a weekly report card.':'Your three sections are level, so the next gain is speed. Velu Sir\'s programme adds daily homework, weekly sectionals and Mains-level Quants practice.'):why;
  const act=p.status==='Open'&&p.plan?`<a class="btn gold" href="${esc(p.plan)}" target="_blank" rel="noopener">Join now</a>`:`<button class="btn gold" type="button" id="wl">Add me to the waitlist</button>`;
  const msg=`Hi Sir, I took the free diagnostic test. Score ${total}/15 (English ${sc.English}, Quants ${sc.Quants}, Reasoning ${sc.Reasoning}). Weak area: ${weakTxt}. I want to know about the ${rec}.`;
  $('result').innerHTML=`<div class="card"><h1 style="font-size:clamp(26px,5vw,36px)">${esc(who.name)}, you scored ${total} out of 15</h1>
  <p class="muted">${total>=13?'Strong start. Your next step is Mains-level speed.':total>=9?'Good base. Fix the weak area and your score moves fast.':'You have a clear starting point now. With a plan, every section can improve.'}</p>
  ${Object.keys(sc).map(k=>`<div style="margin-top:12px"><b>${k}</b> <span class="muted">${sc[k]} / 5</span><div class="bar"><i style="width:${sc[k]*20}%"></i></div></div>`).join('')}
  <p style="margin:16px 0 0"><b>Your weak area:</b> ${esc(weakTxt)}</p></div>
- <div class="card rec"><div class="muted" style="font-weight:600;font-size:13px;text-transform:uppercase;letter-spacing:.08em">The mentorship that fits you</div><h2 style="font-size:22px;margin:6px 0 8px">${esc(rec)}</h2><p style="margin:0 0 14px">${esc(why)}</p>
+ <div class="card rec"><div class="muted" style="font-weight:600;font-size:13px;text-transform:uppercase;letter-spacing:.08em">The mentorship that fits you</div><h2 style="font-size:22px;margin:6px 0 8px">${esc(rec)}</h2><p style="margin:0 0 14px">${esc(whyTxt)}</p>
  <div class="acts" style="display:flex;gap:10px;flex-wrap:wrap">${act}<a class="btn wa" target="_blank" rel="noopener" href="https://wa.me/916384053889?text=${encodeURIComponent(msg)}">Talk to us on WhatsApp</a></div><p id="wlok" class="ok" style="margin-top:10px"></p></div>
  <div class="card rev"><h2 style="font-size:20px;margin-bottom:10px">Answers and explanations</h2>${Q.map((q,i)=>`<div class="q"><p>${i+1}. ${q.q}</p>${q.o.map((o,j)=>`<div class="opt ${j===q.a?'right':j===pick[i]?'wrong':''}">${j===q.a?'✓':j===pick[i]?'✗':'·'} ${esc(o)}</div>`).join('')}${pick[i]<0?'<p class="err" style="font-size:14px">Not answered</p>':''}<p class="ex">${esc(q.x)}</p></div>`).join('')}</div>`;
  $('test').classList.add('hide');$('result').classList.remove('hide');scrollTo(0,0);
