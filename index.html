@@ -41,6 +41,7 @@ html[lang=ta] body,html[lang=ta] h1,html[lang=ta] h2,html[lang=ta] h3,html[lang=
 html[lang=ta] nav .links{gap:12px;font-size:14px}@media(max-width:1700px){html[lang=ta] nav .links{display:none}}html[lang=ta] .hero h1{font-size:clamp(30px,4.2vw,46px)}html[lang=ta] h2{font-size:clamp(24px,3.4vw,36px)}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
 </style>
+<script src="ref.js"></script>
 </head>
 <body>
 
@@ -282,7 +283,7 @@ footer .wrap{display:flex;justify-content:space-between;align-items:center;gap:1
 footer b{color:#fff}
 </style>
 <a class="waf" id="waFloat" href="https://wa.me/916384053889" target="_blank" rel="noopener" aria-label="Chat with us on WhatsApp"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.5 8.5 0 0 1-12.6 7.4L3 20.5l1.6-5.2A8.5 8.5 0 1 1 21 11.5z"/></svg><span data-ta="வாட்ஸ்அப்பில் பேசுங்கள்">Chat on WhatsApp</span></a>
-<footer><div class="wrap"><img src="logo_gold.png" alt="Abith Sir English" width="110" height="60" style="height:56px;width:auto"><span>© 2026 <b>Bounce and Rise 369 Private Limited</b> · Abith Sir English</span><span>63840 53889 · 82204 45281 · abithsirenglish.com · <a href="refund.html" style="color:#c9d4ea">Refund policy</a> · <a href="mentor.html" style="color:#c9d4ea">Mentor login</a></span></div></footer>
+<footer><div class="wrap"><img src="logo_gold.png" alt="Abith Sir English" width="110" height="60" style="height:56px;width:auto"><span>© 2026 <b>Bounce and Rise 369 Private Limited</b> · Abith Sir English</span><span>63840 53889 · 82204 45281 · abithsirenglish.com · <a href="pay.html" style="color:#c9d4ea">Confirm my payment</a> · <a href="refund.html" style="color:#c9d4ea">Refund policy</a> · <a href="mentor.html" style="color:#c9d4ea">Mentor login</a></span></div></footer>
 
 <script>
 {
@@ -307,7 +308,7 @@ const M=[
  {i:'V',role:'Quants educator',roleTa:'Quants ஆசிரியர்',name:'Velu Sir',txt:'Cleared SBI Clerk 2024. Personal mentors: Yogalakshmi Mam and Malar Mam.',txtTa:'SBI Clerk 2024-இல் தேர்ச்சி பெற்றவர். தனிப்பட்ட வழிகாட்டிகள்: Yogalakshmi Mam, Malar Mam.'}
 ];
 const F=[
- ['When do I get access after paying?','Instantly. The course opens as soon as your payment goes through. To join the student group, send your payment confirmation on Telegram to @Martinluther5.'],
+ ['When do I get access after paying?','Instantly. The course opens as soon as your payment goes through. To join the student group, send your payment confirmation on Telegram to @Martinluther5. You can also send your payment reference on the Confirm my payment page.'],
  ['Why are seats limited?','Mentors contact every student every day. Beyond a small batch, that follow-up stops being personal.'],
  ['Who can join the English programme?','Only Mains aspirants. If you are still preparing for Prelims, start with the Quants programme or ask about the next Beginners batch.'],
  ['How long does access last?','Quants, English and the Beginners Guidance Programme: 6 months each.'],
@@ -359,7 +360,7 @@ $('langBtn').addEventListener('click',()=>setLang(lang==='ta'?'en':'ta'));
 if(lang==='ta')setLang('ta');
 try{const q=new URLSearchParams(location.search).get('roll')||localStorage.getItem('roll');if(q)$('ciRoll').value=q}catch(e){}
 $('waFloat').href=wa('Hi Sir, I want to know about your mentorship programmes.');
-const save=o=>fetch(API,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(o)}).catch(()=>{});
+const save=o=>fetch(API,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(Object.assign({ref:window.REF||''},o))}).catch(()=>{});
 const v=id=>$(id).value.trim();
 $('progGrid').addEventListener('click',e=>{const b=e.target.closest('[data-wl]');if(!b)return;const f=b.nextElementSibling;f.hidden=false;b.hidden=true;f.querySelector('input').focus();});
 $('progGrid').addEventListener('submit',e=>{const f=e.target.closest('form.wl');if(!f)return;e.preventDefault();const prog=f.previousElementSibling.dataset.wl;

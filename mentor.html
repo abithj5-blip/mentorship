@@ -53,6 +53,8 @@ details summary{cursor:pointer;font-weight:600;padding:10px 0}
 <button role="tab" data-t="enq" aria-selected="false">Enquiries<span class="n" id="nEnq"></span></button>
 <button role="tab" data-t="diag" aria-selected="false">Free test leads<span class="n" id="nDiag"></span></button>
 <button role="tab" data-t="wait" aria-selected="false">Waitlist<span class="n" id="nWait"></span></button>
+<button role="tab" data-t="pay" aria-selected="false">Payments<span class="n" id="nPay"></span></button>
+<button role="tab" data-t="ref" aria-selected="false">Referrals</button>
 <button role="tab" data-t="fb" aria-selected="false">Feedback</button>
 <button role="tab" data-t="log" aria-selected="false">Call log</button>
 </div>
@@ -61,6 +63,8 @@ details summary{cursor:pointer;font-weight:600;padding:10px 0}
 <section id="t_enq" class="hide"></section>
 <section id="t_diag" class="hide"></section>
 <section id="t_wait" class="hide"></section>
+<section id="t_pay" class="hide"></section>
+<section id="t_ref" class="hide"></section>
 <section id="t_fb" class="hide"></section>
 <section id="t_log" class="hide"></section>
 </div>
@@ -70,7 +74,7 @@ const API='https://script.google.com/macros/s/AKfycbywKxmRZRDqnDciVl8X_gBXql0ngT
 const $=i=>document.getElementById(i);
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const call=o=>fetch(API,{method:'POST',body:JSON.stringify(Object.assign({pin:PIN},o))}).then(r=>r.json());
-let PIN='',ME='',D=null,MINE=false,filt={enq:'New',diag:'New'};
+let PIN='',ME='',D=null,MINE=false,filt={enq:'New',diag:'New',pay:'New'};
 const mine=s=>!MINE||String(s.mentor||'').toLowerCase().includes(ME.toLowerCase().split(/\s+/)[0]);
 const ph=p=>{p=String(p||'').replace(/\D/g,'');if(p.length===10)p='91'+p;return p};
 const waTo=(p,t)=>'https://wa.me/'+ph(p)+'?text='+encodeURIComponent(t);
@@ -106,6 +110,9 @@ function draw(){
  $('t_diag').innerHTML=filters('diag',['New','Called','Interested','Joined','Not interested','All'])+(dg.map(x=>leadRow('Diagnostic',x,`Score ${esc(x.total)}/15 (Eng ${esc(x.e)}, Quants ${esc(x.q)}, Reasoning ${esc(x.rs)}) · weak: ${esc(x.weak)}`,`${x.stage?x.stage+' · ':''}${x.exam?x.exam+' · ':''}Suggested: ${x.rec}`,['New','Called','Interested','Joined','Not interested'])).join('')||'<p class="muted">Nothing here.</p>');
  const W=D.wait,by={};W.forEach(x=>{(by[x.prog]=by[x.prog]||[]).push(x)});$('nWait').textContent=W.filter(x=>x.status==='Waiting').length;
  $('t_wait').innerHTML=Object.keys(by).map(p=>{const l=by[p],w=l.filter(x=>x.status==='Waiting');return `<div class="card" style="margin-bottom:14px"><h3 style="font-size:18px">${esc(p)}</h3><p class="muted" style="margin:4px 0 10px">${w.length} waiting · ${l.length} total</p><div class="acts"><button class="btn ghost sm" type="button" data-copy="${esc(w.map(x=>x.phone).join(', '))}">Copy waiting numbers</button></div>${l.map(x=>leadRow('Waitlist',x,'',x.exam,['Waiting','Informed','Joined'],`Hi ${first(x.name)}, good news! Admissions for the ${p} are open now. Reply here and we'll send you the joining link.`)).join('')}</div>`}).join('')||'<p class="muted">No one on the waitlist yet.</p>';
+ const PY=D.pay||[],py=PY.filter(x=>filt.pay==='All'||x.status===filt.pay);$('nPay').textContent=PY.filter(x=>x.status==='New').length;
+ $('t_pay').innerHTML='<p class="muted" style="margin:0 0 10px">Check each payment reference against Orders in the website admin panel, then mark it Verified or Not found.</p>'+filters('pay',['New','Verified','Not found','All'])+(py.map(x=>leadRow('Payments',x,`${esc(x.prog)} · ₹${esc(x.amount)} · Ref: <b>${esc(x.ref)}</b>${x.paid?' · paid on '+esc(x.paid):''}`,[x.by&&('Referred by '+x.by),x.checker&&('Checked by '+x.checker)].filter(Boolean).join(' · '),['New','Verified','Not found'],`Hi ${first(x.name)}, this is ${ME} from Abith Sir English. We have verified your payment for the ${x.prog}. Welcome!`)).join('')||'<p class="muted">Nothing here.</p>');
+ const RF=D.refs||[];$('t_ref').innerHTML=RF.length?`<p class="muted" style="margin:0 0 10px">Who brought whom. The code is the roll number of the student who shared the link.</p><div class="tw"><table><thead><tr><th>Code</th><th>Student</th><th>Enquiries</th><th>Waitlist</th><th>Free tests</th><th>Payments sent</th><th>Verified joins</th><th>Friends</th></tr></thead><tbody>${RF.map(r=>`<tr><td><b>${esc(r.code)}</b></td><td>${esc(r.name||'Not in Students tab')}</td><td>${esc(r.enq)}</td><td>${esc(r.wait)}</td><td>${esc(r.test)}</td><td>${esc(r.paid)}</td><td><b>${esc(r.joined)}</b></td><td style="font-weight:400">${esc(r.people.join(', '))}</td></tr>`).join('')}</tbody></table></div>`:'<p class="muted">No referrals yet. Each enrolled student has a share link on their progress page.</p>';
  const F=D.feedback||{groups:[],comments:[]};$('t_fb').innerHTML=F.groups.length?`<div class="tw"><table><thead><tr><th>Programme</th><th>Responses</th><th>Average rating</th><th>Doubts cleared</th><th>Homework done</th></tr></thead><tbody>${F.groups.map(g=>`<tr><td>${esc(g.prog)}</td><td>${esc(g.n)}</td><td><b>${esc(g.avg)}</b> / 5</td><td>${esc(g.doubts)}%</td><td>${esc(g.hw)}%</td></tr>`).join('')}</tbody></table></div>${F.comments.length?'<h3 style="font-size:16px;margin:18px 0 4px">What students wrote</h3>'+F.comments.map(x=>`<div class="row"><div class="muted" style="font-size:13.5px">${esc(x.roll)} · ${esc(x.prog)} · rated ${esc(x.rating)}/5 · ${esc(x.when)}</div><div>${esc(x.comment)}</div></div>`).join(''):''}`:'<p class="muted">No feedback yet. Students send it once a month from their progress page.</p>';
  const per={};D.calls.forEach(x=>{per[x.mentor]=(per[x.mentor]||0)+1});const perTxt=Object.keys(per).map(k=>`<span class="chip">${esc(k)}: ${per[k]}</span>`).join('');
  $('t_log').innerHTML=D.calls.length?`<p style="margin:0 0 10px"><span class="muted" style="font-size:13.5px">Last ${D.calls.length} calls, by mentor: </span>${perTxt}</p>`+`<div class="tw"><table><thead><tr><th>When</th><th>Mentor</th><th>Who</th><th>Outcome</th><th>Note</th></tr></thead><tbody>${D.calls.map(x=>`<tr><td>${esc(x.when)}</td><td>${esc(x.mentor)}</td><td>${esc(x.name)} <span class="muted">${esc(x.who)}</span></td><td>${esc(x.outcome)}</td><td>${esc(x.note)}</td></tr>`).join('')}</tbody></table></div>`:'<p class="muted">No calls logged yet.</p>';
@@ -120,7 +127,7 @@ function studentRow(s){
 function doubtRow(x){return `<div class="row"><h3>${esc(x.name)} <span class="muted" style="font:400 14px Inter">${esc(x.roll)} · ${esc(x.subject)} · ${esc(x.when)}</span></h3><div style="white-space:pre-wrap">${esc(x.text||'(photo only)')}</div>${x.photo?`<div><button class="btn ghost sm" type="button" data-pic="${esc(x.id)}">View photo</button></div>`:''}${x.status==='Answered'?`<div class="muted" style="font-size:14px"><b>${esc(x.by)}</b> answered${x.at?' on '+esc(x.at):''}: ${esc(x.answer)}</div>`:`<form class="ans f" data-id="${esc(x.id)}" style="gap:8px"><textarea name="a" rows="2" required maxlength="2000" placeholder="Type the answer. The student sees it on their progress page."></textarea><div><button class="btn gold sm" type="submit">Send answer</button></div></form>`}</div>`}
 function leadRow(sheet,x,line,sub,opts,msg){
  msg=msg||`Hi ${first(x.name)}, this is ${ME} from Abith Sir English. Thanks for your interest${x.prog?' in the '+x.prog:''}. When is a good time to talk for 5 minutes?`;
- return `<div class="row"><h3>${esc(x.name)} <span class="muted" style="font:400 14px Inter">${esc(x.when)}</span></h3>${line?`<div style="font-size:14.5px">${line}</div>`:''}${sub?`<div class="muted" style="font-size:14px">${esc(sub)}</div>`:''}${x.notes?`<div class="muted" style="font-size:13.5px">Notes: ${esc(x.notes)}</div>`:''}
+ return `<div class="row"><h3>${esc(x.name)} <span class="muted" style="font:400 14px Inter">${esc(x.when)}</span></h3>${line?`<div style="font-size:14.5px">${line}</div>`:''}${sub?`<div class="muted" style="font-size:14px">${esc(sub)}</div>`:''}${x.by&&sheet!=='Payments'?`<div class="muted" style="font-size:13.5px">Referred by ${esc(x.by)}</div>`:''}${x.notes?`<div class="muted" style="font-size:13.5px">Notes: ${esc(x.notes)}</div>`:''}
  <div class="acts"><a class="btn ghost sm" href="tel:${esc(ph(x.phone))}">${esc(x.phone)}</a><a class="btn wa sm" target="_blank" rel="noopener" href="${esc(waTo(x.phone,msg))}">WhatsApp</a>
  <select data-sheet="${sheet}" data-row="${x.row}" aria-label="Status">${opts.map(o=>`<option${o===x.status?' selected':''}>${o}</option>`).join('')}</select>${sheet==='Enquiries'?`<input data-note="${x.row}" placeholder="Add a note and press Enter">`:''}</div></div>`}
 document.addEventListener('click',e=>{
@@ -130,7 +137,7 @@ document.addEventListener('click',e=>{
  const c=e.target.closest('[data-copy]');if(c){navigator.clipboard?.writeText(c.dataset.copy).then(()=>{c.textContent='Copied'})}
 });
 document.addEventListener('change',e=>{if(e.target.id==='mineBox'){MINE=e.target.checked;draw();return}const s=e.target.closest('select[data-sheet]');if(!s)return;s.disabled=true;
- call({type:'lead',sheet:s.dataset.sheet,row:s.dataset.row,status:s.value}).then(r=>{if(!r.ok)alertBox(s,'Not saved');else{const list=s.dataset.sheet==='Enquiries'?D.enq:s.dataset.sheet==='Diagnostic'?D.diag:D.wait;const it=list.find(x=>String(x.row)===s.dataset.row);if(it)it.status=s.value;flash(s)}}).catch(()=>alertBox(s,'Not saved')).finally(()=>{s.disabled=false})});
+ call({type:'lead',sheet:s.dataset.sheet,row:s.dataset.row,status:s.value,mentor:ME}).then(r=>{if(!r.ok)alertBox(s,'Not saved');else{const list=s.dataset.sheet==='Enquiries'?D.enq:s.dataset.sheet==='Diagnostic'?D.diag:s.dataset.sheet==='Payments'?D.pay:D.wait;const it=list.find(x=>String(x.row)===s.dataset.row);if(it)it.status=s.value;flash(s)}}).catch(()=>alertBox(s,'Not saved')).finally(()=>{s.disabled=false})});
 document.addEventListener('keydown',e=>{const i=e.target.closest('input[data-note]');if(!i||e.key!=='Enter'||!i.value.trim())return;e.preventDefault();
  const sel=i.parentElement.querySelector('select');i.disabled=true;
  call({type:'lead',sheet:'Enquiries',row:i.dataset.note,status:sel.value,note:ME+': '+i.value.trim()}).then(r=>{if(r.ok){i.value='';i.placeholder='Note saved';}else alertBox(i,'Not saved')}).finally(()=>{i.disabled=false})});

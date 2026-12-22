@@ -36,6 +36,7 @@ footer{background:var(--navy);color:#c9d4ea;padding:22px 18px;font-size:14px;tex
 .others a{margin:0 10px 8px 0}
 [hidden]{display:none!important}
 </style>
+<script src="ref.js"></script>
 </head>
 <body>
 <header class="top"><div class="in"><a href="./"><img src="logo_white.png" alt="" width="70" height="38">English mentorship</a><a class="back" href="./">← Mentorship home</a></div></header>
@@ -46,7 +47,8 @@ footer{background:var(--navy);color:#c9d4ea;padding:22px 18px;font-size:14px;tex
 <div class="price" id="fee">₹4,000 <small>/ 6 months</small></div>
 <div class="acts"><a id="join" class="btn gold" href="#" target="_blank" rel="noopener" hidden>Join now</a>
 <a class="btn ghost" href="#ask">Join the waitlist</a>
-<a class="btn wa" href="https://wa.me/916384053889?text=Hi%2C%20I%20want%20to%20know%20about%20the%20Personal%20Mentorship%20Program%20for%20English." target="_blank" rel="noopener">Ask on WhatsApp</a></div></section>
+<a class="btn wa" href="https://wa.me/916384053889?text=Hi%2C%20I%20want%20to%20know%20about%20the%20Personal%20Mentorship%20Program%20for%20English." target="_blank" rel="noopener">Ask on WhatsApp</a></div>
+<p style="margin:14px 0 0;font-size:14px;color:#c9d4ea">Already paid? <a href="pay.html?p=Personal%20Mentorship%20Program%20for%20English" style="color:#fff">Confirm your payment</a></p></section>
 <section><h2>What you get</h2><div class="card"><ul class="list" id="pts"><li>1-to-1 subject mentorship with everyday mentor contact</li><li>Internal tests and IBPS/SBI sectionals tracked</li><li>Homework and video log checked by your mentor</li><li>Topic-wise weak-area breakdown and a weekly report card</li></ul></div></section>
 <section><h2>Is this for you?</h2><div class="card"><p style="margin-top:0"><b>Open to:</b> <span id="forw">Mains aspirants only</span></p><ul class="list"><li>You are preparing for bank Mains.</li><li>Your English score is average and you want it to become a scoring section.</li><li>You want a mentor in touch with you every day.</li></ul></div></section>
 <section><h2>How it runs</h2><div class="two"><div class="card step"><b>Every day</b>Your mentor is in contact with you, and checks your homework and video log.</div><div class="card step"><b>Every test</b>Your internal tests and IBPS/SBI sectionals are tracked.</div><div class="card step"><b>Every week</b>A report card with a topic-wise breakdown of your weak areas.</div></div></section>
@@ -67,7 +69,7 @@ footer{background:var(--navy);color:#c9d4ea;padding:22px 18px;font-size:14px;tex
 <p class="muted" style="font-size:13px;margin:0">We use your number only to contact you about admissions. We never share it.</p><p id="lm" class="ok" role="status"></p></form></section>
 <section><h2>Other programmes</h2><div class="others"><a class="btn ghost sm" href="quants.html">Quants</a><a class="btn ghost sm" href="beginners.html">Beginners</a><a class="btn ghost sm" href="current-affairs.html">Current Affairs</a></div>
 <p class="muted" style="margin-top:10px">Not sure which one fits you? <a href="fit.html">Find your programme in one minute</a> or <a href="test.html">take the free 15-minute test</a>.</p></section></main>
-<footer>© 2026 <b style="color:#fff">Bounce and Rise 369 Private Limited</b> · Abith Sir English · 63840 53889 · 82204 45281 · <a href="refund.html">Refund policy</a></footer>
+<footer>© 2026 <b style="color:#fff">Bounce and Rise 369 Private Limited</b> · Abith Sir English · 63840 53889 · 82204 45281 · <a href="pay.html">Confirm my payment</a> · <a href="refund.html">Refund policy</a></footer>
 <script>
 {
 const API='https://script.google.com/macros/s/AKfycbywKxmRZRDqnDciVl8X_gBXql0ngT0cAuBTuKYckuMNcGLroB_e4l1WZ_RcuIUkFTzB2Q/exec',C={"name": "Personal Mentorship Program for English", "soon": false},$=id=>document.getElementById(id);
@@ -90,7 +92,7 @@ function apply(x){
 fetch(API).then(r=>r.json()).then(d=>{if(Array.isArray(d)){const x=d.find(y=>y.name===C.name);if(x)apply(x)}}).catch(()=>{});
 $('lf').addEventListener('submit',ev=>{ev.preventDefault();const k=ev.target.dataset.kind,n=$('ln').value.trim(),ph=$('lp').value.trim();
  const o=k==='enq'?{type:'enquiry',name:n,phone:ph,prog:C.name,kind:'',exam:'',msg:'From the programme page.'}:{type:'waitlist',name:n,phone:ph,prog:C.name};
- fetch(API,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(o)}).catch(()=>{});
+ fetch(API,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(Object.assign({ref:window.REF||''},o))}).catch(()=>{});
  $('lm').textContent=k==='enq'?'Thank you. Our team will call you soon.':'You are on the waitlist. We will message you on WhatsApp the day the batch opens.';$('lb').disabled=true});
 }
 </script>

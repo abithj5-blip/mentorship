@@ -1,0 +1,1 @@
+window.REF=(function(){try{var u=new URLSearchParams(location.search).get('ref');if(u){u=u.toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,20);if(u)localStorage.setItem('ref',u)}return localStorage.getItem('ref')||''}catch(e){return ''}})();

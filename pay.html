@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Confirm my payment | Abith Sir English mentorship</title>
+<meta name="description" content="Paid for an Abith Sir English mentorship programme? Send your payment reference here so our team can verify it.">
+<link rel="canonical" href="https://mentorship.abithsirenglish.com/pay.html">
+<link rel="icon" type="image/png" href="logo_gold.png">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@600;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="app.css">
+<style>main{max-width:620px}.card+.card{margin-top:14px}.hint{font-weight:400;font-size:13px;color:var(--mute)}</style>
+<script src="ref.js"></script>
+</head>
+<body>
+<header class="top"><div class="in"><a href="./"><img src="logo_white.png" alt="" width="70" height="38">Confirm my payment</a><a class="back" href="./">← Mentorship home</a></div></header>
+<main>
+<h1 style="font-size:clamp(26px,5vw,36px)">Already paid? Tell us here</h1>
+<p class="muted">Fees are paid on abithsirenglish.com. Send your payment reference below and our team will check it against our records.</p>
+<form id="pf" class="card f">
+<label>Your name<input id="pn" required maxlength="100" autocomplete="name"></label>
+<label>Phone / WhatsApp number<input id="pp" required type="tel" inputmode="tel" pattern="[0-9+ ]{10,15}" autocomplete="tel"></label>
+<label>Programme you paid for<select id="pg" required></select></label>
+<label>Amount paid (₹)<input id="pa" required type="number" min="1" step="1" inputmode="numeric"></label>
+<label>Payment reference<span class="hint">The UTR, transaction ID or order ID shown on your payment receipt.</span><input id="pr" required minlength="6" maxlength="40" autocomplete="off" pattern="[A-Za-z0-9_\-]{6,40}"></label>
+<label>Date you paid<input id="pd" required type="date"></label>
+<label>Referred by (optional)<span class="hint">Roll number of the student who told you about us.</span><input id="pb" maxlength="20" autocomplete="off"></label>
+<button class="btn gold" id="pBtn" type="submit">Send for verification</button>
+<p id="pMsg" role="status" style="margin:0"></p>
+<p class="muted" style="font-size:13px;margin:0">We use these details only to verify your payment. Never send card numbers, PINs or OTPs to anyone.</p>
+</form>
+<div id="done" class="card hide">
+<h2 style="font-size:20px;margin-bottom:8px">Received. Thank you.</h2>
+<p>Our team will check your payment and confirm on WhatsApp.</p>
+<p>To join the student group, send your payment confirmation on Telegram to <b>@Martinluther5</b>.</p>
+<p style="margin-bottom:0"><a class="btn wa" href="https://wa.me/916384053889?text=Hi%2C%20I%20have%20sent%20my%20payment%20details%20on%20the%20mentorship%20site." target="_blank" rel="noopener">Message us on WhatsApp</a></p>
+</div>
+<p class="muted" style="margin-top:16px;font-size:14px">Not paid yet? <a href="./#programmes">See the programmes</a> · <a href="refund.html">Refund policy</a></p>
+</main>
+<script>
+{
+const API='https://script.google.com/macros/s/AKfycbywKxmRZRDqnDciVl8X_gBXql0ngT0cAuBTuKYckuMNcGLroB_e4l1WZ_RcuIUkFTzB2Q/exec',$=i=>document.getElementById(i);
+const names=['Personal Mentorship Program for Quants','Personal Mentorship Program for English','Beginners Guidance Programme'];
+const fill=l=>{const q=new URLSearchParams(location.search).get('p')||'';$('pg').innerHTML=l.map(n=>{const o=document.createElement('option');o.textContent=n;if(n===q)o.selected=true;return o.outerHTML}).join('')};
+fill(names);
+fetch(API).then(r=>r.json()).then(d=>{if(Array.isArray(d)){const l=d.filter(x=>x.status!=='Coming soon').map(x=>x.name);if(l.length)fill(l)}}).catch(()=>{});
+$('pb').value=window.REF||'';
+try{const t=new Date();$('pd').max=t.toISOString().slice(0,10)}catch(e){}
+$('pf').addEventListener('submit',ev=>{ev.preventDefault();const b=$('pBtn'),m=$('pMsg');b.disabled=true;m.className='';m.textContent='';
+ fetch(API,{method:'POST',body:JSON.stringify({type:'payment',name:$('pn').value.trim(),phone:$('pp').value.trim(),prog:$('pg').value,amount:$('pa').value,payref:$('pr').value.trim(),paid:$('pd').value,ref:$('pb').value.trim()})}).then(r=>r.json()).then(r=>{
+  if(r.ok){$('pf').classList.add('hide');$('done').classList.remove('hide');scrollTo(0,0);return}
+  m.className='err';m.textContent=r.err==='dup'?'This payment reference was already sent. If it is yours, you do not need to send it again.':r.err==='missing'?'Please check your name, phone number and payment reference.':'Could not send it. Please try again or message us on WhatsApp.';
+ }).catch(()=>{m.className='err';m.textContent='Could not connect. Please try again.'}).finally(()=>{b.disabled=false})});
+}
+</script>
+<script defer src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "898c0ebd6bab481fbfb41888e32682ef"}'></script>
+</body>
+</html>

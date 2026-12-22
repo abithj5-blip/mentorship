@@ -28,6 +28,7 @@ main{max-width:780px}
 .ex{font-size:14.5px;color:var(--mute);margin:6px 0 0}
 .rec{border:2px solid var(--gold)}
 </style>
+<script src="ref.js"></script>
 </head>
 <body>
 <header class="top"><div class="in"><a href="./"><img src="logo_white.png" alt="" width="70" height="38">Free diagnostic test</a><a class="back" href="./">← Mentorship home</a></div></header>
@@ -98,7 +99,7 @@ function finish(){if(!timer)return;clearInterval(timer);timer=null;
  else if(weak.includes('English')&&who.stage==='Preparing for Mains')rec='Personal Mentorship Program for English';
  else rec='Beginners Guidance Programme';
  const weakTxt=total===15?'None':level?(total<=7?'All three sections':'None stands out. All three sections are level'):weak.join(' and ');
- fetch(API,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({type:'diagnostic',name:who.name,phone:who.phone,exam:who.exam,stage:who.stage,e:sc.English,q:sc.Quants,r:sc.Reasoning,weak:weakTxt,rec})}).catch(()=>{});
+ fetch(API,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({type:'diagnostic',name:who.name,phone:who.phone,exam:who.exam,stage:who.stage,e:sc.English,q:sc.Quants,r:sc.Reasoning,weak:weakTxt,rec,ref:window.REF||''})}).catch(()=>{});
  const p=P.find(x=>x.name===rec)||{name:rec,status:''};
  const why={'Beginners Guidance Programme':'It builds English, Aptitude and Reasoning from the base, with a schedule made for you and a mentor who checks in daily.','Personal Mentorship Program for Quants':'Quants is where you lose the most marks. Velu Sir\'s programme starts with a weak-topic assessment, then daily homework and weekly sectionals.','Personal Mentorship Program for English':'English is your weakest section and you are preparing for Mains. This programme takes English from average to high-scoring with 1-to-1 mentoring.'}[rec];
  const whyTxt=level&&rec!=='Beginners Guidance Programme'?(rec.includes('English')?'Your three sections are level, so the next gain is at Mains level. This programme gives you 1-to-1 English mentoring, tracked sectionals and a weekly report card.':'Your three sections are level, so the next gain is speed. Velu Sir\'s programme adds daily homework, weekly sectionals and Mains-level Quants practice.'):why;
@@ -112,7 +113,7 @@ function finish(){if(!timer)return;clearInterval(timer);timer=null;
  <div class="acts" style="display:flex;gap:10px;flex-wrap:wrap">${act}<a class="btn wa" target="_blank" rel="noopener" href="https://wa.me/916384053889?text=${encodeURIComponent(msg)}">Talk to us on WhatsApp</a></div><p id="wlok" class="ok" style="margin-top:10px"></p></div>
  <div class="card rev"><h2 style="font-size:20px;margin-bottom:10px">Answers and explanations</h2>${Q.map((q,i)=>`<div class="q"><p>${i+1}. ${q.q}</p>${q.o.map((o,j)=>`<div class="opt ${j===q.a?'right':j===pick[i]?'wrong':''}">${j===q.a?'✓':j===pick[i]?'✗':'·'} ${esc(o)}</div>`).join('')}${pick[i]<0?'<p class="err" style="font-size:14px">Not answered</p>':''}<p class="ex">${esc(q.x)}</p></div>`).join('')}</div>`;
  $('test').classList.add('hide');$('result').classList.remove('hide');scrollTo(0,0);
- const w=$('wl');if(w)w.addEventListener('click',()=>{fetch(API,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({type:'waitlist',name:who.name,phone:who.phone,prog:rec,exam:who.exam})}).catch(()=>{});w.remove();$('wlok').textContent='You are on the waitlist. We will message you on WhatsApp the day the batch opens.'});
+ const w=$('wl');if(w)w.addEventListener('click',()=>{fetch(API,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({type:'waitlist',name:who.name,phone:who.phone,prog:rec,exam:who.exam,ref:window.REF||''})}).catch(()=>{});w.remove();$('wlok').textContent='You are on the waitlist. We will message you on WhatsApp the day the batch opens.'});
 }
 </script>
 <script defer src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "898c0ebd6bab481fbfb41888e32682ef"}'></script>

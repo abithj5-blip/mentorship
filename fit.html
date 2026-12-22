@@ -21,6 +21,7 @@ main{max-width:720px}
 .opt:has(input:checked){border-color:var(--gold);background:color-mix(in srgb,var(--gold) 14%,transparent)}
 .rec{border:2px solid var(--gold)}
 </style>
+<script src="ref.js"></script>
 </head>
 <body>
 <header class="top"><div class="in"><a href="./"><img src="logo_white.png" alt="" width="70" height="38">Which mentorship fits me?</a><a class="back" href="./">← Mentorship home</a></div></header>
@@ -69,7 +70,7 @@ $('qf').addEventListener('submit',e=>{e.preventDefault();
  <p class="muted" style="font-size:13px;margin:0">We use your number only to contact you about admissions. We never share it.</p><p id="lm" class="ok" role="status"></p></form>`;
  $('quiz').classList.add('hide');$('result').classList.remove('hide');scrollTo(0,0);
  $('lf').addEventListener('submit',ev=>{ev.preventDefault();const o=open?{type:'enquiry',name:$('ln').value.trim(),phone:$('lp').value.trim(),prog:rec,kind:batch,exam:Q[4][2][a.exam],msg:'From the programme finder. '+ans}:{type:'waitlist',name:$('ln').value.trim(),phone:$('lp').value.trim(),prog:rec,exam:Q[4][2][a.exam]};
-  fetch(API,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(o)}).catch(()=>{});
+  fetch(API,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(Object.assign({ref:window.REF||''},o))}).catch(()=>{});
   $('lm').textContent=open?'Thank you. Our team will call you soon.':'You are on the waitlist. We will message you on WhatsApp the day the batch opens.';ev.target.querySelector('button').disabled=true});
 });
 </script>

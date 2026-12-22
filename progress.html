@@ -94,6 +94,7 @@ td:first-child{white-space:nowrap}
 <label>Are you able to finish the homework?<select id="fHw"><option>Yes</option><option>No</option></select></label>
 <label>Anything we should change? (optional)<textarea id="fTxt" rows="2" maxlength="1000"></textarea></label>
 <div><button class="btn gold" id="fBtn" type="submit">Send feedback</button></div></form><p id="fMsg" role="status" style="margin:8px 0 0"></p></section>
+<section class="card" id="refCard"><h3 class="sh">Refer a friend</h3><p style="margin:0 0 10px">Share your link. When a friend enquires or joins through it, your roll number is recorded with us.</p><div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><input id="refLink" readonly style="flex:1;min-width:220px" aria-label="Your referral link"><button class="btn ghost" type="button" id="refCopy">Copy link</button><a class="btn wa" id="refWa" target="_blank" rel="noopener">Share on WhatsApp</a></div><p id="refN" class="muted" style="margin:10px 0 0"></p></section>
 <section class="card"><h3 style="font-size:17px;margin-bottom:8px">All your tests</h3><div class="tw"><table><thead><tr><th>Week</th><th>Test</th><th>Score</th><th>%</th><th>Rank</th></tr></thead><tbody id="rows"></tbody></table></div></section>
 <p style="display:flex;gap:10px;flex-wrap:wrap"><a class="btn gold" id="ciLink" href="./#students">Do today's check-in</a><a class="btn ghost" href="#doubts">Ask a doubt</a><a class="btn ghost" href="#mocks">Log a mock</a><a class="btn ghost" href="plan.html">My study plan</a><a class="btn wa" href="https://wa.me/916384053889?text=Hi%20Sir%2C%20I%20have%20a%20doubt.">Message my mentor</a></p>
 </div>
@@ -114,6 +115,7 @@ $('lf').addEventListener('submit',e=>{e.preventDefault();
   AUTH={roll,pin};show(d,roll);
  }).catch(()=>{$('le').textContent='Could not connect. Check your internet and try again.'}).finally(()=>{$('lb').disabled=false;$('lp').value=''});
 });
+$('refCopy').addEventListener('click',()=>{const i=$('refLink');i.select();(navigator.clipboard?navigator.clipboard.writeText(i.value):Promise.reject()).then(()=>{$('refCopy').textContent='Copied'}).catch(()=>{try{document.execCommand('copy');$('refCopy').textContent='Copied'}catch(e){}})});
 $('out').addEventListener('click',()=>{AUTH=null;$('dash').classList.add('hide');$('loginBox').classList.remove('hide');$('lp').focus()});
 function show(d,roll){
  $('loginBox').classList.add('hide');$('dash').classList.remove('hide');
@@ -149,6 +151,7 @@ function show(d,roll){
  const lb=d.board;if(lb&&lb.list&&lb.list.length){$('lbCard').classList.remove('hide');$('lbSub').textContent=lb.test+' · '+lb.size+' students in your batch took it';
   $('lbRows').innerHTML=lb.list.map(x=>'<tr'+(x.me?' class="me"':'')+'><td>'+esc(x.pos)+'</td><td>'+esc(x.roll)+(x.me?' (you)':'')+'</td><td>'+esc(x.pct)+'%</td></tr>').join('')}else $('lbCard').classList.add('hide');
  drawDoubts(d.doubts||[]);drawMocks(d.mocks||[],d.cutoff);CUT=d.cutoff;
+ {const code=String(roll||'').toUpperCase().replace(/[^A-Z0-9]/g,''),lk='https://mentorship.abithsirenglish.com/?ref='+code,rf=d.refs;$('refLink').value=lk;$('refWa').href='https://wa.me/?text='+encodeURIComponent('I am in the Abith Sir English mentorship. Have a look: '+lk);const n=rf?(rf.enq+rf.wait+rf.test+rf.paid):0;$('refN').textContent=n?(n+' friend'+(n>1?'s have':' has')+' come through your link'+(rf.joined?' · '+rf.joined+' joined':'')+'.'):'No one has used your link yet.';}
  $('ff').classList.toggle('hide',!!d.fbDone);$('fMsg').className=d.fbDone?'ok':'';$('fMsg').textContent=d.fbDone?'Thank you. Your feedback for this month is in.':'';
  $('rows').innerHTML=w.slice().reverse().map(x=>'<tr><td>'+esc(x.date)+'</td><td>'+esc(x.test)+'</td><td>'+esc(x.score==null?'':x.score)+(x.max?' / '+esc(x.max):'')+'</td><td>'+(x.pct==null?'':esc(x.pct)+'%')+'</td><td>'+esc(x.rank)+(x.size?' / '+esc(x.size):'')+'</td></tr>').join('')||'<tr><td colspan="5" class="muted">No tests yet.</td></tr>';
  chart(w.filter(x=>x.pct!=null),d.cutoff);

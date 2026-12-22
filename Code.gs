@@ -13,6 +13,7 @@ function day(v) {
   return m ? Date.UTC(+m[3], +m[2] - 1, +m[1]) : null;
 }
 function num(v) { const n = parseFloat(String(v).replace(/[^0-9.\-]/g, '')); return isNaN(n) ? null : n; }
+function refc(v) { return String(v || '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 20); }
 function roll(v) { return String(v || '').trim().toUpperCase(); }
 function settings(ss) {
   const m = {};
@@ -102,6 +103,22 @@ function mockRows(ss, r) {
     return { date: txt(x[7]) || when(x[0]).slice(0, 10), source: txt(x[3]), name: txt(x[4]), score: sc, max: mx, pct: (sc != null && mx) ? Math.round(sc / mx * 1000) / 10 : null };
   }).slice(-30);
 }
+function payRows(ss) {
+  return body(ss.getSheetByName('Payments')).map(function (p, i) {
+    return { row: i + 2, when: when(p[0]), name: txt(p[1]), phone: txt(p[2]), prog: txt(p[3]), amount: txt(p[4]), ref: txt(p[5]), paid: txt(p[6]),
+      by: refc(p[7]), status: txt(p[8]) || 'New', checker: txt(p[9]), notes: txt(p[11]) };
+  }).filter(function (p) { return p.ref; });
+}
+function refStats(ss) {
+  const m = {}, names = {};
+  body(ss.getSheetByName('Students')).forEach(function (s) { if (s[0]) names[roll(s[0])] = txt(s[2]); });
+  const add = function (code, k, who) { code = refc(code); if (!code) return; const o = m[code] = m[code] || { code: code, name: names[code] || '', enq: 0, wait: 0, test: 0, paid: 0, joined: 0, people: [] }; o[k]++; if (who && o.people.length < 12 && o.people.indexOf(who) < 0) o.people.push(who); };
+  body(ss.getSheetByName('Enquiries')).forEach(function (r) { if (r[1] || r[2]) add(r[10], 'enq', txt(r[1])); });
+  body(ss.getSheetByName('Waitlist')).forEach(function (r) { if (r[2]) add(r[6], 'wait', txt(r[1])); });
+  body(ss.getSheetByName('Diagnostic')).forEach(function (r) { if (r[2]) add(r[12], 'test', txt(r[1])); });
+  body(ss.getSheetByName('Payments')).forEach(function (r) { if (r[5]) { add(r[7], 'paid', txt(r[1])); if (txt(r[8]) === 'Verified') add(r[7], 'joined', ''); } });
+  return Object.keys(m).map(function (k) { return m[k]; }).sort(function (a, b) { return (b.joined - a.joined) || ((b.enq + b.wait + b.test + b.paid) - (a.enq + a.wait + a.test + a.paid)); });
+}
 function doubtRows(ss) {
   return body(ss.getSheetByName('Doubts')).map(function (d, i) {
     return { row: i + 2, when: when(d[0]), roll: roll(d[1]), name: txt(d[2]), subject: txt(d[3]), text: txt(d[4]), photo: /^y/i.test(d[5]),
@@ -148,6 +165,7 @@ function myProgress(ss, d) {
     completion: comps.length ? comps[comps.length - 1] : null, clear: clear,
     examDays: ex && ex >= today() ? Math.round((ex - today()) / 86400000) : null, mains: txt(s[11]), board: lb, mocks: mockRows(ss, r),
     fbDone: fbRows(ss).some(function (x) { return x.roll === r && x.month === Utilities.formatDate(new Date(), TZ, 'yyyy-MM'); }),
+    refs: (refStats(ss).filter(function (x) { return x.code === refc(r); })[0] || null),
     doubts: doubtRows(ss).filter(function (x) { return x.roll === r; }).reverse().slice(0, 20).map(function (x) { return { when: x.when, subject: x.subject, text: x.text, photo: x.photo, status: x.status, answer: x.answer, by: x.by }; }) };
 }
 function weekStats(ss, r, name, mine) {
@@ -192,10 +210,10 @@ function mentorView(ss) {
       pct: last ? last.pct : null, test: last ? last.test : '', streak: ds.streak, lastDays: ds.lastDays, why: why, u: u };
   }).sort(function (a, b) { return b.u - a.u; });
   const enq = body(ss.getSheetByName('Enquiries')).map(function (r, i) {
-    return { row: i + 2, when: when(r[0]), name: txt(r[1]), phone: txt(r[2]), prog: txt(r[3]), kind: txt(r[4]), exam: txt(r[5]), msg: txt(r[6]), status: txt(r[7]) || 'New', notes: txt(r[9]) };
+    return { row: i + 2, when: when(r[0]), name: txt(r[1]), phone: txt(r[2]), prog: txt(r[3]), kind: txt(r[4]), exam: txt(r[5]), msg: txt(r[6]), status: txt(r[7]) || 'New', notes: txt(r[9]), by: refc(r[10]) };
   }).filter(function (e) { return e.name || e.phone; }).reverse().slice(0, 300);
   const wait = body(ss.getSheetByName('Waitlist')).map(function (r, i) {
-    return { row: i + 2, when: when(r[0]), name: txt(r[1]), phone: txt(r[2]), prog: txt(r[3]), exam: txt(r[4]), status: txt(r[5]) || 'Waiting' };
+    return { row: i + 2, when: when(r[0]), name: txt(r[1]), phone: txt(r[2]), prog: txt(r[3]), exam: txt(r[4]), status: txt(r[5]) || 'Waiting', by: refc(r[6]) };
   }).filter(function (e) { return e.phone; }).reverse();
   const diag = body(ss.getSheetByName('Diagnostic')).map(function (r, i) {
     return { row: i + 2, when: when(r[0]), name: txt(r[1]), phone: txt(r[2]), exam: txt(r[3]), stage: txt(r[4]), e: txt(r[5]), q: txt(r[6]), rs: txt(r[7]), total: txt(r[8]), weak: txt(r[9]), rec: txt(r[10]), status: txt(r[11]) || 'New' };
@@ -209,12 +227,14 @@ function mentorView(ss) {
   fb.forEach(function (x) { const k = x.prog || 'Other', o = byP[k] = byP[k] || { prog: k, n: 0, sum: 0, doubts: 0, hw: 0 }; o.n++; o.sum += x.rating || 0; if (x.doubts) o.doubts++; if (x.hw) o.hw++; });
   const feedback = { groups: Object.keys(byP).map(function (k) { const o = byP[k]; return { prog: o.prog, n: o.n, avg: Math.round(o.sum / o.n * 10) / 10, doubts: Math.round(o.doubts / o.n * 100), hw: Math.round(o.hw / o.n * 100) }; }),
     comments: fb.filter(function (x) { return x.comment; }).reverse().slice(0, 30).map(function (x) { return { when: x.when, roll: x.roll, prog: x.prog, rating: x.rating, comment: x.comment }; }) };
-  return { ok: true, call: call, enq: enq, wait: wait, diag: diag, calls: calls, doubts: doubts, feedback: feedback, counts: { students: students.length } };
+  const pr = payRows(ss).reverse();
+  const pay = pr.filter(function (x) { return x.status === 'New'; }).concat(pr.filter(function (x) { return x.status !== 'New'; }).slice(0, 200));
+  return { ok: true, call: call, enq: enq, wait: wait, diag: diag, calls: calls, doubts: doubts, feedback: feedback, pay: pay, refs: refStats(ss), counts: { students: students.length } };
 }
 
 /* ---------- write ---------- */
-const LEAD = { Enquiries: { status: 8, time: 9, notes: 10 }, Diagnostic: { status: 12 }, Waitlist: { status: 6 } };
-const OK_STATUS = ['New', 'Called', 'Interested', 'Joined', 'Not interested', 'Waiting', 'Informed'];
+const LEAD = { Enquiries: { status: 8, time: 9, notes: 10 }, Diagnostic: { status: 12 }, Waitlist: { status: 6 }, Payments: { status: 9, by: 10, time: 11, notes: 12 } };
+const OK_STATUS = ['New', 'Called', 'Interested', 'Joined', 'Not interested', 'Waiting', 'Informed', 'Verified', 'Not found'];
 
 function doPost(e) {
   let d;
@@ -276,6 +296,7 @@ function doPost(e) {
         if (!cfg || !(row >= 2 && row <= sh.getLastRow()) || OK_STATUS.indexOf(d.status) < 0) return out({ ok: false, err: 'bad lead' });
         sh.getRange(row, cfg.status).setValue(d.status);
         if (cfg.time) sh.getRange(row, cfg.time).setValue(t);
+        if (cfg.by) sh.getRange(row, cfg.by).setValue(clean(d.mentor, 60));
         if (cfg.notes && d.note) {
           const c = sh.getRange(row, cfg.notes), old = String(c.getValue() || '');
           c.setValue(clean((old ? old + ' | ' : '') + Utilities.formatDate(t, TZ, 'dd-MM') + ': ' + d.note, 2000));
@@ -287,16 +308,23 @@ function doPost(e) {
     }
     lock.waitLock(10000);
     if (d.type === 'enquiry') {
-      ss.getSheetByName('Enquiries').appendRow([t, clean(d.name, 100), clean(d.phone, 20), clean(d.prog, 100), clean(d.kind, 50), clean(d.exam, 100), clean(d.msg), 'New']);
+      ss.getSheetByName('Enquiries').appendRow([t, clean(d.name, 100), clean(d.phone, 20), clean(d.prog, 100), clean(d.kind, 50), clean(d.exam, 100), clean(d.msg), 'New', '', '', refc(d.ref)]);
     } else if (d.type === 'checkin') {
       ss.getSheetByName('Checkins').appendRow([t, clean(d.name, 100), clean(d.prog, 100), clean(d.cls, 10), clean(d.quiz, 10), clean(d.score, 20), clean(d.hours, 10), clean(d.doubt), clean(roll(d.roll), 20)]);
     } else if (d.type === 'waitlist') {
-      ss.getSheetByName('Waitlist').appendRow([t, clean(d.name, 100), clean(d.phone, 20), clean(d.prog, 100), clean(d.exam, 100), 'Waiting']);
+      ss.getSheetByName('Waitlist').appendRow([t, clean(d.name, 100), clean(d.phone, 20), clean(d.prog, 100), clean(d.exam, 100), 'Waiting', refc(d.ref)]);
     } else if (d.type === 'diagnostic') {
       const n = function (v) { const x = parseInt(v, 10); return x >= 0 && x <= 5 ? x : ''; };
       const e1 = n(d.e), q1 = n(d.q), r1 = n(d.r);
       ss.getSheetByName('Diagnostic').appendRow([t, clean(d.name, 100), clean(d.phone, 20), clean(d.exam, 100), clean(d.stage, 40), e1, q1, r1,
-        (e1 === '' || q1 === '' || r1 === '') ? '' : e1 + q1 + r1, clean(d.weak, 60), clean(d.rec, 100), 'New']);
+        (e1 === '' || q1 === '' || r1 === '') ? '' : e1 + q1 + r1, clean(d.weak, 60), clean(d.rec, 100), 'New', refc(d.ref)]);
+    } else if (d.type === 'payment') {
+      const pref = String(d.payref || '').toUpperCase().replace(/[^A-Z0-9_\-]/g, '').slice(0, 40), phone = String(d.phone || '').replace(/[^0-9+ ]/g, '').slice(0, 20);
+      if (pref.length < 6 || !String(d.name || '').trim() || phone.replace(/\D/g, '').length < 10 || !String(d.prog || '').trim()) return out({ ok: false, err: 'missing' });
+      const rows = payRows(ss);
+      if (rows.some(function (x) { return x.ref.toUpperCase() === pref; })) return out({ ok: false, err: 'dup' });
+      if (rows.filter(function (x) { return x.status === 'New'; }).length >= 500) return out({ ok: false, err: 'busy' });
+      ss.getSheetByName('Payments').appendRow([t, clean(d.name, 100), clean(phone, 20), clean(d.prog, 100), clean(d.amount, 12), pref, clean(d.paid, 12), refc(d.ref), 'New']);
     } else {
       return out({ ok: false, err: 'unknown type' });
     }
