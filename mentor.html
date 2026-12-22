@@ -95,6 +95,15 @@ details summary{cursor:pointer;font-weight:600;padding:10px 0}
 <label>Mentor note for the student<textarea id="sNote" rows="2" maxlength="500"></textarea></label></div></details>
 <button class="btn gold" id="sBtn" type="submit">Save score</button><p id="sMsg" role="status" style="margin:0"></p></form>
 </div>
+<form id="bf" class="card f" style="margin-top:16px"><h3 style="font-size:18px">Enter one test for a whole programme</h3>
+<p class="muted" style="margin:0;font-size:14px">Type each student's score and save once. Rank and batch size are worked out for you. Leave a score blank for anyone who did not take the test.</p>
+<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:10px">
+<label>Programme<select id="bProg"></select></label>
+<label>Test name<input id="bTest" required maxlength="80" placeholder="e.g. Sectional 3"></label>
+<label>Out of<input id="bMax" required type="number" min="1" step="0.01" inputmode="decimal"></label>
+<label>Week ending<input id="bWeek" type="date"></label></div>
+<div class="tw"><table><thead><tr><th>Roll</th><th>Name</th><th>Score</th><th>Attendance %</th></tr></thead><tbody id="bRows"></tbody></table></div>
+<div><button class="btn gold" id="bBtn" type="submit">Save all scores</button></div><p id="bMsg" role="status" style="margin:0"></p></form>
 <div id="stuList" style="margin-top:18px"></div>
 </section>
 <section id="t_pay" class="hide"></section>
@@ -158,9 +167,20 @@ function drawStu(){
  const keepP=$('eProg').value,keepR=$('sRoll').value,S=D.call.slice().sort((a,b)=>a.roll.localeCompare(b.roll,undefined,{numeric:true}));
  $('eProg').innerHTML=PROGS.map(p=>`<option${p===keepP?' selected':''}>${esc(p)}</option>`).join('');
  $('sRoll').innerHTML=S.length?S.map(s=>`<option value="${esc(s.roll)}"${s.roll===keepR?' selected':''}>${esc(s.roll)} · ${esc(s.name)}</option>`).join(''):'<option value="">No students yet</option>';
+ const bp=$('bProg').value,progs=[...new Set(S.map(s=>s.prog))];$('bProg').innerHTML=progs.map(p=>`<option${p===bp?' selected':''}>${esc(p)}</option>`).join('');$('bf').classList.toggle('hide',!S.length);drawBulk();
  $('nStu').textContent=S.length;if(!$('eMentor').value)$('eMentor').value=ME;
  $('stuList').innerHTML=S.length?`<h3 style="font-size:16px;margin-bottom:6px">Enrolled students (${S.length})</h3><div class="tw"><table><thead><tr><th>Roll</th><th>Name</th><th>Programme</th><th>Mentor</th><th>Last test</th></tr></thead><tbody>${S.map(s=>`<tr><td><b>${esc(s.roll)}</b></td><td>${esc(s.name)}</td><td>${esc(s.prog)}</td><td>${esc(s.mentor)}</td><td>${s.pct==null?'':esc(s.pct)+'%'}</td></tr>`).join('')}</tbody></table></div>`:'';
 }
+function drawBulk(){const p=$('bProg').value,S=(D?D.call:[]).filter(s=>s.prog===p).sort((a,b)=>a.roll.localeCompare(b.roll,undefined,{numeric:true}));
+ $('bRows').innerHTML=S.map(s=>`<tr><td><b>${esc(s.roll)}</b></td><td>${esc(s.name)}</td><td><input data-br="${esc(s.roll)}" type="number" step="0.01" inputmode="decimal" style="min-height:38px;max-width:110px" aria-label="Score for ${esc(s.roll)}"></td><td><input data-ba="${esc(s.roll)}" type="number" min="0" max="100" inputmode="numeric" style="min-height:38px;max-width:110px" aria-label="Attendance for ${esc(s.roll)}"></td></tr>`).join('')}
+$('bProg').addEventListener('change',drawBulk);
+$('bf').addEventListener('submit',e=>{e.preventDefault();const b=$('bBtn'),m=$('bMsg');m.className='';m.textContent='';
+ const rows=[...document.querySelectorAll('[data-br]')].filter(i=>i.value.trim()!=='').map(i=>({roll:i.dataset.br,score:i.value,att:document.querySelector('[data-ba="'+i.dataset.br+'"]').value}));
+ if(!rows.length){m.className='err';m.textContent='Type at least one score.';return}
+ const mx=parseFloat($('bMax').value);if(rows.some(r=>parseFloat(r.score)>mx)){m.className='err';m.textContent='A score is higher than the maximum marks.';return}
+ b.disabled=true;call({type:'scores',test:$('bTest').value.trim(),max:$('bMax').value,week:$('bWeek').value,rows}).then(r=>{
+  if(!r.ok){m.className='err';m.textContent=r.err==='score'?'Check the test name, scores and maximum marks.':'Not saved. Try again.';return}
+  m.className='ok';m.textContent='Saved '+r.saved+' score'+(r.saved>1?'s':'')+' with ranks.';$('bTest').value='';load()}).catch(()=>{m.className='err';m.textContent='Could not connect. Try again.'}).finally(()=>{b.disabled=false})});
 function filters(k,list){return `<div class="filters" data-f="${k}">${list.map(s=>`<button type="button" aria-pressed="${filt[k]===s}" data-s="${s}">${s}</button>`).join('')}</div>`}
 function studentRow(s){
  const chips=s.why.map(w=>`<span class="chip ${/fell|Below|Never|streak/.test(w)?'bad':'warn'}">${esc(w)}</span>`).join('')||'<span class="chip good">On track</span>';

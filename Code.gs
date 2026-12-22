@@ -276,7 +276,7 @@ function doPost(e) {
       }
       return out({ ok: true });
     }
-    if (d.type === 'mentor' || d.type === 'lead' || d.type === 'call' || d.type === 'answer' || d.type === 'doubtPhoto' || d.type === 'enrol' || d.type === 'score') {
+    if (d.type === 'mentor' || d.type === 'lead' || d.type === 'call' || d.type === 'answer' || d.type === 'doubtPhoto' || d.type === 'enrol' || d.type === 'score' || d.type === 'scores') {
       const m = mentorOk(ss, d.pin);
       if (m !== 'ok') return out({ ok: false, err: m });
       if (d.type === 'mentor') return out(mentorView(ss));
@@ -311,6 +311,23 @@ function doPost(e) {
         const wk = m ? m[3] + '-' + m[2] + '-' + m[1] : Utilities.formatDate(t, TZ, 'dd-MM-yyyy');
         ss.getSheetByName('Progress').appendRow([r, wk, clean(test, 80), sc, mx, clean(d.rank, 6), clean(d.size, 6), pc(d.att), clean(d.quiz, 10), clean(d.track, 60), clean(d.next, 80), clean(d.revise, 120), clean(d.note, 500), pc(d.e), pc(d.q), pc(d.rs), pc(d.ga), pc(d.comp)]);
         return out({ ok: true });
+      }
+      if (d.type === 'scores') {
+        const mx = num(d.max), test = String(d.test || '').trim(), known = {};
+        body(ss.getSheetByName('Students')).forEach(function (x) { if (x[0]) known[roll(x[0])] = 1; });
+        const pc = function (v) { const x = num(v); return (x == null || x < 0 || x > 100) ? '' : x; };
+        const list = (Array.isArray(d.rows) ? d.rows : []).slice(0, 300).map(function (x) { return { r: roll(x.roll), sc: num(x.score), att: pc(x.att) }; })
+          .filter(function (x) { return known[x.r] && x.sc != null; });
+        if (!test || !mx || mx <= 0 || !list.length || list.some(function (x) { return x.sc > mx || x.sc < -mx; })) return out({ ok: false, err: 'score' });
+        const seen = {}; if (list.some(function (x) { const dup = seen[x.r]; seen[x.r] = 1; return dup; })) return out({ ok: false, err: 'score' });
+        const m = String(d.week || '').match(/^(\d{4})-(\d{2})-(\d{2})$/);
+        const wk = m ? m[3] + '-' + m[2] + '-' + m[1] : Utilities.formatDate(t, TZ, 'dd-MM-yyyy');
+        const sorted = list.slice().sort(function (a, b) { return b.sc - a.sc; });
+        sorted.forEach(function (x, i) { x.rank = (i && sorted[i - 1].sc === x.sc) ? sorted[i - 1].rank : i + 1; });
+        const sh = ss.getSheetByName('Progress');
+        const vals = list.map(function (x) { return [x.r, wk, clean(test, 80), x.sc, mx, x.rank, list.length, x.att, '', '', '', '', '', '', '', '', '', '']; });
+        sh.getRange(sh.getLastRow() + 1, 1, vals.length, 18).setValues(vals);
+        return out({ ok: true, saved: vals.length });
       }
       if (d.type === 'answer') {
         const dr = doubtRows(ss).filter(function (x) { return x.id === String(d.id); })[0], ans = String(d.answer || '').trim();
