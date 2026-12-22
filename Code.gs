@@ -276,7 +276,7 @@ function doPost(e) {
       }
       return out({ ok: true });
     }
-    if (d.type === 'mentor' || d.type === 'lead' || d.type === 'call' || d.type === 'answer' || d.type === 'doubtPhoto') {
+    if (d.type === 'mentor' || d.type === 'lead' || d.type === 'call' || d.type === 'answer' || d.type === 'doubtPhoto' || d.type === 'enrol' || d.type === 'score') {
       const m = mentorOk(ss, d.pin);
       if (m !== 'ok') return out({ ok: false, err: m });
       if (d.type === 'mentor') return out(mentorView(ss));
@@ -285,6 +285,33 @@ function doPost(e) {
         return out(p ? { ok: true, photo: 'data:image/jpeg;base64,' + p.slice(1).map(function (c) { return String(c).replace(/^b:/, ''); }).join('') } : { ok: false, err: 'none' });
       }
       lock.waitLock(10000);
+      if (d.type === 'enrol') {
+        const name = String(d.name || '').trim(), prog = String(d.prog || '').trim(), phone = String(d.phone || '').replace(/[^0-9+ ]/g, '').slice(0, 20);
+        if (!name || !prog) return out({ ok: false, err: 'missing' });
+        const sh = ss.getSheetByName('Students'), rows = body(sh).filter(function (x) { return x[0]; });
+        const digits = phone.replace(/\D/g, '').slice(-10);
+        const same = digits && rows.filter(function (x) { return String(x[7]).replace(/\D/g, '').slice(-10) === digits && txt(x[3]) === prog && String(x[8]).toLowerCase() !== 'no'; })[0];
+        if (same) return out({ ok: false, err: 'exists', roll: roll(same[0]) });
+        const pr = ss.getSheetByName('Programmes').getDataRange().getDisplayValues().filter(function (x) { return x[0] === prog; })[0];
+        const pre = (pr && /^[A-Za-z]/.test(pr[1]) ? pr[1] : 'S').charAt(0).toUpperCase();
+        let n = 0; rows.forEach(function (x) { const m = roll(x[0]).match(new RegExp('^' + pre + '(\\d+)$')); if (m && +m[1] > n) n = +m[1]; });
+        const id = pre + ('00' + (n + 1)).slice(-Math.max(3, String(n + 1).length));
+        const pin = String(Math.floor(1000 + Math.random() * 9000));
+        sh.appendRow([id, pin, clean(name, 100), clean(prog, 100), clean(d.mentor, 60), clean(d.batch, 60), clean(d.exam, 100), clean(phone, 20), 'Yes', '', clean(d.examDate, 12), '']);
+        const prow = parseInt(d.payRow, 10), ps = ss.getSheetByName('Payments');
+        if (prow >= 2 && prow <= ps.getLastRow()) ps.getRange(prow, 12).setValue('Enrolled as ' + id);
+        return out({ ok: true, roll: id, pin: pin });
+      }
+      if (d.type === 'score') {
+        const r = roll(d.roll), sc = num(d.score), mx = num(d.max), test = String(d.test || '').trim();
+        if (!body(ss.getSheetByName('Students')).some(function (x) { return roll(x[0]) === r; })) return out({ ok: false, err: 'no student' });
+        if (!test || sc == null || !mx || mx <= 0 || sc > mx || sc < -mx) return out({ ok: false, err: 'score' });
+        const pc = function (v) { const x = num(v); return (x == null || x < 0 || x > 100) ? '' : x; };
+        const m = String(d.week || '').match(/^(\d{4})-(\d{2})-(\d{2})$/);
+        const wk = m ? m[3] + '-' + m[2] + '-' + m[1] : Utilities.formatDate(t, TZ, 'dd-MM-yyyy');
+        ss.getSheetByName('Progress').appendRow([r, wk, clean(test, 80), sc, mx, clean(d.rank, 6), clean(d.size, 6), pc(d.att), clean(d.quiz, 10), clean(d.track, 60), clean(d.next, 80), clean(d.revise, 120), clean(d.note, 500), pc(d.e), pc(d.q), pc(d.rs), pc(d.ga), pc(d.comp)]);
+        return out({ ok: true });
+      }
       if (d.type === 'answer') {
         const dr = doubtRows(ss).filter(function (x) { return x.id === String(d.id); })[0], ans = String(d.answer || '').trim();
         if (!dr || !ans) return out({ ok: false, err: 'bad answer' });

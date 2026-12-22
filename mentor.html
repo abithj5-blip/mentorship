@@ -53,6 +53,7 @@ details summary{cursor:pointer;font-weight:600;padding:10px 0}
 <button role="tab" data-t="enq" aria-selected="false">Enquiries<span class="n" id="nEnq"></span></button>
 <button role="tab" data-t="diag" aria-selected="false">Free test leads<span class="n" id="nDiag"></span></button>
 <button role="tab" data-t="wait" aria-selected="false">Waitlist<span class="n" id="nWait"></span></button>
+<button role="tab" data-t="stu" aria-selected="false">Students<span class="n" id="nStu"></span></button>
 <button role="tab" data-t="pay" aria-selected="false">Payments<span class="n" id="nPay"></span></button>
 <button role="tab" data-t="ref" aria-selected="false">Referrals</button>
 <button role="tab" data-t="fb" aria-selected="false">Feedback</button>
@@ -63,6 +64,39 @@ details summary{cursor:pointer;font-weight:600;padding:10px 0}
 <section id="t_enq" class="hide"></section>
 <section id="t_diag" class="hide"></section>
 <section id="t_wait" class="hide"></section>
+<section id="t_stu" class="hide">
+<div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));align-items:start">
+<form id="ef" class="card f"><h3 style="font-size:18px">Enrol a student</h3>
+<p class="muted" style="margin:0;font-size:14px">Creates the roll number and login PIN. Do this only after the payment is verified.</p>
+<input type="hidden" id="ePay">
+<label>Student name<input id="eName" required maxlength="100"></label>
+<label>Phone / WhatsApp number<input id="ePhone" type="tel" inputmode="tel" pattern="[0-9+ ]{10,15}"></label>
+<label>Programme<select id="eProg" required></select></label>
+<label>Mentor<input id="eMentor" maxlength="60" placeholder="e.g. Keerthana Mam"></label>
+<label>Batch (optional)<input id="eBatch" maxlength="60" placeholder="e.g. Full Time Aspirants"></label>
+<label>Exam target (optional)<input id="eExam" maxlength="100" placeholder="e.g. IBPS PO 2027"></label>
+<label>Exam date (optional)<input id="eDate" type="date"></label>
+<button class="btn gold" id="eBtn" type="submit">Enrol and create login</button><p id="eMsg" role="status" style="margin:0"></p>
+<div id="eDone" class="hide" style="border:2px solid var(--gold);border-radius:12px;padding:14px"></div></form>
+<form id="sf" class="card f"><h3 style="font-size:18px">Add a test score</h3>
+<p class="muted" style="margin:0;font-size:14px">The student sees it on their progress page straight away.</p>
+<label>Student<select id="sRoll" required></select></label>
+<label>Test name<input id="sTest" required maxlength="80" placeholder="e.g. Sectional 3"></label>
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px"><label>Score<input id="sScore" required type="number" step="0.01" inputmode="decimal"></label><label>Out of<input id="sMax" required type="number" min="1" step="0.01" inputmode="decimal"></label></div>
+<label>Week ending<input id="sWeek" type="date"></label>
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px"><label>Rank<input id="sRank" type="number" min="1" inputmode="numeric"></label><label>Batch size<input id="sSize" type="number" min="1" inputmode="numeric"></label></div>
+<label>Attendance %<input id="sAtt" type="number" min="0" max="100" inputmode="numeric"></label>
+<details><summary>Section scores and notes (optional)</summary><div class="f" style="margin-top:8px">
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px"><label>English %<input id="sE" type="number" min="0" max="100"></label><label>Quants %<input id="sQ" type="number" min="0" max="100"></label><label>Reasoning %<input id="sR" type="number" min="0" max="100"></label><label>GA %<input id="sG" type="number" min="0" max="100"></label></div>
+<label>Course completion %<input id="sComp" type="number" min="0" max="100"></label>
+<label>Remedial track<input id="sTrack" maxlength="60"></label>
+<label>Next test<input id="sNext" maxlength="80"></label>
+<label>Revise before it<input id="sRev" maxlength="120"></label>
+<label>Mentor note for the student<textarea id="sNote" rows="2" maxlength="500"></textarea></label></div></details>
+<button class="btn gold" id="sBtn" type="submit">Save score</button><p id="sMsg" role="status" style="margin:0"></p></form>
+</div>
+<div id="stuList" style="margin-top:18px"></div>
+</section>
 <section id="t_pay" class="hide"></section>
 <section id="t_ref" class="hide"></section>
 <section id="t_fb" class="hide"></section>
@@ -74,7 +108,7 @@ const API='https://script.google.com/macros/s/AKfycbywKxmRZRDqnDciVl8X_gBXql0ngT
 const $=i=>document.getElementById(i);
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const call=o=>fetch(API,{method:'POST',body:JSON.stringify(Object.assign({pin:PIN},o))}).then(r=>r.json());
-let PIN='',ME='',D=null,MINE=false,filt={enq:'New',diag:'New',pay:'New'};
+let PIN='',ME='',D=null,MINE=false,filt={enq:'New',diag:'New',pay:'All'};
 const mine=s=>!MINE||String(s.mentor||'').toLowerCase().includes(ME.toLowerCase().split(/\s+/)[0]);
 const ph=p=>{p=String(p||'').replace(/\D/g,'');if(p.length===10)p='91'+p;return p};
 const waTo=(p,t)=>'https://wa.me/'+ph(p)+'?text='+encodeURIComponent(t);
@@ -100,7 +134,7 @@ function template(s){
 function draw(){
  const c=D.call.filter(mine),need=c.filter(s=>s.why.length),fine=c.filter(s=>!s.why.length);
  $('nCall').textContent=need.length;
- $('t_call').innerHTML=`<label class="cb" style="display:flex;gap:8px;align-items:center;font-weight:600;margin-bottom:6px"><input type="checkbox" id="mineBox" style="width:auto;min-height:0"${MINE?' checked':''}> Show only my students (${esc(ME)})</label>`+(D.call.length?'':`<p class="card">No students yet. Add them in the <b>Students</b> tab of the admin sheet (roll number, PIN, name, programme, mentor, phone, Active = Yes).</p>`)+
+ $('t_call').innerHTML=`<label class="cb" style="display:flex;gap:8px;align-items:center;font-weight:600;margin-bottom:6px"><input type="checkbox" id="mineBox" style="width:auto;min-height:0"${MINE?' checked':''}> Show only my students (${esc(ME)})</label>`+(D.call.length?'':`<p class="card">No students yet. Enrol them in the <b>Students</b> tab above.</p>`)+
   need.map(s=>studentRow(s)).join('')+(fine.length?`<details><summary>On track (${fine.length})</summary>${fine.map(s=>studentRow(s)).join('')}</details>`:'');
  const db=D.doubts||[],open=db.filter(x=>x.status!=='Answered'),done=db.filter(x=>x.status==='Answered');$('nDbt').textContent=open.length;
  $('t_dbt').innerHTML=(open.map(doubtRow).join('')||'<p class="muted">No doubts waiting.</p>')+(done.length?`<details><summary>Answered (${done.length})</summary>${done.map(doubtRow).join('')}</details>`:'');
@@ -110,12 +144,22 @@ function draw(){
  $('t_diag').innerHTML=filters('diag',['New','Called','Interested','Joined','Not interested','All'])+(dg.map(x=>leadRow('Diagnostic',x,`Score ${esc(x.total)}/15 (Eng ${esc(x.e)}, Quants ${esc(x.q)}, Reasoning ${esc(x.rs)}) · weak: ${esc(x.weak)}`,`${x.stage?x.stage+' · ':''}${x.exam?x.exam+' · ':''}Suggested: ${x.rec}`,['New','Called','Interested','Joined','Not interested'])).join('')||'<p class="muted">Nothing here.</p>');
  const W=D.wait,by={};W.forEach(x=>{(by[x.prog]=by[x.prog]||[]).push(x)});$('nWait').textContent=W.filter(x=>x.status==='Waiting').length;
  $('t_wait').innerHTML=Object.keys(by).map(p=>{const l=by[p],w=l.filter(x=>x.status==='Waiting');return `<div class="card" style="margin-bottom:14px"><h3 style="font-size:18px">${esc(p)}</h3><p class="muted" style="margin:4px 0 10px">${w.length} waiting · ${l.length} total</p><div class="acts"><button class="btn ghost sm" type="button" data-copy="${esc(w.map(x=>x.phone).join(', '))}">Copy waiting numbers</button></div>${l.map(x=>leadRow('Waitlist',x,'',x.exam,['Waiting','Informed','Joined'],`Hi ${first(x.name)}, good news! Admissions for the ${p} are open now. Reply here and we'll send you the joining link.`)).join('')}</div>`}).join('')||'<p class="muted">No one on the waitlist yet.</p>';
+ drawStu();
  const PY=D.pay||[],py=PY.filter(x=>filt.pay==='All'||x.status===filt.pay);$('nPay').textContent=PY.filter(x=>x.status==='New').length;
- $('t_pay').innerHTML='<p class="muted" style="margin:0 0 10px">Check each payment reference against Orders in the website admin panel, then mark it Verified or Not found.</p>'+filters('pay',['New','Verified','Not found','All'])+(py.map(x=>leadRow('Payments',x,`${esc(x.prog)} · ₹${esc(x.amount)} · Ref: <b>${esc(x.ref)}</b>${x.paid?' · paid on '+esc(x.paid):''}`,[x.by&&('Referred by '+x.by),x.checker&&('Checked by '+x.checker)].filter(Boolean).join(' · '),['New','Verified','Not found'],`Hi ${first(x.name)}, this is ${ME} from Abith Sir English. We have verified your payment for the ${x.prog}. Welcome!`)).join('')||'<p class="muted">Nothing here.</p>');
+ $('t_pay').innerHTML='<p class="muted" style="margin:0 0 10px">Check each payment reference against Orders in the website admin panel, then mark it Verified or Not found.</p>'+filters('pay',['All','New','Verified','Not found'])+(py.map(x=>leadRow('Payments',x,`${esc(x.prog)} · ₹${esc(x.amount)} · Ref: <b>${esc(x.ref)}</b>${x.paid?' · paid on '+esc(x.paid):''}`,[x.by&&('Referred by '+x.by),x.checker&&('Checked by '+x.checker)].filter(Boolean).join(' · '),['New','Verified','Not found'],`Hi ${first(x.name)}, this is ${ME} from Abith Sir English. We have verified your payment for the ${x.prog}. Welcome!`)).join('')||'<p class="muted">Nothing here.</p>');
  const RF=D.refs||[];$('t_ref').innerHTML=RF.length?`<p class="muted" style="margin:0 0 10px">Who brought whom. The code is the roll number of the student who shared the link.</p><div class="tw"><table><thead><tr><th>Code</th><th>Student</th><th>Enquiries</th><th>Waitlist</th><th>Free tests</th><th>Payments sent</th><th>Verified joins</th><th>Friends</th></tr></thead><tbody>${RF.map(r=>`<tr><td><b>${esc(r.code)}</b></td><td>${esc(r.name||'Not in Students tab')}</td><td>${esc(r.enq)}</td><td>${esc(r.wait)}</td><td>${esc(r.test)}</td><td>${esc(r.paid)}</td><td><b>${esc(r.joined)}</b></td><td style="font-weight:400">${esc(r.people.join(', '))}</td></tr>`).join('')}</tbody></table></div>`:'<p class="muted">No referrals yet. Each enrolled student has a share link on their progress page.</p>';
  const F=D.feedback||{groups:[],comments:[]};$('t_fb').innerHTML=F.groups.length?`<div class="tw"><table><thead><tr><th>Programme</th><th>Responses</th><th>Average rating</th><th>Doubts cleared</th><th>Homework done</th></tr></thead><tbody>${F.groups.map(g=>`<tr><td>${esc(g.prog)}</td><td>${esc(g.n)}</td><td><b>${esc(g.avg)}</b> / 5</td><td>${esc(g.doubts)}%</td><td>${esc(g.hw)}%</td></tr>`).join('')}</tbody></table></div>${F.comments.length?'<h3 style="font-size:16px;margin:18px 0 4px">What students wrote</h3>'+F.comments.map(x=>`<div class="row"><div class="muted" style="font-size:13.5px">${esc(x.roll)} · ${esc(x.prog)} · rated ${esc(x.rating)}/5 · ${esc(x.when)}</div><div>${esc(x.comment)}</div></div>`).join(''):''}`:'<p class="muted">No feedback yet. Students send it once a month from their progress page.</p>';
  const per={};D.calls.forEach(x=>{per[x.mentor]=(per[x.mentor]||0)+1});const perTxt=Object.keys(per).map(k=>`<span class="chip">${esc(k)}: ${per[k]}</span>`).join('');
  $('t_log').innerHTML=D.calls.length?`<p style="margin:0 0 10px"><span class="muted" style="font-size:13.5px">Last ${D.calls.length} calls, by mentor: </span>${perTxt}</p>`+`<div class="tw"><table><thead><tr><th>When</th><th>Mentor</th><th>Who</th><th>Outcome</th><th>Note</th></tr></thead><tbody>${D.calls.map(x=>`<tr><td>${esc(x.when)}</td><td>${esc(x.mentor)}</td><td>${esc(x.name)} <span class="muted">${esc(x.who)}</span></td><td>${esc(x.outcome)}</td><td>${esc(x.note)}</td></tr>`).join('')}</tbody></table></div>`:'<p class="muted">No calls logged yet.</p>';
+}
+let PROGS=['Personal Mentorship Program for Quants','Personal Mentorship Program for English','Beginners Guidance Programme'];
+fetch(API).then(r=>r.json()).then(d=>{if(Array.isArray(d)&&d.length){PROGS=d.map(x=>x.name);if(D)drawStu()}}).catch(()=>{});
+function drawStu(){
+ const keepP=$('eProg').value,keepR=$('sRoll').value,S=D.call.slice().sort((a,b)=>a.roll.localeCompare(b.roll,undefined,{numeric:true}));
+ $('eProg').innerHTML=PROGS.map(p=>`<option${p===keepP?' selected':''}>${esc(p)}</option>`).join('');
+ $('sRoll').innerHTML=S.length?S.map(s=>`<option value="${esc(s.roll)}"${s.roll===keepR?' selected':''}>${esc(s.roll)} · ${esc(s.name)}</option>`).join(''):'<option value="">No students yet</option>';
+ $('nStu').textContent=S.length;if(!$('eMentor').value)$('eMentor').value=ME;
+ $('stuList').innerHTML=S.length?`<h3 style="font-size:16px;margin-bottom:6px">Enrolled students (${S.length})</h3><div class="tw"><table><thead><tr><th>Roll</th><th>Name</th><th>Programme</th><th>Mentor</th><th>Last test</th></tr></thead><tbody>${S.map(s=>`<tr><td><b>${esc(s.roll)}</b></td><td>${esc(s.name)}</td><td>${esc(s.prog)}</td><td>${esc(s.mentor)}</td><td>${s.pct==null?'':esc(s.pct)+'%'}</td></tr>`).join('')}</tbody></table></div>`:'';
 }
 function filters(k,list){return `<div class="filters" data-f="${k}">${list.map(s=>`<button type="button" aria-pressed="${filt[k]===s}" data-s="${s}">${s}</button>`).join('')}</div>`}
 function studentRow(s){
@@ -129,15 +173,16 @@ function leadRow(sheet,x,line,sub,opts,msg){
  msg=msg||`Hi ${first(x.name)}, this is ${ME} from Abith Sir English. Thanks for your interest${x.prog?' in the '+x.prog:''}. When is a good time to talk for 5 minutes?`;
  return `<div class="row"><h3>${esc(x.name)} <span class="muted" style="font:400 14px Inter">${esc(x.when)}</span></h3>${line?`<div style="font-size:14.5px">${line}</div>`:''}${sub?`<div class="muted" style="font-size:14px">${esc(sub)}</div>`:''}${x.by&&sheet!=='Payments'?`<div class="muted" style="font-size:13.5px">Referred by ${esc(x.by)}</div>`:''}${x.notes?`<div class="muted" style="font-size:13.5px">Notes: ${esc(x.notes)}</div>`:''}
  <div class="acts"><a class="btn ghost sm" href="tel:${esc(ph(x.phone))}">${esc(x.phone)}</a><a class="btn wa sm" target="_blank" rel="noopener" href="${esc(waTo(x.phone,msg))}">WhatsApp</a>
- <select data-sheet="${sheet}" data-row="${x.row}" aria-label="Status">${opts.map(o=>`<option${o===x.status?' selected':''}>${o}</option>`).join('')}</select>${sheet==='Enquiries'?`<input data-note="${x.row}" placeholder="Add a note and press Enter">`:''}</div></div>`}
+ ${sheet==='Payments'&&x.status==='Verified'&&!/Enrolled as/.test(x.notes||'')?`<button class="btn gold sm" type="button" data-enrol="${x.row}">Enrol</button>`:''}${sheet==='Payments'&&/Enrolled as/.test(x.notes||'')?`<span class="chip good">${esc(x.notes)}</span>`:''}<select data-sheet="${sheet}" data-row="${x.row}" aria-label="Status">${opts.map(o=>`<option${o===x.status?' selected':''}>${o}</option>`).join('')}</select>${sheet==='Enquiries'?`<input data-note="${x.row}" placeholder="Add a note and press Enter">`:''}</div></div>`}
 document.addEventListener('click',e=>{
  const f=e.target.closest('.filters [data-s]');if(f){filt[f.parentElement.dataset.f]=f.dataset.s;draw();return}
  const l=e.target.closest('[data-log]');if(l){l.closest('.row').querySelector('.lg').classList.toggle('on');return}
  const p=e.target.closest('[data-pic]');if(p){p.disabled=true;p.textContent='Loading…';call({type:'doubtPhoto',id:p.dataset.pic}).then(r=>{if(r.ok){const i=new Image();i.src=r.photo;i.alt='Photo sent with the doubt';i.style.cssText='max-width:100%;border:1px solid var(--line);border-radius:10px';p.replaceWith(i)}else{p.textContent='Photo not found'}}).catch(()=>{p.disabled=false;p.textContent='View photo'});return}
+ const en=e.target.closest('[data-enrol]');if(en){const x=(D.pay||[]).find(p=>String(p.row)===en.dataset.enrol);if(x){$('eName').value=x.name;$('ePhone').value=x.phone;$('ePay').value=x.row;$('eDone').classList.add('hide');$('eMsg').textContent='';document.querySelector('.tabs [data-t=stu]').click();[...$('eProg').options].forEach(o=>{o.selected=o.textContent===x.prog});$('eName').focus()}return}
  const c=e.target.closest('[data-copy]');if(c){navigator.clipboard?.writeText(c.dataset.copy).then(()=>{c.textContent='Copied'})}
 });
 document.addEventListener('change',e=>{if(e.target.id==='mineBox'){MINE=e.target.checked;draw();return}const s=e.target.closest('select[data-sheet]');if(!s)return;s.disabled=true;
- call({type:'lead',sheet:s.dataset.sheet,row:s.dataset.row,status:s.value,mentor:ME}).then(r=>{if(!r.ok)alertBox(s,'Not saved');else{const list=s.dataset.sheet==='Enquiries'?D.enq:s.dataset.sheet==='Diagnostic'?D.diag:s.dataset.sheet==='Payments'?D.pay:D.wait;const it=list.find(x=>String(x.row)===s.dataset.row);if(it)it.status=s.value;flash(s)}}).catch(()=>alertBox(s,'Not saved')).finally(()=>{s.disabled=false})});
+ call({type:'lead',sheet:s.dataset.sheet,row:s.dataset.row,status:s.value,mentor:ME}).then(r=>{if(!r.ok)alertBox(s,'Not saved');else{const list=s.dataset.sheet==='Enquiries'?D.enq:s.dataset.sheet==='Diagnostic'?D.diag:s.dataset.sheet==='Payments'?D.pay:D.wait;const it=list.find(x=>String(x.row)===s.dataset.row);if(it)it.status=s.value;flash(s);if(s.dataset.sheet==='Payments')setTimeout(draw,600)}}).catch(()=>alertBox(s,'Not saved')).finally(()=>{s.disabled=false})});
 document.addEventListener('keydown',e=>{const i=e.target.closest('input[data-note]');if(!i||e.key!=='Enter'||!i.value.trim())return;e.preventDefault();
  const sel=i.parentElement.querySelector('select');i.disabled=true;
  call({type:'lead',sheet:'Enquiries',row:i.dataset.note,status:sel.value,note:ME+': '+i.value.trim()}).then(r=>{if(r.ok){i.value='';i.placeholder='Note saved';}else alertBox(i,'Not saved')}).finally(()=>{i.disabled=false})});
@@ -145,6 +190,17 @@ document.addEventListener('submit',e=>{const a=e.target.closest('form.ans');if(a
  call({type:'answer',id:a.dataset.id,answer:a.a.value.trim(),mentor:ME}).then(r=>{if(r.ok){const it=D.doubts.find(x=>x.id===a.dataset.id);if(it){it.status='Answered';it.answer=a.a.value.trim();it.by=ME;it.at=''}draw()}else alertBox(b,'Not saved')}).catch(()=>alertBox(b,'Not saved')).finally(()=>{b.disabled=false});return}
  const f=e.target.closest('form.lg');if(!f)return;e.preventDefault();const b=f.querySelector('button');b.disabled=true;
  call({type:'call',mentor:ME,who:f.dataset.who,name:f.dataset.name,outcome:f.o.value,note:f.n.value.trim()}).then(r=>{if(r.ok){f.classList.remove('on');f.insertAdjacentHTML('afterend','<p class="ok">Call logged.</p>')}else alertBox(b,'Not saved')}).finally(()=>{b.disabled=false})});
+$('ef').addEventListener('submit',e=>{e.preventDefault();const b=$('eBtn'),m=$('eMsg');b.disabled=true;m.className='';m.textContent='';
+ const name=$('eName').value.trim(),phone=$('ePhone').value.trim(),prog=$('eProg').value;
+ call({type:'enrol',name,phone,prog,mentor:$('eMentor').value.trim(),batch:$('eBatch').value.trim(),exam:$('eExam').value.trim(),examDate:$('eDate').value,payRow:$('ePay').value}).then(r=>{
+  if(!r.ok){m.className='err';m.textContent=r.err==='exists'?('This phone number is already enrolled in this programme as '+r.roll+'.'):r.err==='missing'?'Enter the name and programme.':'Not saved. Try again.';return}
+  const msg=`Hi ${first(name)}, welcome to the ${prog}. See your progress here: https://mentorship.abithsirenglish.com/progress.html\nRoll number: ${r.roll}\nPIN: ${r.pin}`;
+  $('eDone').classList.remove('hide');$('eDone').innerHTML=`<b>${esc(name)} is enrolled.</b><div style="font:800 22px Poppins,sans-serif;margin:6px 0">Roll ${esc(r.roll)} · PIN ${esc(r.pin)}</div><div class="acts">${phone?`<a class="btn wa sm" target="_blank" rel="noopener" href="${esc(waTo(phone,msg))}">Send login on WhatsApp</a>`:''}<button class="btn ghost sm" type="button" data-copy="${esc(msg)}">Copy login message</button></div>`;
+  ['eName','ePhone','ePay','eBatch','eExam','eDate'].forEach(i=>{$(i).value=''});load()}).catch(()=>{m.className='err';m.textContent='Could not connect. Try again.'}).finally(()=>{b.disabled=false})});
+$('sf').addEventListener('submit',e=>{e.preventDefault();const b=$('sBtn'),m=$('sMsg'),v=i=>$(i).value.trim();if(!v('sRoll')){m.className='err';m.textContent='Enrol a student first.';return}b.disabled=true;m.className='';m.textContent='';
+ call({type:'score',roll:v('sRoll'),test:v('sTest'),score:v('sScore'),max:v('sMax'),week:v('sWeek'),rank:v('sRank'),size:v('sSize'),att:v('sAtt'),e:v('sE'),q:v('sQ'),rs:v('sR'),ga:v('sG'),comp:v('sComp'),track:v('sTrack'),next:v('sNext'),revise:v('sRev'),note:v('sNote')}).then(r=>{
+  if(!r.ok){m.className='err';m.textContent=r.err==='score'?'Check the test name, score and maximum marks.':r.err==='no student'?'That roll number is not in the Students list.':'Not saved. Try again.';return}
+  m.className='ok';m.textContent='Saved for '+v('sRoll')+'.';['sScore','sRank','sAtt','sE','sQ','sR','sG','sComp','sNote'].forEach(i=>{$(i).value=''});load()}).catch(()=>{m.className='err';m.textContent='Could not connect. Try again.'}).finally(()=>{b.disabled=false})});
 function flash(el){el.style.outline='2px solid #1f8a55';setTimeout(()=>el.style.outline='',900)}
 function alertBox(el,t){el.insertAdjacentHTML('afterend',`<span class="err" style="font-size:13px">${t}</span>`)}
 </script>
