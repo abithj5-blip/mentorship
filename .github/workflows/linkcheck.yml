@@ -1,0 +1,47 @@
+name: Nightly link check
+on:
+  schedule:
+    - cron: '30 20 * * *'   # 2:00 AM India time, every night
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check every link and image on the site
+        run: |
+          python3 - <<'PY'
+          import glob, os, re, sys, urllib.request
+          SITE = 'https://mentorship.abithsirenglish.com/'
+          SKIP = ('mailto:', 'tel:', 'javascript:', 'data:', '#', 'https://wa.me', 'https://fonts.', 'https://static.cloudflareinsights.com', 'https://script.google.com')
+          bad, ext = [], set()
+          pages = [f for f in glob.glob('*.html') if not f.startswith('google')]
+          for f in pages:
+              s = open(f, encoding='utf-8').read()
+              s = re.sub(r'<script\b[^>]*>.*?</script>', lambda m: m.group(0) if 'src=' in m.group(0)[:200] else '', s, flags=re.S)
+              for u in re.findall(r'(?:href|src)="([^"$]+)"', s):
+                  if u.startswith(SKIP): continue
+                  if u.startswith('http'):
+                      ext.add(u); continue
+                  p = u.split('#')[0].split('?')[0]
+                  if p in ('', './'): p = 'index.html'
+                  if not os.path.exists(p): bad.append(f'{f}: missing file {u}')
+          def get(u):
+              try:
+                  r = urllib.request.urlopen(urllib.request.Request(u, headers={'User-Agent': 'Mozilla/5.0 link-check'}), timeout=30)
+                  return r.status
+              except Exception as e:
+                  return getattr(e, 'code', str(e))
+          for u in sorted(ext):
+              c = get(u)
+              if c != 200: bad.append(f'external link {u} -> {c}')
+          for f in pages + ['sitemap.xml', 'app.css', 'ref.js']:
+              c = get(SITE + ('' if f == 'index.html' else f))
+              if c != 200: bad.append(f'live page {f} -> {c}')
+          print(f'{len(pages)} pages, {len(ext)} outside links checked')
+          if bad:
+              print('\n'.join(bad)); sys.exit(1)
+          print('All links are fine.')
+          PY
