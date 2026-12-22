@@ -229,7 +229,8 @@ function mentorView(ss) {
     comments: fb.filter(function (x) { return x.comment; }).reverse().slice(0, 30).map(function (x) { return { when: x.when, roll: x.roll, prog: x.prog, rating: x.rating, comment: x.comment }; }) };
   const pr = payRows(ss).reverse();
   const pay = pr.filter(function (x) { return x.status === 'New'; }).concat(pr.filter(function (x) { return x.status !== 'New'; }).slice(0, 200));
-  return { ok: true, call: call, enq: enq, wait: wait, diag: diag, calls: calls, doubts: doubts, feedback: feedback, pay: pay, refs: refStats(ss), counts: { students: students.length } };
+  const inactive = body(ss.getSheetByName('Students')).filter(function (s) { return s[0] && String(s[8]).toLowerCase() === 'no'; }).map(function (s) { return { roll: roll(s[0]), name: txt(s[2]), prog: txt(s[3]) }; });
+  return { ok: true, call: call, enq: enq, wait: wait, diag: diag, calls: calls, doubts: doubts, feedback: feedback, pay: pay, refs: refStats(ss), inactive: inactive, counts: { students: students.length } };
 }
 
 /* ---------- write ---------- */
@@ -276,7 +277,7 @@ function doPost(e) {
       }
       return out({ ok: true });
     }
-    if (d.type === 'mentor' || d.type === 'lead' || d.type === 'call' || d.type === 'answer' || d.type === 'doubtPhoto' || d.type === 'enrol' || d.type === 'score' || d.type === 'scores') {
+    if (d.type === 'mentor' || d.type === 'lead' || d.type === 'call' || d.type === 'answer' || d.type === 'doubtPhoto' || d.type === 'enrol' || d.type === 'score' || d.type === 'scores' || d.type === 'studentEdit') {
       const m = mentorOk(ss, d.pin);
       if (m !== 'ok') return out({ ok: false, err: m });
       if (d.type === 'mentor') return out(mentorView(ss));
@@ -311,6 +312,18 @@ function doPost(e) {
         const wk = m ? m[3] + '-' + m[2] + '-' + m[1] : Utilities.formatDate(t, TZ, 'dd-MM-yyyy');
         ss.getSheetByName('Progress').appendRow([r, wk, clean(test, 80), sc, mx, clean(d.rank, 6), clean(d.size, 6), pc(d.att), clean(d.quiz, 10), clean(d.track, 60), clean(d.next, 80), clean(d.revise, 120), clean(d.note, 500), pc(d.e), pc(d.q), pc(d.rs), pc(d.ga), pc(d.comp)]);
         return out({ ok: true });
+      }
+      if (d.type === 'studentEdit') {
+        const sh = ss.getSheetByName('Students'), rows = body(sh), r = roll(d.roll);
+        let at = -1; rows.forEach(function (x, i) { if (at < 0 && r && roll(x[0]) === r) at = i; });
+        if (at < 0) return out({ ok: false, err: 'no student' });
+        if (d.action === 'pin') {
+          const pin = String(Math.floor(1000 + Math.random() * 9000));
+          sh.getRange(at + 2, 2).setValue(pin); CacheService.getScriptCache().remove('f_p_' + r);
+          return out({ ok: true, roll: r, pin: pin, name: txt(rows[at][2]), phone: txt(rows[at][7]) });
+        }
+        if (d.action === 'off' || d.action === 'on') { sh.getRange(at + 2, 9).setValue(d.action === 'on' ? 'Yes' : 'No'); return out({ ok: true }); }
+        return out({ ok: false, err: 'bad action' });
       }
       if (d.type === 'scores') {
         const mx = num(d.max), test = String(d.test || '').trim(), known = {};
