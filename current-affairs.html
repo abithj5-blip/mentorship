@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Personal Mentorship Program for Current Affairs | Abith Sir English mentorship</title>
+<meta name="description" content="Personal Mentorship Program for Current Affairs: the new batch is coming soon. Join the waitlist.">
+<link rel="canonical" href="https://mentorship.abithsirenglish.com/current-affairs.html">
+<meta property="og:title" content="Personal Mentorship Program for Current Affairs | Abith Sir English mentorship">
+<meta property="og:description" content="Personal Mentorship Program for Current Affairs: the new batch is coming soon. Join the waitlist.">
+<meta property="og:image" content="https://mentorship.abithsirenglish.com/og.png">
+<link rel="icon" type="image/png" href="logo_gold.png">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@600;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="app.css">
+<style>
+main{max-width:860px}
+section{margin-top:30px}
+h2{font-size:22px;margin-bottom:12px}
+.hero{background:var(--navy);color:#fff;border-radius:18px;padding:26px}
+.hero h1{font-size:clamp(26px,5vw,38px)}
+.hero .who{color:#c9d4ea;font-size:17px;margin:10px 0 14px}
+.st{display:inline-block;font-size:13px;font-weight:700;border-radius:999px;padding:4px 12px;margin-bottom:12px;background:#fff;color:#0b2a5b}
+.st.open{background:#d9f5e5;color:#12613a}.st.shut{background:#ffe7cf;color:#8a4a0c}.st.soon{background:#fff1c2;color:#6b4d00}
+.hero .chip{border-color:#ffffff55;color:#fff}
+.price{font:800 32px Poppins,sans-serif;color:var(--gold);margin:14px 0 4px}.price small{font:500 15px Inter,sans-serif;color:#c9d4ea}
+.acts{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+.hero .ghost{border-color:#ffffff66;color:#fff}
+.list{margin:0;padding-left:20px}.list li{margin:7px 0}
+.two{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr))}
+.step b{display:block;font:700 13px Inter,sans-serif;text-transform:uppercase;letter-spacing:.07em;color:var(--warn);margin-bottom:6px}
+.pc small{color:var(--mute);font-weight:600;font-size:12.5px;text-transform:uppercase;letter-spacing:.06em}.pc h3{font-size:18px;margin:4px 0}.pc p{margin:0;color:var(--mute)}
+figure{margin:0}figure img{width:100%;height:auto;border-radius:14px;border:1px solid var(--line);display:block;background:#fff}figcaption{color:var(--mute);font-size:14px;margin-top:8px}
+details{border:1px solid var(--line);border-radius:12px;padding:12px 16px;background:var(--card);margin-bottom:8px}summary{font-weight:600;cursor:pointer}details p{margin:10px 0 2px;color:var(--mute)}
+.tools a{text-decoration:none;display:block}.tools b{display:block}.tools span{color:var(--mute);font-size:14.5px}
+footer{background:var(--navy);color:#c9d4ea;padding:22px 18px;font-size:14px;text-align:center}footer a{color:#c9d4ea}
+.others a{margin:0 10px 8px 0}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<header class="top"><div class="in"><a href="./"><img src="logo_white.png" alt="" width="70" height="38">Current Affairs mentorship</a><a class="back" href="./">← Mentorship home</a></div></header>
+<main>
+<section class="hero" style="margin-top:0"><span class="st soon">Batch coming soon</span>
+<h1>Personal Mentorship Program for Current Affairs</h1><p class="who">The new batch is coming soon.</p></section>
+<section><h2>Get told when the batch opens</h2><p class="muted" id="fp">Leave your number and we will message you on WhatsApp the day the batch opens.</p>
+<form id="lf" class="f card" data-kind="wl">
+<label>Your name<input id="ln" required autocomplete="name"></label>
+<label>Phone / WhatsApp number<input id="lp" required type="tel" inputmode="tel" pattern="[0-9+ ]{10,15}" autocomplete="tel"></label>
+<button class="btn gold" type="submit" id="lb">Add me to the waitlist</button>
+<p class="muted" style="font-size:13px;margin:0">We use your number only to contact you about admissions. We never share it.</p><p id="lm" class="ok" role="status"></p></form></section>
+<section><h2>Other programmes</h2><div class="others"><a class="btn ghost sm" href="quants.html">Quants</a><a class="btn ghost sm" href="english.html">English</a><a class="btn ghost sm" href="beginners.html">Beginners</a></div>
+<p class="muted" style="margin-top:10px">Not sure which one fits you? <a href="fit.html">Find your programme in one minute</a> or <a href="test.html">take the free 15-minute test</a>.</p></section></main>
+<footer>© 2026 <b style="color:#fff">Bounce and Rise 369 Private Limited</b> · Abith Sir English · 63840 53889 · 82204 45281 · <a href="refund.html">Refund policy</a></footer>
+<script>
+{
+const API='https://script.google.com/macros/s/AKfycbywKxmRZRDqnDciVl8X_gBXql0ngT0cAuBTuKYckuMNcGLroB_e4l1WZ_RcuIUkFTzB2Q/exec',C={"name": "Personal Mentorship Program for Current Affairs", "soon": true},$=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+function apply(x){
+ const open=x.status==='Open',soon=x.status==='Coming soon';
+ if(C.soon||soon)return;
+ const st=$('st');st.className='st '+(open?'open':'shut');st.textContent=open?'Admissions open':'Admissions closed';
+ if(x.fee)$('fee').innerHTML=esc(x.fee)+' <small>/ '+esc(x.dur||'')+'</small>';
+ if(x.who)$('who').textContent=x.who;
+ if(x.tags&&x.tags.length)$('tags').innerHTML=x.tags.map(t=>'<span class="chip">'+esc(t)+'</span>').join('');
+ if(x.pts&&x.pts.length)$('pts').innerHTML=x.pts.map(t=>'<li>'+esc(t)+'</li>').join('');
+ if(x.forW)$('forw').textContent=x.forW;
+ if(x.dur)document.querySelectorAll('.durv').forEach(n=>n.textContent=x.dur);
+ const j=$('join');if(open&&x.plan){j.href=x.plan;j.hidden=false}else j.hidden=true;
+ const f=$('lf');f.dataset.kind=open?'enq':'wl';$('lb').textContent=open?'Ask for a call':'Add me to the waitlist';
+ $('fh').textContent=open?'Want to talk before you join?':'Admissions are closed right now';
+ $('fp').textContent=open?'Leave your number and our team will call you.':'Leave your number and we will message you on WhatsApp the day the batch opens.';
+}
+fetch(API).then(r=>r.json()).then(d=>{if(Array.isArray(d)){const x=d.find(y=>y.name===C.name);if(x)apply(x)}}).catch(()=>{});
+$('lf').addEventListener('submit',ev=>{ev.preventDefault();const k=ev.target.dataset.kind,n=$('ln').value.trim(),ph=$('lp').value.trim();
+ const o=k==='enq'?{type:'enquiry',name:n,phone:ph,prog:C.name,kind:'',exam:'',msg:'From the programme page.'}:{type:'waitlist',name:n,phone:ph,prog:C.name};
+ fetch(API,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(o)}).catch(()=>{});
+ $('lm').textContent=k==='enq'?'Thank you. Our team will call you soon.':'You are on the waitlist. We will message you on WhatsApp the day the batch opens.';$('lb').disabled=true});
+}
+</script>
+<script defer src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "898c0ebd6bab481fbfb41888e32682ef"}'></script>
+</body>
+</html>
