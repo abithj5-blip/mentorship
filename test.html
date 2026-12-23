@@ -111,17 +111,18 @@ function finish(){if(!timer)return;clearInterval(timer);timer=null;
  const total=sc.English+sc.Quants+sc.Reasoning,min=Math.min(sc.English,sc.Quants,sc.Reasoning);
  const weak=Object.keys(sc).filter(k=>sc[k]===min);
  const level=weak.length===3;
- let rec;
+ let rec,afterR=0;
  if(who.stage==='Just starting'||total<=10)rec='Beginners Guidance Programme';
  else if(level)rec=who.stage==='Preparing for Mains'?'Personal Mentorship Program for English':'Personal Mentorship Program for Quants';
  else if(weak.includes('Quants'))rec='Personal Mentorship Program for Quants';
  else if(weak.includes('English')&&who.stage==='Preparing for Mains')rec='Personal Mentorship Program for English';
+ else if(weak.includes('Reasoning')){const E=sc.English,Qn=sc.Quants;rec=(E<Qn||(E===Qn&&who.stage==='Preparing for Mains'))?'Personal Mentorship Program for English':'Personal Mentorship Program for Quants';afterR=weak.length===1?1:2}
  else rec='Beginners Guidance Programme';
  const weakTxt=total===30?'None':level?(total<=10?'All three sections':'None stands out. All three sections are level'):weak.join(' and ');
  fetch(API,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({type:'diagnostic',name:who.name,phone:who.phone,exam:who.exam,stage:who.stage,e:sc.English,q:sc.Quants,r:sc.Reasoning,max:30,weak:weakTxt,rec,ref:window.REF||''})}).catch(()=>{});
  const p=P.find(x=>x.name===rec)||{name:rec,status:''};
  const why={'Beginners Guidance Programme':'It builds English, Aptitude and Reasoning from the base, with a schedule made for you and a mentor who checks in daily.','Personal Mentorship Program for Quants':'Quants is where you lose the most marks. Velu Sir\'s programme starts with a weak-topic assessment, then daily homework and weekly sectionals.','Personal Mentorship Program for English':'English is your weakest section and you are preparing for Mains. This programme takes English from average to high-scoring with 1-to-1 mentoring.'}[rec];
- const whyTxt=level&&rec!=='Beginners Guidance Programme'?(rec.includes('English')?'Your three sections are level, so the next gain is at Mains level. This programme gives you 1-to-1 English mentoring, tracked sectionals and a weekly report card.':'Your three sections are level, so the next gain is speed. Velu Sir\'s programme adds daily homework, weekly sectionals and Mains-level Quants practice.'):why;
+ const whyTxt=afterR===2?'English is one of your two weakest sections. This programme takes English from average to high-scoring with 1-to-1 mentoring.':afterR===1?(rec.includes('English')?'After Reasoning, English is where you lose the most marks. This programme takes English from average to high-scoring with 1-to-1 mentoring.':'After Reasoning, Quants is where you lose the most marks. Velu Sir\'s programme starts with a weak-topic assessment, then daily homework and weekly sectionals.'):level&&rec!=='Beginners Guidance Programme'?(rec.includes('English')?'Your three sections are level, so the next gain is at Mains level. This programme gives you 1-to-1 English mentoring, tracked sectionals and a weekly report card.':'Your three sections are level, so the next gain is speed. Velu Sir\'s programme adds daily homework, weekly sectionals and Mains-level Quants practice.'):why;
  const act=p.status==='Open'&&p.plan?`<a class="btn gold" href="${esc(p.plan)}" target="_blank" rel="noopener">Join now</a>`:`<button class="btn gold" type="button" id="wl">Add me to the waitlist</button>`;
  const msg=`Hi Sir, I took the free diagnostic test. Score ${total}/30 (English ${sc.English}, Quants ${sc.Quants}, Reasoning ${sc.Reasoning}). Weak area: ${weakTxt}. I want to know about the ${rec}.`;
  $('result').innerHTML=`<div class="card"><h1 style="font-size:clamp(26px,5vw,36px)">${esc(who.name)}, you scored ${total} out of 30</h1>
