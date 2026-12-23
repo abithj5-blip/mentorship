@@ -1,0 +1,498 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bank exam scorecard analysis and rank | Abith Sir English</title>
+<meta name="description" content="Enter the marks and attempts of every bank exam you wrote this year, Prelims and Mains. See your accuracy, your gap from each cut-off, your strong and weak areas, an action plan and your rank among aspirants at your level.">
+<link rel="canonical" href="https://mentorship.abithsirenglish.com/scorecard.html">
+<meta property="og:title" content="Bank exam scorecard analysis and rank | Abith Sir English">
+<meta property="og:description" content="Your real exam marks and attempts, analysed. Ranked against aspirants at your level.">
+<meta property="og:image" content="https://mentorship.abithsirenglish.com/og.png">
+<link rel="icon" type="image/png" href="logo_gold.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#0b2a5b">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-title" content="ASE Mentorship">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@600;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="app.css">
+<style>
+main{max-width:860px}
+h2{font-size:19px;margin-bottom:12px}
+.g2{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr))}
+.sec{border:1px solid var(--line);border-radius:12px;padding:14px;margin-bottom:12px}
+.sec h3{font-size:16px;margin-bottom:10px}
+.sec .g{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(112px,1fr));align-items:end}
+.exm .body{padding:12px}.exm .sec{padding:12px}
+.sec label{font-size:13px}
+.hint{font-size:13.5px;color:var(--mute);margin:6px 0 0}
+.tot{display:flex;justify-content:space-between;gap:10px;font-weight:600;padding:12px 0 0}
+.bar{display:flex;height:16px;border-radius:8px;overflow:hidden;background:var(--line);margin:10px 0 6px}
+.bar i{display:block;height:100%}.bar .c{background:#1f8a55}.bar .w{background:#c8352c}
+.leg{font-size:13.5px;color:var(--mute);display:flex;gap:14px;flex-wrap:wrap}
+.leg b{color:var(--ink)}
+.dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px;vertical-align:baseline}
+.sr{display:flex;justify-content:space-between;gap:10px;align-items:baseline;flex-wrap:wrap}
+.sr .m{font:800 22px Poppins,sans-serif}.sr .m small{font:500 14px Inter,sans-serif;color:var(--mute)}
+.zone{border-left:6px solid var(--gold)}
+.zone.good{border-left-color:var(--good)}.zone.bad{border-left-color:var(--bad)}.zone.warn{border-left-color:var(--warn)}
+.rank{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr))}
+.rank .box{border:1px solid var(--line);border-radius:12px;padding:14px}
+.rank .big{font:800 34px/1.1 Poppins,sans-serif}.rank .big small{font:500 15px Inter,sans-serif;color:var(--mute)}
+.rec{border:2px solid var(--gold)}
+.kp4{grid-template-columns:repeat(auto-fit,minmax(min(100%,165px),1fr))}.kp4 .card{padding:16px}.kp4 .v{font-size:28px}
+@media(max-width:560px){.kp4{grid-template-columns:1fr 1fr;gap:10px}.kp4 .card{padding:12px}.kp4 .v{font-size:24px}.kp4 .k{font-size:11px;letter-spacing:.04em}}
+.sr h3{flex:1 1 9em;overflow-wrap:break-word}
+.tw table{min-width:470px}
+ul.pts,ol.pts{margin:0;padding-left:20px}.pts li{margin:8px 0}
+.acts{display:flex;gap:10px;flex-wrap:wrap}
+@media print{header.top,.acts,.noprint,#menuBtn,#siteMenu{display:none!important}body{background:#fff}main{padding-top:0}.sec,.kpi,.rank .box,li{break-inside:avoid}h2{break-after:avoid}}
+.exm{border:1px solid var(--line);border-radius:12px;margin-bottom:10px;overflow:hidden}
+.exm>label.pick{display:flex;gap:12px;align-items:center;padding:12px 14px;font-size:16px;cursor:pointer;min-height:50px}
+.exm>label.pick input{width:22px;height:22px;min-height:0;flex:none}
+.exm.on{border-color:var(--gold)}.exm.on>label.pick{background:color-mix(in srgb,var(--gold) 14%,transparent)}
+.exm .body{padding:14px;border-top:1px solid var(--line);display:grid;gap:12px}
+.grp{font:700 13px Poppins,sans-serif;letter-spacing:.1em;text-transform:uppercase;color:var(--mute);margin:18px 0 8px}
+.bar .a{background:var(--gold)}
+.bar,.bar i,.dot,.chip,.zone{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+details.xd{border:1px solid var(--line);border-radius:12px;margin-bottom:12px}
+details.xd>summary{cursor:pointer;padding:14px;display:flex;justify-content:space-between;gap:10px;align-items:baseline;flex-wrap:wrap;font:600 17px Poppins,sans-serif}
+details.xd>summary small{font:500 14px Inter,sans-serif;color:var(--mute)}
+details.xd>div{padding:0 14px 14px}
+@media print{details.xd>div{display:block}}
+</style>
+<script src="ref.js"></script>
+</head>
+<body>
+<header class="top"><div class="in"><a href="./"><img src="logo_white.png" alt="" width="70" height="38">Scorecard analysis</a><a class="back" href="./">← Mentorship home</a></div></header>
+<main>
+
+<section id="start">
+<h1 style="font-size:clamp(26px,5vw,36px)">Analyse every exam you wrote in 2026</h1>
+<p class="muted">Enter all your 2026 bank exams in one place, Prelims and Mains. Type the marks from your official scorecards and the questions you attempted. You get your accuracy, your gap from each cut-off, your strong and weak areas, an action plan and your rank among aspirants at your level.</p>
+<form id="sf" class="grid" novalidate>
+<div class="card f">
+<h2 style="margin:0">About you</h2>
+<div class="g2">
+<label>State you applied for<select id="st"></select></label>
+<label>Category<select id="cat"><option>General</option><option>OBC</option><option>EWS</option><option>SC</option><option>ST</option><option>PwBD</option></select></label>
+<label>Mains exams written before 2026<select id="mn"><option value="">Choose</option><option>0</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option><option>7</option><option>8</option><option>9</option><option value="10">10 or more</option></select></label>
+</div>
+<p class="hint">Count every bank or insurance Mains you sat before 1 January 2026. This sets your level: 0 to 2 Mains, 3 to 7 Mains, or more than 7. You are ranked against aspirants at the same level.</p>
+</div>
+
+<div class="card">
+<h2>Your 2026 exams</h2>
+<p class="hint" style="margin:0 0 4px">Tick every exam of the 2026 cycle that you wrote or will write. For each one, choose where it stands:</p>
+<ul class="pts muted" style="font-size:14px;margin-bottom:6px"><li>Marks are out: enter marks and attempts.</li><li>Written, but marks are not released: enter your attempts now and add the marks later.</li><li>Yet to write: register it now and come back after the exam.</li></ul>
+<div id="exs" data-keep></div>
+</div>
+
+<div class="card f">
+<h2 style="margin:0">Where should we show your rank?</h2>
+<div class="g2">
+<label>Your name<input id="sn" required autocomplete="name"></label>
+<label>Phone / WhatsApp number<input id="sp" required type="tel" inputmode="tel" pattern="[0-9+ ]{10,15}" autocomplete="tel" placeholder="10-digit mobile number"></label>
+</div>
+<button class="btn gold" type="submit">Analyse my year</button>
+<p id="fe" class="err" role="alert"></p>
+<p class="muted" style="font-size:13px;margin:0">Your number keeps one entry per student for each exam, and lets you come back and add marks later. We use it only to contact you about your result and admissions. We never share it, and no names are shown in the ranking. What you type is also kept on this phone or computer so the form is filled when you return.</p>
+</div>
+</form>
+</section>
+
+<section id="result" class="hide grid"></section>
+</main>
+
+<script id="core">
+/* ---------- exam patterns: questions and maximum marks per section. Students can edit them to match the scorecard. ---------- */
+const EX=[
+{id:'sbi-po-pre',name:'SBI PO Prelims',stage:'Prelims',sec:[['English Language',40,40],['Quantitative Aptitude',30,30],['Reasoning Ability',30,30]],sectional:false},
+{id:'ibps-po-pre',name:'IBPS PO Prelims',stage:'Prelims',sec:[['English Language',30,30],['Quantitative Aptitude',35,30],['Reasoning Ability',35,40]],sectional:true},
+{id:'sbi-clerk-pre',name:'SBI Clerk Prelims',stage:'Prelims',sec:[['English Language',30,30],['Numerical Ability',35,35],['Reasoning Ability',35,35]],sectional:false},
+{id:'ibps-clerk-pre',name:'IBPS Clerk Prelims',stage:'Prelims',sec:[['English Language',30,30],['Numerical Ability',35,35],['Reasoning Ability',35,35]],sectional:true},
+{id:'rrb-po-pre',name:'IBPS RRB PO Prelims',stage:'Prelims',sec:[['Reasoning',40,40],['Quantitative Aptitude',40,40]],sectional:true},
+{id:'rrb-clerk-pre',name:'IBPS RRB Clerk Prelims',stage:'Prelims',sec:[['Reasoning',40,40],['Numerical Ability',40,40]],sectional:true},
+{id:'sbi-po-mains',name:'SBI PO Mains',stage:'Mains',sec:[['Reasoning & Computer Aptitude',40,60],['Data Analysis & Interpretation',30,60],['General/Economy/Banking Awareness',60,60],['English Language',40,20]],sectional:true},
+{id:'ibps-po-mains',name:'IBPS PO Mains',stage:'Mains',sec:[['Reasoning',40,60],['General/Economy/Banking Awareness',50,60],['English Language',40,20],['Data Analysis & Interpretation',40,60]],sectional:true},
+{id:'sbi-clerk-mains',name:'SBI Clerk Mains',stage:'Mains',sec:[['General/Financial Awareness',50,50],['General English',40,40],['Quantitative Aptitude',50,50],['Reasoning Ability & Computer Aptitude',50,60]],sectional:false},
+{id:'ibps-clerk-mains',name:'IBPS Clerk Mains',stage:'Mains',sec:[['General/Financial Awareness',40,50],['General English',40,40],['Reasoning Ability',40,60],['Quantitative Aptitude',40,50]],sectional:true},
+{id:'rrb-po-mains',name:'IBPS RRB PO Mains',stage:'Mains',sec:[['Reasoning',40,50],['Computer Knowledge',40,20],['General Awareness',40,40],['English / Hindi Language',40,40],['Quantitative Aptitude',40,50]],sectional:true},
+{id:'rrb-clerk-mains',name:'IBPS RRB Clerk Mains',stage:'Mains',sec:[['Reasoning',40,50],['Computer Knowledge',40,20],['General Awareness',40,40],['English / Hindi Language',40,40],['Numerical Ability',40,50]],sectional:true},
+{id:'other',name:'Other bank or insurance exam',stage:'Prelims',sec:[['',null,null],['',null,null],['',null,null],['',null,null],['',null,null]],sectional:true,custom:true}
+];
+const B='Beginners Guidance Programme',QN='Personal Mentorship Program for Quants',EN='Personal Mentorship Program for English',CA='Personal Mentorship Program for Current Affairs';
+const r1=x=>Math.round(x*10)/10, r2=x=>Math.round(x*100)/100;
+const mk=x=>x+(x===1?' mark':' marks'), list=a=>a.length<3?a.join(' and '):a.slice(0,-1).join(', ')+' and '+a[a.length-1];
+function level(n){return n<=2?'Fresher':n<=7?'Experienced':'Senior'}
+function levelNote(n){return n<=2?'0 to 2 Mains written before 2026':n<=7?'3 to 7 Mains written before 2026':'more than 7 Mains written before 2026'}
+function kind(n){n=String(n).toLowerCase();if(/computer/.test(n)&&!/reason/.test(n))return'Computer';if(/reason/.test(n))return'Reasoning';if(/quant|numer|data|math|aptitude/.test(n))return'Quants';if(/english|hindi|language/.test(n))return'English';if(/aware|knowledge|gk/.test(n))return'General Awareness';return'Other'}
+
+/* One section. Each wrong answer costs a quarter of the question's marks, so with A attempts and a score worth U questions:
+   correct = (U + 0.25 x A) / 1.25. The same formula as our batch analysis reports. */
+function section(s){
+ const o=Object.assign({},s),m=s.max/s.q;o.m=m;o.pct=s.marks/s.max;o.kind=kind(s.name);
+ o.short=s.cut!=null&&s.marks<s.cut?r2(s.cut-s.marks):0;
+ if(s.att==null)return o;
+ o.left=s.q-s.att;o.rate=s.att/s.q;
+ if(s.att===0){o.c=0;o.w=0;o.lost=0;o.acc=null;return o}
+ const raw=(s.marks/m+0.25*s.att)/1.25;
+ o.off=raw>s.att+1.2||raw<-1.2;
+ o.c=Math.round(Math.max(0,Math.min(s.att,raw)));o.w=s.att-o.c;o.lost=r2(0.25*m*o.w);o.acc=o.c/s.att;
+ return o;
+}
+function tag(s){
+ if(s.att==null)return null;
+ if(s.att===0)return{t:'Not attempted',k:'bad',x:'You did not attempt this section.'};
+ const a=Math.round(s.acc*100);
+ if(s.acc<.8&&s.rate>=.6)return{t:'Too many wrong answers',k:'bad',x:`About ${s.w} of your ${s.att} attempts were wrong, and they cost you ${mk(s.lost)}. Skip the questions you are guessing. The same attempts at 90% accuracy would have scored about ${r1(s.m*(0.9*s.att-0.25*0.1*s.att))}.`};
+ if(s.acc>=.7&&s.acc<.8)return{t:'Slow, with some wrong answers',k:'warn',x:`You attempted ${s.att} of ${s.q} and about ${s.w} were wrong. You know the topics, but both speed and accuracy need a push. Timed sectional tests, with no guessing, will move this section.`};
+ if(s.acc<.8)return{t:'Basics need work',k:'bad',x:`You attempted ${s.att} of ${s.q} and about ${s.w} were wrong. Low attempts with low accuracy means the topics are not settled yet. Go back to concepts before taking more mocks.`};
+ if(s.rate<.6)return{t:'Accurate but slow',k:'warn',x:`Your accuracy is ${a}%, which is good, but you left ${s.left} of ${s.q} questions. Your gap is speed. Timed sectional tests will move this score fastest.`};
+ if(s.acc>=.9&&s.rate>=.8)return{t:'Strong',k:'good',x:`${s.att} attempts at ${a}% accuracy. Hold this and spend your practice time on the other sections.`};
+ return{t:'Steady',k:'good',x:`${s.att} attempts at ${a}% accuracy. A few more attempts at the same accuracy will lift this section.`};
+}
+function analyse(d){
+ const secs=d.secs.map(section),sum=(k)=>secs.reduce((a,s)=>a+(s[k]||0),0);
+ const A={secs,total:r2(sum('marks')),max:sum('max'),cut:d.cut,mains:d.mains,level:level(d.mains),stage:d.stage,result:d.result};
+ A.pct=A.total/A.max;
+ A.hasAtt=secs.every(s=>s.att!=null);A.someAtt=secs.some(s=>s.att!=null);
+ const at=secs.filter(s=>s.att!=null);
+ A.att=at.reduce((a,s)=>a+s.att,0);A.q=at.reduce((a,s)=>a+s.q,0);A.correct=at.reduce((a,s)=>a+s.c,0);A.wrong=at.reduce((a,s)=>a+s.w,0);A.lost=r2(at.reduce((a,s)=>a+s.lost,0));
+ A.acc=A.att?A.correct/A.att:null;
+ A.gap=d.cut!=null?r2(A.total-d.cut):null;
+ A.missed=secs.filter(s=>s.short>0);
+ A.off=secs.filter(s=>s.off);
+ /* zone: distance from the student's own cut-off */
+ if(A.gap!=null){const g=A.gap;A.zone=A.missed.length?{t:'Sectional cut-off missed',k:'bad'}:g>=4?{t:'Safe',k:'good'}:g>=0?{t:'Cleared, but borderline',k:'warn'}:g>=-4?{t:'Borderline miss',k:'warn'}:g>=-13?{t:'Below the cut-off',k:'bad'}:{t:'Well below the cut-off',k:'bad'}}
+ /* weakest of the scoring sections: a missed sectional cut-off first, then the lowest share of maximum marks */
+ A.order=secs.filter(s=>s.kind!=='Computer'&&s.kind!=='Other').sort((a,b)=>(b.short/b.max-a.short/a.max)||(a.pct-b.pct));
+ if(!A.order.length)A.order=secs.slice().sort((a,b)=>a.pct-b.pct);
+ A.weak=A.order[0];
+ A.rec=recommend(A);
+ return A;
+}
+function recommend(A){
+ const mains=A.mains,exp=mains>0||A.stage==='Mains';
+ if(A.stage==='Prelims'&&mains<=2&&A.result!=='Cleared'&&A.pct<.45)return{p:B,why:'You are at fresher level by Mains count and your total is under 45% of the paper. The gain is in the basics of every section, not in one subject. This programme builds English, Aptitude and Reasoning from the base, with a daily plan and a mentor who checks on you.'};
+ const pick=s=>s.kind==='Quants'?{p:QN,why:`${s.name} is where you lose the most marks. Velu Sir's programme starts with a weak-topic assessment, then daily homework, same-day doubt clearing and weekly sectional tests.`}
+  :s.kind==='English'?(exp?{p:EN,why:`${s.name} is holding your score down. This programme gives you 1-to-1 English mentoring with Abith Sir's team, tracked sectionals and a weekly report card.`}:{p:B,why:`${s.name} is your weakest section and you are a fresher by Mains count. The Beginners programme builds English from the base along with Aptitude and Reasoning, with a mentor who follows up daily.`})
+  :s.kind==='General Awareness'?{p:CA,why:`${s.name} is your lowest section. The Current Affairs mentorship gives you a daily reading plan, weekly tests and a viva to check that it has stayed.`}:null;
+ for(let i=0;i<A.order.length;i++){const r=pick(A.order[i]);if(r){if(i>0&&A.order[0].kind==='Reasoning')r.why=`After ${A.order[0].name}, `+r.why.charAt(0).toLowerCase()+r.why.slice(1);return r}}
+ return{p:B,why:'This programme gives you a daily plan across all sections and a mentor who checks on you every day.'};
+}
+/* What decided the result, in plain sentences. Takes the number of Mains written into account. */
+function verdict(A,noLevel){
+ const out=[],n=A.mains;
+ if(A.gap!=null){
+  if(A.missed.length)out.push(`You missed the sectional cut-off in ${list(A.missed.map(s=>`${s.name} by ${s.short}`))}. A section below its cut-off fails the paper whatever the total is.`);
+  if(A.gap<0){
+   out.push(`You are ${mk(r2(-A.gap))} short of the overall cut-off of ${A.cut}.`);
+   if(A.someAtt&&A.lost>0)out.push(A.lost>=-A.gap?`Your wrong answers cost you ${mk(A.lost)}. Leaving those questions alone would have put you at ${r2(A.total+A.lost)}, above the cut-off. Your first fix is accuracy, not more attempts.`:`Your wrong answers cost you ${mk(A.lost)}. Without them you would be at ${r2(A.total+A.lost)}, still ${r2(-A.gap-A.lost)} short, so you also need about ${Math.ceil((-A.gap-A.lost)/(A.max/A.secs.reduce((a,s)=>a+s.q,0)))} more correct answers.`);
+  }else{
+   out.push(`You are ${mk(A.gap)} above the overall cut-off of ${A.cut}.`+(A.gap<4&&!A.missed.length?' That is a thin margin. One harder shift could have taken it away.':''));
+   if(A.someAtt&&A.lost>0)out.push(`Your wrong answers still cost you ${mk(A.lost)}.`);
+  }
+ }else if(A.someAtt&&A.lost>0)out.push(`Your wrong answers cost you ${mk(A.lost)}. Without them your total would be ${r2(A.total+A.lost)}.`);
+ const below=A.gap!=null&&(A.gap<0||A.missed.length);
+ if(noLevel)return out;
+ const had=n===0?'You had not written a Mains before 2026':`You had written ${n} Mains before 2026`;
+ if(n<=2)out.push(below?`${had}, so you are measured at fresher level. A miss at this stage is common, and the leaks above are the usual ones to fix first.`:`${had}, so you are measured at fresher level. Your next step is Mains-level practice, which is a different paper from Prelims.`);
+ else if(n<=7)out.push(below?`${had}, so you know the paper. The gap is in the specific leak above, not in the syllabus.`:`${had}. Use this score as your base and work on the weakest section before the next stage.`);
+ else out.push(below&&A.stage==='Prelims'?`${had} and are still short at Prelims. That is a plateau. More mocks of the same kind will not move it. Change the method for the weakest section.`:below?`${had}. Repeating the same preparation will repeat this result. Change the method for the weakest section.`:`${had}. At your level the selection is decided in the weakest section, so that is where your hours should go.`);
+ return out;
+}
+/* Strong and weak areas. Weak: a missed sectional cut-off, a bad or slow tag, or under 45% of the section's marks.
+   Strong: 85% accuracy on 70% of the questions, or 65% of the section's marks. Everything else is in between. */
+function areas(A){
+ const strong=[],weak=[],mid=[];
+ A.secs.forEach(s=>{const t=tag(s),a=s.acc!=null?Math.round(s.acc*100):null;
+  const isWeak=s.short>0||(t&&t.k!=='good')||s.pct<.45,isStrong=!isWeak&&((s.acc!=null&&s.acc>=.85&&s.rate>=.7)||s.pct>=.65);
+  const fig=`${s.marks} of ${s.max}`+(a!=null?`, ${a}% accuracy on ${s.att} attempts`:'');
+  if(isWeak)weak.push({s,why:s.short>0?`${fig}. Below the sectional cut-off by ${s.short}.`:t&&t.k!=='good'?`${fig}. ${t.t}.`:`${fig}. Under 45% of the section's marks.`});
+  else if(isStrong)strong.push({s,why:`${fig}.`});
+  else mid.push({s,why:`${fig}.`});
+ });
+ weak.sort((a,b)=>(b.s.short/b.s.max-a.s.short/a.s.max)||(a.s.pct-b.s.pct));strong.sort((a,b)=>b.s.pct-a.s.pct);
+ return{strong,weak,mid};
+}
+const FIRST={Quants:'simplification, number series and quadratic equations first, then arithmetic and DI',Reasoning:'inequality, syllogism and coding first, then one puzzle type at a time',English:'one reading comprehension a day, then error detection and fillers',
+ 'General Awareness':'the last six months of current affairs with banking awareness, revised weekly',Computer:'the standard computer awareness one-liners, revised twice',Other:'the high-weight topics first'};
+function step(s){const t=tag(s);let x;
+  if(s.short>0)x=`Clear the sectional cut-off first. You need ${mk(s.short)} more, which is about ${Math.ceil(s.short/s.m)} more correct answer${Math.ceil(s.short/s.m)===1?'':'s'}. Work on ${FIRST[s.kind]}.`;
+  else if(!t)x=`You scored ${s.marks} of ${s.max}. Take one timed sectional test, note your attempts and wrong answers, and analyse it here again so the leak is clear. Meanwhile work on ${FIRST[s.kind]}.`;
+  else if(t.t==='Too many wrong answers')x=`Cut the guesses. In every mock, mark the questions you were not sure of and count how many went wrong. Hold ${s.att} attempts and raise accuracy from ${Math.round(s.acc*100)}% to 90%. That alone is worth about ${mk(r1(s.m*(0.9*s.att-0.025*s.att)-s.marks))} more.`;
+  else if(t.t==='Basics need work')x=`Stop full mocks in this section for three weeks. Relearn the concepts: ${FIRST[s.kind]}. Take one sectional test at the end of each week and move on only when accuracy crosses 80%.`;
+  else if(t.t==='Slow, with some wrong answers')x=`Take one timed sectional test a day and attempt only what you are sure of. First raise accuracy from ${Math.round(s.acc*100)}% to 85% at ${s.att} attempts, then add five attempts every two weeks. Practise ${FIRST[s.kind]}.`;
+  else if(t.t==='Accurate but slow')x=`Your accuracy is fine, so do not relearn concepts. Take one timed sectional test a day and raise your attempts from ${s.att} to ${Math.min(s.q,s.att+5)} in two weeks, then to ${Math.min(s.q,s.att+10)}. Practise ${FIRST[s.kind]} against the clock.`;
+  else if(t.t==='Not attempted')x=`You left the whole section. Even ${Math.ceil(s.q/4)} sure answers here change the result. Begin with ${FIRST[s.kind]}.`;
+  else x=`This section is under 45% of its marks. Work on ${FIRST[s.kind]}, and add five more attempts at the same accuracy.`;
+  return x;
+}
+/* The action plan: one step for each weak area, one for the strong areas, a score target and a step that depends on the level. */
+function plan(A){
+ const P=[],ar=areas(A);
+ ar.weak.slice(0,3).forEach(({s})=>P.push({h:s.name,x:step(s)}));
+ if(ar.strong.length)P.push({h:list(ar.strong.map(a=>a.s.name)),x:`${ar.strong.length>1?'These are your strong areas. Keep them':'This is your strong area. Keep it'} warm with one sectional test every three days and add no extra hours here. Your time goes to ${ar.weak.length?ar.weak[0].s.name:'the other sections'}.`});
+ if(A.cut!=null){const tg=r2(A.cut+5),need=r2(tg-A.total);P.push({h:'Your score target',x:need>0?`Aim for ${tg} in the next attempt: the cut-off of ${A.cut} plus a 5-mark safety margin. That is ${need} more than this score${ar.weak.length?`, and most of it should come from ${ar.weak[0].s.name}`:''}.`:`You are already ${r2(A.total-tg)} above cut-off plus 5. Hold this score and move your hours to the next stage.`})}
+ const n=A.mains;
+ P.push({h:n<=2?'At fresher level':`With ${n} Mains behind you`,x:n<=2?'Write two full mocks a week, not more. Spend twice as long analysing each mock as you spent writing it, and keep a list of every wrong answer with the reason.':n<=7?'You know the exam now. Keep one full mock a week and give the other days to sectional tests in your weak area. Compare every mock with this scorecard and check that the same leak is closing.':'You have enough exam experience. More mocks of the same kind will give the same score. For the next 30 days, work only on the weak area above with a mentor checking your work, and then return to full mocks.'});
+ return P;
+}
+
+/* ---------- the whole year: every exam the student entered ----------
+   Each entry is {exam, stage, status, A} where status is 'Cleared', 'Did not clear', 'Marks not released' or 'Yet to write'.
+   A is the full analysis when marks are in; for 'Marks not released' it holds only the attempts. */
+const KLABEL={English:'English',Quants:'Quants',Reasoning:'Reasoning','General Awareness':'General Awareness',Computer:'Computer Knowledge',Other:'Other sections'};
+const marked=x=>x.status==='Cleared'||x.status==='Did not clear';
+function attemptsOnly(d){
+ const secs=d.secs.map(s=>{const o=Object.assign({},s);o.kind=kind(s.name);if(s.att!=null){o.left=s.q-s.att;o.rate=s.att/s.q}return o});
+ const A={secs,pending:true,stage:d.stage,mains:d.mains,hasAtt:secs.every(s=>s.att!=null),q:secs.reduce((a,s)=>a+s.q,0)};
+ A.att=A.hasAtt?secs.reduce((a,s)=>a+s.att,0):null;return A;
+}
+function year(list,mains){
+ const Y={list,mains,level:level(mains)},m=list.filter(marked);
+ const cnt=(st,res)=>list.filter(x=>x.stage===st&&(!res||x.status===res)).length;
+ Y.pre=cnt('Prelims');Y.mn=cnt('Mains');Y.preC=cnt('Prelims','Cleared');Y.preF=cnt('Prelims','Did not clear');Y.mnC=cnt('Mains','Cleared');Y.mnF=cnt('Mains','Did not clear');
+ Y.wait=list.filter(x=>x.status==='Marks not released');Y.next=list.filter(x=>x.status==='Yet to write');Y.marked=m;
+ Y.kinds=[];
+ Object.keys(KLABEL).forEach(k=>{const it=[];m.forEach(x=>{const ar=areas(x.A);x.A.secs.forEach(s=>{if(s.kind===k)it.push({exam:x.exam,s,st:ar.weak.some(a=>a.s===s)?'weak':ar.strong.some(a=>a.s===s)?'strong':'mid'})})});
+  if(!it.length)return;
+  const w=it.filter(i=>i.st==='weak').length,g=it.filter(i=>i.st==='strong').length,at=it.filter(i=>i.s.att),att=at.reduce((a,i)=>a+i.s.att,0);
+  Y.kinds.push({k,label:KLABEL[k],it,n:it.length,w,g,pct:it.reduce((a,i)=>a+i.s.marks,0)/it.reduce((a,i)=>a+i.s.max,0),acc:att?at.reduce((a,i)=>a+i.s.c,0)/att:null,
+   st:w>0&&(w*2>it.length||(w*2===it.length&&g===0))?'weak':g*2>it.length?'strong':'mid',worst:it.filter(i=>i.st==='weak').sort((a,b)=>a.s.pct-b.s.pct)[0]});
+
+ });
+ Y.weak=Y.kinds.filter(x=>x.st==='weak').sort((a,b)=>(b.w/b.n-a.w/a.n)||(a.pct-b.pct));
+ Y.strong=Y.kinds.filter(x=>x.st==='strong').sort((a,b)=>b.pct-a.pct);
+ Y.mid=Y.kinds.filter(x=>x.st==='mid');
+ Y.rec=yearRecommend(Y);
+ return Y;
+}
+const ex1=n=>n===1?'exam':'exams';
+function kindLine(K,st){const a=K.acc!=null?`, ${Math.round(K.acc*100)}% accuracy`:'';
+ const which=K.it.filter(i=>!st||i.st===st).map(i=>`${i.exam} ${i.s.marks}/${i.s.max}`).join(', ');
+ return K.n===1?`${which}${a}.`:`${st==='weak'?'Weak':'Strong'} in ${st==='weak'?K.w:K.g} of ${K.n} exams${a}. ${which}.`}
+function yearVerdict(Y){
+ const out=[],n=Y.mains,N=Y.list.length;
+ out.push(`You entered ${N} ${ex1(N)} for 2026: ${list([Y.pre?Y.pre+' Prelims':'',Y.mn?Y.mn+' Mains':''].filter(String))}.`+(Y.next.length?` ${Y.next.length} ${Y.next.length===1?'is':'are'} still to be written.`:''));
+ if(Y.preC+Y.preF)out.push(`Prelims: you cleared ${Y.preC} of the ${Y.preC+Y.preF} with marks out.`);
+ if(Y.mnC+Y.mnF)out.push(`Mains: you cleared ${Y.mnC} of the ${Y.mnC+Y.mnF} with marks out.`);
+ if(Y.preC>0&&Y.mnF>0&&Y.mnC===0)out.push('You are clearing Prelims and missing Mains. Your gap is Mains-level depth, not Prelims speed.');
+ if(Y.preF>=2&&Y.preC===0)out.push('You have not cleared a Prelims this year. Clearing one comes before any Mains work.');
+ const la=Y.marked.filter(x=>x.A.someAtt&&x.A.lost>0),L=r2(la.reduce((a,x)=>a+x.A.lost,0));
+ if(la.length>1)out.push(`Wrong answers cost you ${mk(L)} across ${la.length} exams, about ${r1(L/la.length)} an exam.`);
+ const miss=Y.marked.filter(x=>x.A.gap!=null&&x.A.gap<0).sort((a,b)=>b.A.gap-a.A.gap)[0];
+ if(miss)out.push(`Your closest miss was ${miss.exam}, by ${mk(r2(-miss.A.gap))}.`);
+ if(Y.wait.length)out.push(`Marks are awaited for ${list(Y.wait.map(x=>x.exam))}. Your attempts are registered. Add the marks here when the scorecard comes and your accuracy and rank will be worked out.`);
+ if(Y.next.length)out.push(`${list(Y.next.map(x=>x.exam))}: registered as yet to write. Come back on the day of the exam and enter your attempts while you remember them.`);
+ const had=n===0?'You had not written a Mains before 2026':`You had written ${n} Mains before 2026`;
+ out.push(n<=2?`${had}, so you are measured at fresher level.`:n<=7?`${had}. You know the paper, so the fix is the specific leak below, not the syllabus.`:`${had}. More mocks of the same kind will repeat this year. Change the method for the weak area below.`);
+ return out;
+}
+function yearPlan(Y){
+ const P=[],n=Y.mains;
+ Y.weak.slice(0,3).forEach(K=>{const r=K.worst;P.push({h:K.label,x:(K.n>1?`Weak in ${K.w} of ${K.n} exams this year. From ${r.exam}: `:'')+step(r.s)})});
+ Y.wait.forEach(x=>x.A.secs.filter(s=>s.att!=null&&s.rate<.6&&s.kind!=='Computer').slice(0,2).forEach(s=>P.push({h:`${x.exam}: ${s.name}`,x:`You attempted ${s.att} of ${s.q}. Whatever the marks turn out to be, attempts this low cap the score. Take one timed sectional test a day and add five attempts in two weeks.`})));
+ if(Y.strong.length)P.push({h:list(Y.strong.map(K=>K.label)),x:`${Y.strong.length>1?'These are your strong areas. Keep them':'This is your strong area. Keep it'} warm with one sectional test every three days and add no extra hours here.`+(Y.weak.length?` Your time goes to ${Y.weak[0].label}.`:'')});
+ if(Y.preC>0&&Y.mnF>0&&Y.mnC===0)P.push({h:'Prelims to Mains',x:'Your Prelims method is working, so stop spending hours on it. Move most of your time to Mains-level sets, General Awareness and the weak area above.'});
+ const tg=Y.marked.filter(x=>x.A.cut!=null&&x.A.total<x.A.cut+5);
+ if(tg.length)P.push({h:tg.length>1?'Your score targets':'Your score target',x:`Aim for the cut-off plus a 5-mark safety margin in the next attempt: ${list(tg.map(x=>`${x.exam} ${r2(x.A.cut+5)} (${r2(x.A.cut+5-x.A.total)} more than this year)`))}.`});
+ if(Y.next.length)P.push({h:list(Y.next.map(x=>x.exam)),x:'On the day of the exam, write down your attempts in each section as soon as you come out and enter them here the same day. Memory of attempts fades within a day or two.'});
+ P.push({h:n<=2?'At fresher level':`With ${n} Mains behind you`,x:n<=2?'Write two full mocks a week, not more. Spend twice as long analysing each mock as you spent writing it, and keep a list of every wrong answer with the reason.':n<=7?'You know the exam now. Keep one full mock a week and give the other days to sectional tests in your weak area. Compare every mock with this year\'s scorecards and check that the same leak is closing.':'You have enough exam experience. More mocks of the same kind will give the same score. For the next 30 days, work only on the weak area above with a mentor checking your work, and then return to full mocks.'});
+ return P;
+}
+function yearRecommend(Y){
+ if(!Y.marked.length)return null;
+ const reps=Y.kinds.filter(K=>K.k!=='Computer'&&K.k!=='Other').sort((a,b)=>((b.st==='weak')-(a.st==='weak'))||(b.w/b.n-a.w/a.n)||(a.pct-b.pct)).map(K=>({kind:K.k,name:K.label}));
+ if(!reps.length)return null;
+ const pre=Y.marked.filter(x=>x.stage==='Prelims');
+ return recommend({order:reps,mains:Y.mains,stage:Y.marked.some(x=>x.stage==='Mains')?'Mains':'Prelims',result:Y.preC?'Cleared':'Did not clear',pct:pre.length?pre.reduce((a,x)=>a+x.A.pct,0)/pre.length:1});
+}
+if(typeof module!=='undefined')module.exports={EX,analyse,section,tag,verdict,level,kind,recommend,areas,plan,step,year,yearVerdict,yearPlan,yearRecommend,attemptsOnly,kindLine,marked};
+</script>
+<script>
+const API='https://script.google.com/macros/s/AKfycbywKxmRZRDqnDciVl8X_gBXql0ngT0cAuBTuKYckuMNcGLroB_e4l1WZ_RcuIUkFTzB2Q/exec';
+const YEAR='2026',KEY='ase_scorecards_2026';
+const $=i=>document.getElementById(i);
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const STATES=['Tamil Nadu','Puducherry','Andhra Pradesh','Karnataka','Kerala','Telangana','Andaman & Nicobar','Arunachal Pradesh','Assam','Bihar','Chandigarh','Chhattisgarh','Dadra & Nagar Haveli and Daman & Diu','Delhi','Goa','Gujarat','Haryana','Himachal Pradesh','Jammu & Kashmir','Jharkhand','Ladakh','Lakshadweep','Madhya Pradesh','Maharashtra','Manipur','Meghalaya','Mizoram','Nagaland','Odisha','Punjab','Rajasthan','Sikkim','Tripura','Uttar Pradesh','Uttarakhand','West Bengal'];
+$('st').innerHTML=STATES.map(s=>`<option>${esc(s)}</option>`).join('');
+const pc=x=>Math.round(x*100)+'%';
+const nm=s=>esc(s).replace(/&#47;|\//g,'/<wbr>');
+
+/* ---------- the form ---------- */
+function examBlock(e){
+ return `<div class="exm" data-id="${e.id}"><label class="pick"><input type="checkbox" class="on"><span>${esc(e.name)}</span></label>
+ <div class="body hide">
+ <label>Where does this exam stand?<select class="stt"><option value="Cleared">Marks are out: I cleared this stage</option><option value="Did not clear">Marks are out: I did not clear</option><option value="Marks not released">Written, marks not released yet</option><option value="Yet to write">Yet to write</option></select></label>
+ <p class="hint nx hide" style="margin:0">Registered. Come back after the exam and enter your attempts the same day.</p>
+ <div class="secs">${e.sec.map((s,i)=>`<div class="sec" data-i="${i}">
+ ${e.custom?`<label style="margin-bottom:10px">Section ${i+1} name<input class="nm" placeholder="e.g. Reasoning"></label>`:`<h3>${esc(s[0])}</h3>`}
+ <div class="g">
+ <label>Questions<input class="q" type="number" inputmode="numeric" min="1" max="200" value="${s[1]||''}"></label>
+ <label class="mo">Maximum marks<input class="mx" type="number" inputmode="decimal" min="1" max="200" step="0.5" value="${s[2]||''}"></label>
+ <label>Questions you attempted<input class="at" type="number" inputmode="numeric" min="0" max="200" placeholder="From memory"></label>
+ <label class="mo">Marks on your scorecard<input class="mk" type="number" inputmode="decimal" step="0.01" min="-50" max="200"></label>
+ ${e.sectional?`<label class="mo">Sectional cut-off<input class="ct" type="number" inputmode="decimal" step="0.01" min="0" max="200" placeholder="If printed"></label>`:''}
+ </div></div>`).join('')}
+ <p class="hint" style="margin:0">${e.custom?'Fill one box for each section of your exam and leave the others empty. ':'The questions and maximum marks are filled in for you. Change them if your scorecard shows different figures. '}If you do not remember your attempts, leave that box empty.</p></div>
+ <label class="mo">Overall cut-off for your category<input class="cut" type="number" inputmode="decimal" step="0.01" min="0" placeholder="Printed on your scorecard"></label>
+ <div class="tot mo"><span>Your total</span><span class="tv">0 out of 0</span></div>
+ </div></div>`;
+}
+$('exs').innerHTML='<div class="grp">Prelims</div>'+EX.filter(e=>e.stage==='Prelims'&&!e.custom).map(examBlock).join('')+'<div class="grp">Mains</div>'+EX.filter(e=>e.stage==='Mains').map(examBlock).join('')+'<div class="grp">Any other exam</div>'+EX.filter(e=>e.custom).map(examBlock).join('');
+function sync(b){
+ const on=b.querySelector('.on').checked,st=b.querySelector('.stt').value,m=st==='Cleared'||st==='Did not clear';
+ b.classList.toggle('on',on);b.querySelector('.body').classList.toggle('hide',!on);
+ b.querySelectorAll('.mo').forEach(x=>x.classList.toggle('hide',!m));
+ b.querySelector('.secs').classList.toggle('hide',st==='Yet to write');b.querySelector('.nx').classList.toggle('hide',st!=='Yet to write');
+ let t=0,mx=0;b.querySelectorAll('.sec').forEach(r=>{t+=Number(r.querySelector('.mk').value)||0;if(r.querySelector('.mk').value!=='')mx+=Number(r.querySelector('.mx').value)||0});
+ if(!EX.find(e=>e.id===b.dataset.id).custom){mx=0;b.querySelectorAll('.mx').forEach(i=>mx+=Number(i.value)||0)}
+ b.querySelector('.tv').textContent=`${Math.round(t*100)/100} out of ${mx}`;
+}
+const blocks=()=>Array.from(document.querySelectorAll('#exs .exm'));
+$('exs').addEventListener('input',ev=>sync(ev.target.closest('.exm')));$('exs').addEventListener('change',ev=>sync(ev.target.closest('.exm')));
+
+/* what was typed is kept on this device, so a student can return and add marks */
+function snapshot(){return{st:$('st').value,cat:$('cat').value,mn:$('mn').value,sn:$('sn').value,sp:$('sp').value,ex:blocks().filter(b=>b.querySelector('.on').checked).map(b=>({id:b.dataset.id,stt:b.querySelector('.stt').value,cut:b.querySelector('.cut').value,rows:Array.from(b.querySelectorAll('.sec')).map(r=>['nm','q','mx','at','mk','ct'].map(c=>{const i=r.querySelector('.'+c);return i?i.value:''}))}))}}
+function restore(){let d;try{d=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){}if(!d)return;
+ ['st','cat','mn','sn','sp'].forEach(k=>{if(d[k]!=null&&d[k]!=='')$(k).value=d[k]});
+ (d.ex||[]).forEach(x=>{const b=document.querySelector(`.exm[data-id="${x.id}"]`);if(!b)return;b.querySelector('.on').checked=true;b.querySelector('.stt').value=x.stt;b.querySelector('.cut').value=x.cut||'';
+  b.querySelectorAll('.sec').forEach((r,i)=>['nm','q','mx','at','mk','ct'].forEach((c,j)=>{const el=r.querySelector('.'+c);if(el&&x.rows[i]&&x.rows[i][j]!=='')el.value=x.rows[i][j]}))});
+}
+restore();blocks().forEach(sync);
+
+function num(el){if(!el)return null;const v=el.value.trim();if(v==='')return null;const x=Number(v);return isNaN(x)?NaN:x}
+/* reads one ticked exam; returns {entry} or {err} */
+function readExam(b){
+ const e=EX.find(x=>x.id===b.dataset.id),status=b.querySelector('.stt').value,m=status==='Cleared'||status==='Did not clear',secs=[];let err='',name=e.name;
+ if(status==='Yet to write')return{entry:{id:e.id,exam:name,stage:e.stage,status,secs:[]}};
+ b.querySelectorAll('.sec').forEach((r,i)=>{
+  const nm=e.custom?r.querySelector('.nm').value.trim():e.sec[i][0],q=num(r.querySelector('.q')),max=num(r.querySelector('.mx')),att=num(r.querySelector('.at')),marks=num(r.querySelector('.mk')),cut=num(r.querySelector('.ct'));
+  if(e.custom&&!nm&&marks==null&&att==null)return;
+  const lab=name+', '+(nm||('section '+(i+1)));
+  if(!nm)err=err||`${name}: type a name for section ${i+1}.`;
+  else if(!(q>=1)||q%1)err=err||`${lab}: enter the number of questions.`;
+  else if(att!=null&&(isNaN(att)||att<0||att>q||att%1))err=err||`${lab}: attempts must be a whole number from 0 to ${q}.`;
+  else if(m){
+   if(!(max>=1))err=err||`${lab}: enter the maximum marks.`;
+   else if(marks==null||isNaN(marks))err=err||`${lab}: enter the marks on your scorecard.`;
+   else if(marks>max)err=err||`${lab}: the marks cannot be more than the maximum of ${max}.`;
+   else if(marks<-0.25*max)err=err||`${lab}: the marks cannot be that far below zero.`;
+   else if(cut!=null&&(isNaN(cut)||cut<0||cut>max))err=err||`${lab}: the sectional cut-off must be between 0 and ${max}.`;
+  }
+  secs.push(m?{name:nm,q,max,att,marks,cut}:{name:nm,q,att});
+ });
+ if(err)return{err};
+ if(!secs.length)return{err:`${name}: fill at least one section.`};
+ if(!m&&secs.every(s=>s.att==null))return{err:`${name}: enter the questions you attempted in at least one section, or change it to "Yet to write".`};
+ let cut=null;
+ if(m){cut=num(b.querySelector('.cut'));const max=secs.reduce((a,s)=>a+s.max,0);if(cut!=null&&(isNaN(cut)||cut<0||cut>max))return{err:`${name}: the overall cut-off must be between 0 and ${max}.`}}
+ return{entry:{id:e.id,exam:name,stage:e.stage,status,secs,cut}};
+}
+
+let P=[];fetch(API).then(r=>r.json()).then(d=>{if(Array.isArray(d))P=d}).catch(()=>{});
+const PAGE={[B]:'beginners.html',[QN]:'quants.html',[EN]:'english.html',[CA]:'current-affairs.html'};
+
+$('sf').addEventListener('submit',ev=>{ev.preventDefault();
+ const fail=m=>{$('fe').textContent=m};
+ const mains=$('mn').value,name=$('sn').value.trim(),phone=$('sp').value.trim();
+ if(mains==='')return fail('Choose how many Mains you had written before 2026.');
+ const picked=blocks().filter(b=>b.querySelector('.on').checked);
+ if(!picked.length)return fail('Tick at least one exam.');
+ const list=[];for(const b of picked){const r=readExam(b);if(r.err)return fail(r.err);list.push(r.entry)}
+ if(!name)return fail('Enter your name.');
+ if(phone.replace(/\D/g,'').length<10)return fail('Enter your 10-digit phone number.');
+ fail('');
+ try{localStorage.setItem(KEY,JSON.stringify(snapshot()))}catch(e){}
+ list.forEach(x=>{x.A=marked(x)?analyse({secs:x.secs,cut:x.cut,mains:+mains,stage:x.stage,result:x.status}):x.status==='Marks not released'?attemptsOnly({secs:x.secs,mains:+mains,stage:x.stage}):null});
+ const Y=year(list,+mains),who={name,phone,state:$('st').value,cat:$('cat').value};
+ show(Y,who);
+ const cards=list.map(x=>{const A=x.A,c={exam:x.exam,result:x.status};
+  if(marked(x))Object.assign(c,{total:A.total,max:A.max,cut:A.cut,gap:A.gap,att:A.hasAtt?A.att:'',acc:A.acc!=null?Math.round(A.acc*1000)/10:'',lost:A.someAtt?A.lost:'',weak:A.weak.name,
+   detail:A.secs.map(s=>`${s.name}: ${s.marks}/${s.max}`+(s.att!=null?`, attempts ${s.att}/${s.q}, correct ~${s.c}, wrong ~${s.w}`:'')+(s.cut!=null?`, cut-off ${s.cut}`:'')).join(' | ')});
+  else if(A)Object.assign(c,{att:A.hasAtt?A.att:'',max:'',detail:A.secs.map(s=>`${s.name}: attempts ${s.att==null?'not entered':s.att+'/'+s.q}`).join(' | ')});
+  return c});
+ fetch(API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({type:'scorecard',name,phone,year:YEAR,state:who.state,cat:who.cat,mains:+mains,rec:Y.rec?Y.rec.p:'',cards,ref:window.REF||''})})
+  .then(r=>r.json()).then(d=>ranks(d&&d.ok?d.ranks:null,Y)).catch(()=>ranks(null,Y));
+});
+
+/* ---------- ranks, filled in when the server answers ---------- */
+function ranks(R,Y){
+ Y.list.forEach((x,i)=>{
+  const el=$('rk'+i),cell=$('rc'+i),r=R&&R.filter(o=>o.exam===x.exam)[0];
+  if(!el)return;
+  if(!R){el.innerHTML='<p class="muted" style="margin:0;font-size:14px">Your rank could not be loaded just now. The analysis is complete. Open this page again later to see your rank.</p>';if(cell)cell.textContent='–';return}
+  const lv=Y.level+' level: '+levelNote(Y.mains);
+  if(marked(x)&&r&&r.marks){const M=r.marks,A=x.A;
+   const box=(h,v,sub)=>`<div class="box"><div class="muted" style="font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:.08em">${esc(h)}</div><div class="big">${v.pos} <small>of ${v.n}</small></div><div class="muted" style="font-size:13.5px;margin-top:4px">${esc(sub)}</div><div class="muted" style="font-size:13.5px">Top score ${r1(v.top*A.max/100)} · average ${r1(v.avg*A.max/100)}</div></div>`;
+   el.innerHTML=`<div class="rank">${box('Rank at your level',M.lvl,lv)}${box('Rank among everyone',M.all,'All levels together')}</div>${M.lvl.n<10?`<p class="muted" style="font-size:13.5px;margin:10px 0 0">Only ${M.lvl.n} at your level ${M.lvl.n===1?'has':'have'} entered this exam so far. Your rank will settle as more students add their scorecards.</p>`:''}`;
+   if(cell)cell.textContent=`${M.lvl.pos} of ${M.lvl.n}`;
+  }else if(x.status==='Marks not released'&&r&&r.att){const T=r.att;
+   el.innerHTML=`<p style="margin:0">Your ${x.A.att} attempts stand <b>${T.lvl.pos} of ${T.lvl.n}</b> at your level and ${T.all.pos} of ${T.all.n} among everyone who entered this exam. The average at your level is ${T.lvl.avg} attempts and the highest is ${T.lvl.top}.</p><p class="muted" style="font-size:13.5px;margin:8px 0 0">This compares attempts only. Marks decide the rank, and they depend on accuracy.</p>`;
+   if(cell)cell.textContent='After marks';
+  }else{el.innerHTML=`<p class="muted" style="margin:0;font-size:14px">${x.status==='Yet to write'?'A rank appears after you add your marks.':'Enter attempts in every section to see where your attempts stand.'}</p>`;if(cell)cell.textContent=x.status==='Yet to write'?'–':'After marks'}
+ });
+}
+
+/* ---------- the result ---------- */
+function secHtml(s){const t=tag(s);
+ return `<div class="sec"><div class="sr"><h3 style="margin:0">${nm(s.name)}</h3><span class="m">${s.marks} <small>of ${s.max}</small></span></div>
+ ${s.att!=null&&s.att>0?`<div class="bar" role="img" aria-label="${s.c} correct, ${s.w} wrong, ${s.left} not attempted"><i class="c" style="width:${s.c/s.q*100}%"></i><i class="w" style="width:${s.w/s.q*100}%"></i></div>
+ <div class="leg"><span><i class="dot" style="background:#1f8a55"></i>Correct <b>about ${s.c}</b></span><span><i class="dot" style="background:#c8352c"></i>Wrong <b>about ${s.w}</b></span><span><i class="dot" style="background:var(--line)"></i>Left <b>${s.left}</b></span><span>Accuracy <b>${pc(s.acc)}</b></span><span>Lost to wrong answers <b>${s.lost}</b></span></div>`:''}
+ <div style="margin-top:10px">${t?`<span class="chip ${t.k}">${esc(t.t)}</span>`:''}${s.cut!=null?`<span class="chip ${s.short?'bad':'good'}">${s.short?`Sectional cut-off ${s.cut}: missed by ${s.short}`:`Sectional cut-off ${s.cut}: cleared by ${r2(s.marks-s.cut)}`}</span>`:''}</div>
+ ${t?`<p style="margin:8px 0 0">${esc(t.x)}</p>`:'<p class="muted" style="margin:8px 0 0;font-size:14px">Attempts not entered, so accuracy is not worked out for this section.</p>'}
+ ${s.off?'<p class="err" style="margin:8px 0 0;font-size:14px">These marks do not fit this number of attempts. Check both figures against your scorecard.</p>':''}</div>`}
+function examHtml(x,i){
+ const A=x.A,kp=(k,v,d)=>`<div class="card kpi"><div class="k">${k}</div><div class="v">${v}</div><div class="d">${d}</div></div>`;
+ let sum,body;
+ if(marked(x)){const g=A.gap;
+  sum=`${A.total} of ${A.max}${g!=null?` · ${g>=0?'+':''}${g} on the cut-off`:''}`;
+  body=`<div class="grid kp4" style="margin-bottom:14px">${kp('Total',`${A.total} <small>/ ${A.max}</small>`,pc(A.pct)+' of the paper')}
+  ${g!=null?kp('Against the cut-off',`<span class="${g>=0?'up':'down'}">${g>=0?'+':''}${g}</span>`,'Cut-off '+A.cut):kp('Against the cut-off','–','Cut-off not entered')}
+  ${A.acc!=null?kp('Accuracy',pc(A.acc),`About ${A.correct} right of ${A.att} attempts`):kp('Accuracy','–','Attempts not entered')}
+  ${A.someAtt?kp('Lost to wrong answers',`<span class="${A.lost?'down':''}">${A.lost}</span>`,`About ${A.wrong} wrong answers`):kp('Lost to wrong answers','–','Attempts not entered')}</div>
+  <p style="margin:0 0 10px">${A.zone?`<span class="chip ${A.zone.k}">${esc(A.zone.t)}</span>`:''}<span class="chip">${esc(x.status)}</span></p>
+  <div id="rk${i}" style="margin-bottom:14px"><p class="muted" style="margin:0">Working out your rank…</p></div>
+  ${verdict(A,true).length?`<ul class="pts" style="margin-bottom:14px">${verdict(A,true).map(v=>`<li>${esc(v)}</li>`).join('')}</ul>`:''}${A.secs.map(secHtml).join('')}`;
+ }else if(x.status==='Marks not released'){
+  sum=A.hasAtt?`${A.att} attempts of ${A.q} · marks awaited`:'Attempts registered · marks awaited';
+  body=`<div id="rk${i}" style="margin-bottom:14px"><p class="muted" style="margin:0">Checking where your attempts stand…</p></div>${A.secs.map(s=>`<div class="sec"><div class="sr"><h3 style="margin:0">${nm(s.name)}</h3><span class="m">${s.att==null?'–':s.att} <small>of ${s.q} attempted</small></span></div>${s.att!=null?`<div class="bar" role="img" aria-label="${s.att} attempted, ${s.left} left"><i class="a" style="width:${s.rate*100}%"></i></div><div class="leg"><span>Attempted <b>${pc(s.rate)}</b></span><span>Left <b>${s.left}</b></span></div>`:''}</div>`).join('')}<p class="muted" style="font-size:13.5px;margin:0">Accuracy, marks lost and your rank are worked out when you add the marks. Come back to this page when the scorecard is released; this form will still be filled on this device.</p>`;
+ }else{sum='Yet to write';body=`<div id="rk${i}"></div><p style="margin:0">Registered. On the day of the exam, note your attempts in each section as soon as you come out, and enter them here the same day.</p>`}
+ return `<details class="xd"${i===0?' open':''}><summary><span>${esc(x.exam)}</span><small>${esc(sum)}</small></summary><div>${body}</div></details>`;
+}
+function show(Y,who){
+ const rows=Y.list.map((x,i)=>{const A=x.A,m=marked(x);
+  return `<tr><td><b>${esc(x.exam)}</b></td><td>${m?`${A.total} / ${A.max}`:x.status==='Yet to write'?'Yet to write':'Marks awaited'+(A&&A.hasAtt?` · ${A.att} attempts`:'')}</td><td>${m&&A.gap!=null?`<span class="${A.gap>=0?'up':'down'}">${A.gap>=0?'+':''}${A.gap}</span>`:'–'}</td><td>${m&&A.acc!=null?pc(A.acc):'–'}</td><td id="rc${i}">…</td></tr>`}).join('');
+ const R=Y.rec,p=R?(P.find(x=>x.name===R.p)||{}):{},open=p.status==='Open'&&p.plan;
+ const msg=`Hi Sir, I analysed my 2026 exams on the scorecard page. ${Y.marked.map(x=>`${x.exam} ${x.A.total}/${x.A.max}`).join(', ')||'Marks awaited'}. Mains written before 2026: ${Y.mains}.`+(Y.weak.length?` Weak area: ${Y.weak[0].label}.`:'')+(R?` I want to know about the ${R.p}.`:'');
+ const none='<p class="muted" style="margin:0">This is worked out from marks. Add the marks of at least one exam to see it.</p>';
+ $('result').innerHTML=`
+ <div class="card zone"><div class="muted" style="font-weight:600;font-size:13px;text-transform:uppercase;letter-spacing:.08em">2026 exams · ${esc(who.state)} · ${esc(who.cat)}</div>
+ <h1 style="font-size:clamp(24px,5vw,32px);margin:6px 0 8px">${esc(who.name)}, your 2026 in ${Y.list.length} ${ex1(Y.list.length)}</h1>
+ <p style="margin:0"><span class="chip">${esc(Y.level)} level: ${esc(levelNote(Y.mains))}</span></p></div>
+ <div class="card"><h2>Your year at a glance</h2><div class="tw"><table><thead><tr><th>Exam</th><th>Score</th><th>Cut-off</th><th>Accuracy</th><th>Rank at your level</th></tr></thead><tbody>${rows}</tbody></table></div>
+ <p class="muted" style="font-size:13.5px;margin:10px 0 0">Ranks are by total marks in each exam, among students who typed in their own scorecards.</p></div>
+ <div class="card"><h2>What the year shows</h2><ul class="pts">${yearVerdict(Y).map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>
+ <div class="grid g2">
+ <div class="card"><h2 class="up">Strong areas</h2>${!Y.marked.length?none:Y.strong.length?`<ul class="pts">${Y.strong.map(K=>`<li><b>${esc(K.label)}</b>: ${esc(kindLine(K,'strong'))}</li>`).join('')}</ul>`:`<p class="muted" style="margin:0">No area is strong yet. Your best is ${esc(Y.kinds.slice().sort((a,b)=>b.pct-a.pct)[0].label)}.</p>`}${Y.mid.length&&Y.strong.length?`<p class="muted" style="margin:10px 0 0;font-size:14px">In between: ${Y.mid.map(K=>esc(K.label)).join(', ')}.</p>`:''}</div>
+ <div class="card"><h2 class="down">Weak areas</h2>${!Y.marked.length?none:Y.weak.length?`<ul class="pts">${Y.weak.map(K=>`<li><b>${esc(K.label)}</b>: ${esc(kindLine(K,'weak'))}</li>`).join('')}</ul>`:'<p class="muted" style="margin:0">No area is weak on these scorecards. Your gain is in raising every section a little.</p>'}</div>
+ </div>
+ <div class="card"><h2>Your action plan</h2><ol class="pts">${yearPlan(Y).map(x=>`<li><b>${esc(x.h)}.</b> ${esc(x.x)}</li>`).join('')}</ol></div>
+ <div class="card"><h2>Exam by exam</h2>${Y.list.map(examHtml).join('')}
+ <p class="muted" style="font-size:13.5px;margin:0">Correct and wrong counts are worked back from your marks and attempts: each wrong answer costs a quarter of the question's marks. Scores are normalised across shifts and some sections carry unequal marks, so the counts are close estimates, not exact figures.</p></div>
+ ${R?`<div class="card rec"><div class="muted" style="font-weight:600;font-size:13px;text-transform:uppercase;letter-spacing:.08em">The mentorship that fits you</div><h2 style="font-size:22px;margin:6px 0 8px">${esc(R.p)}</h2><p style="margin:0 0 14px">${esc(R.why)}</p>
+ <div class="acts">${open?`<a class="btn gold" href="${esc(p.plan)}" target="_blank" rel="noopener">Join now</a>`:''}<a class="btn wa" target="_blank" rel="noopener" href="https://wa.me/916384053889?text=${encodeURIComponent(msg)}">Talk to us on WhatsApp</a><a class="btn ghost" href="${PAGE[R.p]}">See full details</a></div></div>`
+ :`<div class="card rec"><h2 style="font-size:22px;margin:0 0 8px">Not sure which mentorship fits you?</h2><p style="margin:0 0 14px">A programme is suggested from your marks. Until they are in, five quick questions will find yours.</p><div class="acts"><a class="btn gold" href="fit.html">Find my programme</a><a class="btn wa" target="_blank" rel="noopener" href="https://wa.me/916384053889?text=${encodeURIComponent(msg)}">Talk to us on WhatsApp</a></div></div>`}
+ <div class="acts noprint"><button class="btn ghost" type="button" id="pr">Save or print this analysis</button><button class="btn ghost" type="button" id="again">Add or change an exam</button></div>`;
+ $('start').classList.add('hide');$('result').classList.remove('hide');scrollTo(0,0);
+ $('pr').addEventListener('click',()=>{document.querySelectorAll('details.xd').forEach(d=>d.open=true);print()});
+ $('again').addEventListener('click',()=>{$('result').classList.add('hide');$('start').classList.remove('hide');scrollTo(0,0)});
+}
+</script>
+<script src="ta.js"></script>
+<script src="menu.js"></script>
+<script defer src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "898c0ebd6bab481fbfb41888e32682ef"}'></script>
+</body>
+</html>
