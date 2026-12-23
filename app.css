@@ -3,6 +3,8 @@
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,"Noto Sans Tamil",system-ui,sans-serif}
 h1,h2,h3{font-family:Poppins,"Noto Sans Tamil",system-ui,sans-serif;line-height:1.15;margin:0}
 a{color:inherit}
+h1,h2,h3{overflow-wrap:anywhere}
+@media(max-width:480px){html[lang=ta] h1{font-size:clamp(21px,6.4vw,30px)!important}}
 .top{background:var(--navy);color:#fff}
 .top .in{max-width:1100px;margin:auto;padding:10px 18px;display:flex;align-items:center;justify-content:space-between;gap:12px}
 .top a{text-decoration:none;display:flex;align-items:center;gap:10px;font-weight:700;font-family:Poppins,sans-serif}

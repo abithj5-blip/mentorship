@@ -11,7 +11,7 @@ function start(){
  '#siteMenu{display:none;position:absolute;left:0;right:0;top:100%;z-index:40;background:var(--navy,#0b2a5b);padding:2px 18px 12px;box-shadow:0 14px 24px #0006;border-radius:0 0 14px 14px}#siteMenu.open{display:block}'+
  '#siteMenu div{max-width:1100px;margin:auto;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));column-gap:24px}'+
  '#siteMenu a{display:flex;align-items:center;min-height:46px;color:#fff;text-decoration:none;font:600 16px Inter,"Noto Sans Tamil",sans-serif;border-top:1px solid #ffffff22}#siteMenu a[aria-current]{color:var(--gold,#f5b800)}'+
- '@media(max-width:600px){#menuBtn .mt{display:none}}@media(max-width:480px){header.top .in{flex-wrap:wrap;gap:4px 8px;padding:8px 12px}header.top img{height:28px}header.top a{font-size:14.5px;gap:8px}header.top .back{display:none}#menuBtn{padding:5px 10px}}';
+ '@media(max-width:600px){#menuBtn .mt{display:none}}@media(max-width:480px){header.top .in{flex-wrap:wrap;gap:4px 8px;padding:8px 12px}header.top img{height:28px}header.top a{font-size:14.5px;gap:8px}header.top .back{display:none}#menuBtn{padding:5px 9px}#langBtn{padding:4px 9px!important;font-size:13px!important}header.top .in>span{gap:6px!important}header.top .in>a{min-width:0;max-width:100%;overflow-wrap:anywhere}}';
  document.head.appendChild(st);
  var b=document.createElement('button');b.type='button';b.id='menuBtn';b.setAttribute('aria-expanded','false');b.setAttribute('aria-controls','siteMenu');
  var ta=function(){return document.documentElement.lang==='ta'};
