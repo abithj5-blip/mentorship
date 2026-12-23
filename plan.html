@@ -45,7 +45,7 @@ const mins=m=>{m=Math.round(m/5)*5;const h=Math.floor(m/60),r=m%60;return (h?h+'
 $('pf').addEventListener('submit',e=>{e.preventDefault();
  const t=new Date();t.setHours(0,0,0,0);const ex=new Date($('pDate').value+'T00:00:00');const days=Math.round((ex-t)/864e5);
  if(!(days>=3)){$('pe').textContent='Pick an exam date at least 3 days from today.';return}$('pe').textContent='';
- const hrs=Math.max(1,Math.min(14,+$('pHrs').value||3)),M=hrs*60,stage=$('pStage').value,weak=$('pWeak').value,who=$('pDay').selectedOptions[0].text;
+ const hrs=Math.max(1,Math.min(14,+$('pHrs').value||3)),M=hrs*60,stage=$('pStage').value,weak=$('pWeak').value,who=$('pDay').selectedOptions[0].dataset.en||$('pDay').selectedOptions[0].text;
  const basic=stage==='Starting from the basics',mainsS=stage==='Mains';
  let split=days<21?[0,.35,.4,.25]:days<45?[.2,.35,.3,.15]:basic?[.5,.25,.15,.1]:[.35,.3,.25,.1];
  const names=['Concepts','Topic-wise practice','Full mocks and analysis','Revision'],what=['Learn or relearn each topic from class videos and notes. One topic at a time.','Sectional tests and topic quizzes, timed. Note every mistake.','One full mock on mock days, then a full review of every wrong and skipped question.','Only your mistake notes, formulas, vocabulary and weak topics. No new topics.'];
@@ -68,6 +68,7 @@ $('pf').addEventListener('submit',e=>{e.preventDefault();
  $('out').classList.remove('hide');$('out').scrollIntoView({behavior:'smooth'});
 });
 </script>
+<script src="ta.js"></script>
 <script defer src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "898c0ebd6bab481fbfb41888e32682ef"}'></script>
 </body>
 </html>

@@ -50,13 +50,14 @@ nav{position:sticky;top:0;z-index:5;background:var(--navy);color:#fff}
 nav .wrap{display:flex;align-items:center;gap:14px;min-height:64px;flex-wrap:wrap}
 .logo{font:800 20px Poppins,sans-serif;text-decoration:none;margin-right:auto;display:flex;align-items:center;gap:10px}.logo img{height:34px;width:auto}.logo b{color:var(--gold)}
 nav .links{display:flex;gap:14px;flex-wrap:nowrap;white-space:nowrap}nav .links a{text-decoration:none;opacity:.9;font-size:15px}
-@media(max-width:1160px){nav .logo,nav .logo b{font-size:0}}@media(max-width:980px){nav .links{display:none}}@media(max-width:600px){nav .wrap{gap:10px;min-height:58px;flex-wrap:nowrap}.logo,.logo b{font-size:0}.logo img{height:34px}nav .btn{min-height:40px;padding:0 12px;font-size:14px}.lang{padding:4px 10px}}@media(max-width:400px){.logo span.t{display:none}}
+.menu{display:none;align-items:center;gap:6px}nav .wrap{position:relative}nav.open .links{display:flex!important;position:absolute;left:0;right:0;top:100%;flex-direction:column;gap:0;background:var(--navy);padding:4px 18px 12px;box-shadow:0 14px 24px #0006;z-index:30;white-space:normal;border-radius:0 0 14px 14px}nav.open .links a{display:flex;align-items:center;min-height:46px;font-size:16px;opacity:1;border-top:1px solid #ffffff22}@media(max-width:1160px){nav .logo,nav .logo b{font-size:0}}@media(max-width:980px){nav .links{display:none}.menu{display:inline-flex}}@media(max-width:1700px){html[lang=ta] .menu{display:inline-flex}}@media(max-width:600px){.menu .mt{display:none}}@media(max-width:600px){nav .wrap{gap:10px;min-height:58px;flex-wrap:nowrap}.logo,.logo b{font-size:0}.logo img{height:34px}nav .btn{min-height:40px;padding:0 12px;font-size:14px}.lang{padding:4px 10px}}@media(max-width:400px){.logo span.t{display:none}}
 </style>
 <nav><div class="wrap">
 <a class="logo" href="#top"><img src="logo_white.png" alt="" width="64" height="35">Abith Sir <b>English</b></a>
-<div class="links"><a href="#programmes" data-ta="திட்டங்கள்">Programmes</a><a href="#how" data-ta="எப்படி செயல்படுகிறது">How it works</a><a href="#mentors" data-ta="வழிகாட்டிகள்">Mentors</a><a href="#feedback" data-ta="கருத்துகள்">Feedback</a><a href="#faq" data-ta="கேள்விகள்">FAQ</a><a href="test.html" data-ta="இலவச டெஸ்ட்">Free test</a><a href="#students" data-ta="மாணவர் பகுதி">Student Corner</a></div>
+<div class="links" id="navLinks"><a href="#programmes" data-ta="திட்டங்கள்">Programmes</a><a href="#how" data-ta="எப்படி செயல்படுகிறது">How it works</a><a href="#mentors" data-ta="வழிகாட்டிகள்">Mentors</a><a href="#feedback" data-ta="கருத்துகள்">Feedback</a><a href="#faq" data-ta="கேள்விகள்">FAQ</a><a href="test.html" data-ta="இலவச டெஸ்ட்">Free test</a><a href="#students" data-ta="மாணவர் பகுதி">Student Corner</a></div>
+<button class="lang menu" id="menuBtn" type="button" aria-expanded="false" aria-controls="navLinks"><span aria-hidden="true">☰</span><span class="mt" data-ta="மெனு">Menu</span></button>
 <button class="lang" id="langBtn" type="button" aria-label="Switch language">தமிழ்</button>
-<a class="btn gold" href="#enquire" data-ta="சேருங்கள்">Join a batch</a>
+<a class="btn gold" href="#enquire" data-ta="விசாரிக்க">Enquire now</a>
 </div></nav>
 
 <style>
@@ -101,7 +102,7 @@ nav .links{display:flex;gap:14px;flex-wrap:nowrap;white-space:nowrap}nav .links 
 </style>
 <section class="sec soft" id="programmes"><div class="wrap">
 <h2 data-ta="உங்கள் நிலைக்கு ஏற்ற மென்டர்ஷிப்பைத் தேர்ந்தெடுங்கள்">Pick the mentorship that matches your stage</h2>
-<p class="lead" data-ta="அனைத்து திட்டங்களும் abithsirenglish.com இணையதளத்தில் கோர்ஸ்களாக நடக்கின்றன. பணம் செலுத்தியவுடன் கோர்ஸ் திறக்கும்.">All programmes run as courses on abithsirenglish.com. Course access opens as soon as you pay.</p>
+<p class="lead" id="progLead">All programmes run as courses on abithsirenglish.com.</p>
 <p style="margin:-18px 0 28px"><a class="btn ghost" href="fit.html" data-ta="எது பொருந்தும் என்று தெரியவில்லையா? ஒரு நிமிடத்தில் கண்டுபிடியுங்கள் →">Not sure which one? Find yours in one minute →</a></p>
 <div class="grid" id="progGrid"></div>
 </div></section>
@@ -244,7 +245,7 @@ details p{color:var(--mute);margin:10px 0 0;max-width:60em}
 <li data-ta="<b>தினமும்:</b> வகுப்பு, அன்றைய quiz, பிறகு உங்கள் check-in."><b>Every day:</b> class, the day's quiz, then your check-in.</li>
 <li data-ta="<b>அதே நாள்:</b> சந்தேகங்களை அனுப்புங்கள், வழிகாட்டி தீர்ப்பார்."><b>Same day:</b> send doubts and your mentor clears them.</li>
 <li data-ta="<b>வாரந்தோறும்:</b> sectional டெஸ்ட், தரவரிசையுடன் மதிப்பெண் அட்டை."><b>Every week:</b> sectional test and your report card with rank.</li>
-<li data-ta="<b>பணம் செலுத்திய பின்:</b> மாணவர் குழுவில் சேர, பணம் செலுத்தியதற்கான ஆதாரத்தை Telegram-இல் <b>@Martinluther5</b>-க்கு அனுப்புங்கள்."><b>After paying:</b> send your payment confirmation on Telegram to <b>@Martinluther5</b> to join the student group.</li>
+<li data-ta="<b>சேர்ந்த பின்:</b> மாணவர் குழுவில் சேர, பணம் செலுத்தியதற்கான ஆதாரத்தை Telegram-இல் <b>@Martinluther5</b>-க்கு அனுப்புங்கள்."><b>After you join:</b> send your payment confirmation on Telegram to <b>@Martinluther5</b> to enter the student group.</li>
 </ul>
 </div>
 </div>
@@ -341,7 +342,12 @@ const PG={'Quants':'quants.html','English':'english.html','Beginners':'beginners
 const more=p=>PG[p.short]?`<a class="more" href="${PG[p.short]}">${L('Full details →','முழு விவரம் →')}</a>`:'';
 const wa=t=>'https://wa.me/916384053889?text='+encodeURIComponent(t);
 const $=id=>document.getElementById(id);
+{const nv=document.querySelector('nav'),mb=$('menuBtn'),shut=()=>{nv.classList.remove('open');mb.setAttribute('aria-expanded','false')};
+ mb.addEventListener('click',e=>{e.stopPropagation();const o=nv.classList.toggle('open');mb.setAttribute('aria-expanded',o?'true':'false')});
+ $('navLinks').addEventListener('click',e=>{if(e.target.closest('a'))shut()});document.addEventListener('click',e=>{if(!e.target.closest('nav'))shut()});
+ document.addEventListener('keydown',e=>{if(e.key==='Escape')shut()});addEventListener('resize',shut);}
 function render(){
+$('progLead').textContent=P.some(p=>p.open)?L('All programmes run as courses on abithsirenglish.com. Course access opens as soon as you pay.','அனைத்து திட்டங்களும் abithsirenglish.com இணையதளத்தில் கோர்ஸ்களாக நடக்கின்றன. பணம் செலுத்தியவுடன் கோர்ஸ் திறக்கும்.'):L('All programmes run as courses on abithsirenglish.com. New batches are starting soon. Join a waitlist and we will message you on WhatsApp the day admissions open. Waitlist students get the joining link first.','அனைத்து திட்டங்களும் abithsirenglish.com இணையதளத்தில் கோர்ஸ்களாக நடக்கின்றன. புதிய பேட்ச்கள் விரைவில் தொடங்குகின்றன. காத்திருப்புப் பட்டியலில் சேருங்கள்; சேர்க்கை தொடங்கும் நாளில் வாட்ஸ்அப்பில் தெரிவிப்போம். பட்டியலில் உள்ளவர்களுக்கே சேரும் லிங்க் முதலில் கிடைக்கும்.');
 $('progGrid').innerHTML=P.map(p=>`<article class="prog">
 <div class="status ${p.open?'open':p.soon?'soon':'shut'}">● ${p.open?L('Admissions open','சேர்க்கை நடைபெறுகிறது'):p.soon?L('Batch starting soon','பேட்ச் விரைவில் தொடங்குகிறது'):L('Admissions closed','சேர்க்கை முடிந்தது')} · ${esc(p.short)}</div>
 <h3>${esc(p.name)}</h3><div class="who">${esc(p.who||'')}</div>
@@ -373,8 +379,9 @@ const save=o=>fetch(API,{method:'POST',mode:'no-cors',headers:{'Content-Type':'t
 const v=id=>$(id).value.trim();
 $('progGrid').addEventListener('click',e=>{const b=e.target.closest('[data-wl]');if(!b)return;const f=b.nextElementSibling;f.hidden=false;b.hidden=true;f.querySelector('input').focus();});
 $('progGrid').addEventListener('submit',e=>{const f=e.target.closest('form.wl');if(!f)return;e.preventDefault();const prog=f.previousElementSibling.dataset.wl;
- save({type:'waitlist',name:f.n.value.trim(),phone:f.p.value.trim(),prog});
- f.outerHTML='<p class="wlok">'+esc(L('You are on the waitlist. We will message you on WhatsApp the day the batch opens.','நீங்கள் காத்திருப்புப் பட்டியலில் உள்ளீர்கள். பேட்ச் தொடங்கும் நாளில் வாட்ஸ்அப்பில் தெரிவிப்போம்.'))+'</p>';});
+ const ok=document.createElement('p');ok.className='wlok';ok.textContent=L('You are on the waitlist. We will message you on WhatsApp the day admissions open.','நீங்கள் காத்திருப்புப் பட்டியலில் உள்ளீர்கள். சேர்க்கை தொடங்கும் நாளில் வாட்ஸ்அப்பில் தெரிவிப்போம்.');
+ fetch(API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({ref:window.REF||'',type:'waitlist',name:f.n.value.trim(),phone:f.p.value.trim(),prog})}).then(r=>r.json()).then(d=>{if(d&&d.pos)ok.textContent=L(`You are number ${d.pos} on the waitlist. We will message you on WhatsApp the day admissions open.`,`காத்திருப்புப் பட்டியலில் உங்கள் இடம்: ${d.pos}. சேர்க்கை தொடங்கும் நாளில் வாட்ஸ்அப்பில் தெரிவிப்போம்.`)}).catch(()=>{});
+ f.replaceWith(ok);});
 $('enqForm').addEventListener('submit',e=>{e.preventDefault();
  const t=`Hi Sir, I am ${v('fName')} (${v('fType')}).\nI want to join: ${v('fProg')}.`+(v('fExam')?`\nPreparing for: ${v('fExam')}.`:'')+(v('fMsg')?`\n${v('fMsg')}`:'');
  save({type:'enquiry',name:v('fName'),phone:v('fPhone'),prog:v('fProg'),kind:v('fType'),exam:v('fExam'),msg:v('fMsg')});

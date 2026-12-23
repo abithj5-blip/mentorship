@@ -400,7 +400,12 @@ function doPost(e) {
     } else if (d.type === 'checkin') {
       ss.getSheetByName('Checkins').appendRow([t, clean(d.name, 100), clean(d.prog, 100), clean(d.cls, 10), clean(d.quiz, 10), clean(d.score, 20), clean(d.hours, 10), clean(d.doubt), clean(roll(d.roll), 20)]);
     } else if (d.type === 'waitlist') {
-      ss.getSheetByName('Waitlist').appendRow([t, clean(d.name, 100), clean(d.phone, 20), clean(d.prog, 100), clean(d.exam, 100), 'Waiting', refc(d.ref)]);
+      const wsh = ss.getSheetByName('Waitlist'), wprog = clean(d.prog, 100), wph = String(d.phone || '').replace(/\D/g, '').slice(-10);
+      const wr = body(wsh).filter(function (r) { return r[1] && txt(r[3]) === wprog && (txt(r[5]) || 'Waiting') === 'Waiting'; });
+      let pos = 0;
+      wr.forEach(function (r, i) { if (!pos && wph.length === 10 && String(r[2]).replace(/\D/g, '').slice(-10) === wph) pos = i + 1; });
+      if (!pos) { wsh.appendRow([t, clean(d.name, 100), clean(d.phone, 20), wprog, clean(d.exam, 100), 'Waiting', refc(d.ref)]); pos = wr.length + 1; }
+      return out({ ok: true, pos: pos });
     } else if (d.type === 'diagnostic') {
       const n = function (v) { const x = parseInt(v, 10); return x >= 0 && x <= 5 ? x : ''; };
       const e1 = n(d.e), q1 = n(d.q), r1 = n(d.r);

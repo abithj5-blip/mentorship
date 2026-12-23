@@ -1,0 +1,153 @@
+/* Tamil switch for the pages that are drawn by script: programme finder, study plan, My progress, refund policy.
+   Text is matched exactly against the list below; anything not listed stays in English. */
+(function(){
+'use strict';
+var T={
+// shared
+'← Mentorship home':'← முகப்பு','← Student Corner':'← மாணவர் பகுதி','Your name':'உங்கள் பெயர்','Phone / WhatsApp number':'போன் / வாட்ஸ்அப் எண்',
+'Talk to us on WhatsApp':'வாட்ஸ்அப்பில் பேசுங்கள்','English':'English','Quants':'Quants','Reasoning':'Reasoning','General Awareness':'General Awareness','Other':'மற்றவை','Yes':'ஆம்','No':'இல்லை',
+'Prelims':'Prelims','Mains':'Mains','Score':'மதிப்பெண்','Rank':'தரவரிசை','Test':'டெஸ்ட்','Week':'வாரம்','Time':'நேரம்','What':'என்ன',
+// programme finder
+'Which mentorship fits me?':'எந்த மென்டர்ஷிப் எனக்குப் பொருந்தும்?','Find your programme in one minute':'ஒரு நிமிடத்தில் உங்கள் திட்டத்தைக் கண்டுபிடியுங்கள்',
+'Five questions. No test, no marks.':'ஐந்து கேள்விகள். டெஸ்ட் இல்லை, மதிப்பெண் இல்லை.','Show my programme':'என் திட்டத்தைக் காட்டு','Please answer all five questions.':'ஐந்து கேள்விகளுக்கும் பதில் சொல்லுங்கள்.',
+'Where are you in your preparation?':'உங்கள் தயாரிப்பு எந்த நிலையில் உள்ளது?','I am just starting':'இப்போதுதான் தொடங்குகிறேன்','I have written Prelims but not cleared it':'Prelims எழுதியுள்ளேன், ஆனால் தேர்ச்சி பெறவில்லை',
+'I clear Prelims but miss Mains':'Prelims தேர்ச்சி பெறுகிறேன், Mains-இல் தவறுகிறேன்','I have cleared Mains at least once':'ஒரு முறையாவது Mains தேர்ச்சி பெற்றுள்ளேன்',
+'Which section costs you the most marks?':'எந்தப் பகுதியில் அதிக மதிப்பெண் இழக்கிறீர்கள்?','All of them equally':'எல்லாவற்றிலும் சமமாக',
+'How do you spend your day?':'உங்கள் நாள் எப்படிச் செல்கிறது?','Full time preparation':'முழுநேரத் தயாரிப்பு','I have a job':'வேலைக்குச் செல்கிறேன்','I manage a home':'வீட்டைக் கவனிக்கிறேன்','I am in college':'கல்லூரியில் படிக்கிறேன்',
+'What do you need most right now?':'இப்போது உங்களுக்கு மிகவும் தேவை எது?','Someone to teach me from the basics':'அடிப்படையிலிருந்து கற்றுத்தர ஒருவர்','A daily plan and someone who checks on me':'தினசரி திட்டமும், என்னைக் கண்காணிக்க ஒருவரும்',
+'Speed and accuracy in one section':'ஒரு பகுதியில் வேகமும் துல்லியமும்','Mains-level practice and feedback':'Mains நிலைப் பயிற்சியும் கருத்தும்',
+'Which exam are you aiming for first?':'முதலில் எந்தத் தேர்வை இலக்காகக் கொண்டுள்ளீர்கள்?','Not decided yet':'இன்னும் முடிவு செய்யவில்லை',
+'The mentorship that fits you':'உங்களுக்குப் பொருந்தும் மென்டர்ஷிப்','Join now':'இப்போதே சேருங்கள்','Take the free 15-minute test':'இலவச 15 நிமிட டெஸ்ட் எழுதுங்கள்',
+'Want a call before you join?':'சேருவதற்கு முன் பேச விரும்புகிறீர்களா?','Want us to tell you when the batch opens?':'பேட்ச் தொடங்கும்போது தெரிவிக்க வேண்டுமா?',
+'Ask for a call':'அழைப்பு கேளுங்கள்','Add me to the waitlist':'என்னைக் காத்திருப்புப் பட்டியலில் சேருங்கள்','Waitlist students get the joining link first.':'காத்திருப்புப் பட்டியலில் உள்ளவர்களுக்கே சேரும் லிங்க் முதலில் கிடைக்கும்.',
+'We use your number only to contact you about admissions. We never share it.':'உங்கள் எண்ணை சேர்க்கை தொடர்பாக உங்களைத் தொடர்புகொள்ள மட்டுமே பயன்படுத்துவோம். யாருடனும் பகிர மாட்டோம்.',
+'Thank you. Our team will call you soon.':'நன்றி. எங்கள் குழு விரைவில் உங்களை அழைக்கும்.',
+'You are on the waitlist. We will message you on WhatsApp the day admissions open.':'நீங்கள் காத்திருப்புப் பட்டியலில் சேர்ந்துவிட்டீர்கள். சேர்க்கை தொடங்கும் நாளில் வாட்ஸ்அப்பில் தகவல் அனுப்புவோம்.',
+'Full Time Aspirants':'முழுநேர மாணவர்கள்','Working Aspirants':'வேலைக்குச் செல்பவர்கள்','Homemakers':'வீட்டைக் கவனிப்பவர்கள்',
+'You are building from the base. This programme gives you every beginner class in English, Aptitude and Reasoning, a schedule made for your day, and a mentor who follows up daily.':'நீங்கள் அடிப்படையிலிருந்து தொடங்குகிறீர்கள். இந்தத் திட்டத்தில் English, Aptitude, Reasoning ஆரம்ப நிலை வகுப்புகள் அனைத்தும், உங்கள் நாளுக்கு ஏற்ற அட்டவணையும், தினமும் கண்காணிக்கும் வழிகாட்டியும் கிடைக்கும்.',
+"Quants is where your marks are going. Velu Sir's programme starts with a weak-topic assessment, then daily homework, same-day doubt clearing and weekly sectional tests.":'நீங்கள் மதிப்பெண் இழப்பது Quants-இல்தான். Velu Sir-இன் திட்டம் பலவீனமான தலைப்புகளின் மதிப்பீட்டுடன் தொடங்கும்; பிறகு தினசரி வீட்டுப்பாடம், அன்றே சந்தேக விளக்கம், வாராந்திர sectional டெஸ்ட்கள்.',
+"You are at Mains level and English is holding your score down. This programme gives you 1-to-1 English mentoring with Abith Sir's team, tracked sectionals and a weekly report card.":'நீங்கள் Mains நிலையில் உள்ளீர்கள்; English உங்கள் மதிப்பெண்ணைக் குறைக்கிறது. இந்தத் திட்டத்தில் Abith Sir குழுவுடன் 1-to-1 English மென்டரிங், கண்காணிக்கப்படும் sectional-கள், வாராந்திர மதிப்பெண் அட்டை கிடைக்கும்.',
+'You clear Prelims and need Mains-level practice with feedback. The English programme is built for Mains aspirants, with 1-to-1 mentoring and a weekly report card.':'நீங்கள் Prelims தேர்ச்சி பெறுகிறீர்கள்; கருத்துடன் கூடிய Mains நிலைப் பயிற்சி தேவை. English திட்டம் Mains மாணவர்களுக்காக உருவாக்கப்பட்டது; 1-to-1 மென்டரிங், வாராந்திர மதிப்பெண் அட்டை உண்டு.',
+'You need a daily plan and steady follow-up across all three sections before going deep into one. This programme gives you the plan, the classes and a mentor who checks on you every day.':'ஒரு பகுதியில் ஆழமாகச் செல்வதற்கு முன், மூன்று பகுதிகளிலும் தினசரி திட்டமும் தொடர் கண்காணிப்பும் தேவை. இந்தத் திட்டத்தில் திட்டம், வகுப்புகள், தினமும் கண்காணிக்கும் வழிகாட்டி கிடைக்கும்.',
+// study plan
+'My study plan':'என் படிப்புத் திட்டம்','Build a plan around your day':'உங்கள் நாளுக்கு ஏற்ற திட்டத்தை உருவாக்குங்கள்','Your day':'உங்கள் நாள்',
+'Full time aspirant':'முழுநேர மாணவர்','Working aspirant':'வேலைக்குச் செல்பவர்','Homemaker':'வீட்டைக் கவனிப்பவர்','College student':'கல்லூரி மாணவர்',
+'Hours you can study each day':'தினமும் படிக்க முடிந்த மணி நேரம்','Exam date':'தேர்வு தேதி','Stage you are preparing for':'எந்த நிலைக்குத் தயாராகிறீர்கள்','Starting from the basics':'அடிப்படையிலிருந்து தொடங்குகிறேன்',
+'Your weakest section':'உங்கள் பலவீனமான பகுதி','Make my plan':'என் திட்டத்தை உருவாக்கு','Pick an exam date at least 3 days from today.':'இன்றிலிருந்து குறைந்தது 3 நாட்களுக்குப் பிறகான தேர்வு தேதியைத் தேர்ந்தெடுங்கள்.',
+'Your phases':'உங்கள் கட்டங்கள்','Monday to Saturday':'திங்கள் முதல் சனி வரை','Sunday: mock day':'ஞாயிறு: mock நாள்','Print or save as PDF':'அச்சிடுங்கள் அல்லது PDF ஆகச் சேமியுங்கள்',"Do today's check-in":'இன்றைய check-in செய்யுங்கள்',
+'This is a starting plan. If you are in a mentorship programme, your mentor adjusts it to your scores each week.':'இது ஒரு தொடக்கத் திட்டம். நீங்கள் மென்டர்ஷிப் திட்டத்தில் இருந்தால், ஒவ்வொரு வாரமும் உங்கள் மதிப்பெண்ணுக்கு ஏற்ப வழிகாட்டி இதை மாற்றுவார்.',
+'Concepts':'கருத்துகள்','Topic-wise practice':'தலைப்பு வாரியான பயிற்சி','Full mocks and analysis':'முழு mock-கள், பகுப்பாய்வு','Revision':'மீள்பார்வை',
+'Learn or relearn each topic from class videos and notes. One topic at a time.':'வகுப்பு வீடியோக்கள், குறிப்புகளிலிருந்து ஒவ்வொரு தலைப்பையும் கற்றுக்கொள்ளுங்கள். ஒரு நேரத்தில் ஒரு தலைப்பு.',
+'Sectional tests and topic quizzes, timed. Note every mistake.':'நேரம் வைத்து sectional டெஸ்ட்கள், தலைப்பு quiz-கள். ஒவ்வொரு தவறையும் குறித்துக்கொள்ளுங்கள்.',
+'One full mock on mock days, then a full review of every wrong and skipped question.':'mock நாட்களில் ஒரு முழு mock; பிறகு தவறான, விட்ட ஒவ்வொரு கேள்வியையும் முழுமையாக ஆய்வு செய்யுங்கள்.',
+'Only your mistake notes, formulas, vocabulary and weak topics. No new topics.':'உங்கள் தவறுக் குறிப்புகள், சூத்திரங்கள், vocabulary, பலவீனமான தலைப்புகள் மட்டும். புதிய தலைப்புகள் வேண்டாம்.',
+"Revise yesterday's mistakes":'நேற்றைய தவறுகளை மீள்பாருங்கள்','Daily quiz and check-in to your mentor':'தினசரி quiz, வழிகாட்டிக்கு check-in',
+'One full mock, timed, in one sitting':'ஒரு முழு mock, நேரம் வைத்து, ஒரே அமர்வில்','Review every wrong and skipped question':'தவறான, விட்ட ஒவ்வொரு கேள்வியையும் ஆய்வு செய்யுங்கள்',
+'Do your weakest section first, when you are fresh. Keep the afternoon for practice and the evening for revision.':'பலவீனமான பகுதியை முதலில், புத்துணர்ச்சியுடன் இருக்கும்போது படியுங்கள். மதியம் பயிற்சிக்கு, மாலை மீள்பார்வைக்கு.',
+'Split the day: one block before work, one after. Use travel and lunch time for vocabulary and current affairs.':'நாளைப் பிரியுங்கள்: வேலைக்கு முன் ஒரு பகுதி, பின் ஒரு பகுதி. பயண நேரம், மதிய உணவு நேரத்தை vocabulary, current affairs-க்குப் பயன்படுத்துங்கள்.',
+'Use the quiet hours, mid-morning and early afternoon, for the two biggest blocks. Keep the short blocks for the evening.':'அமைதியான நேரங்களை, அதாவது காலை நடுப்பகுதி, மதிய தொடக்கத்தை, இரண்டு பெரிய பகுதிகளுக்குப் பயன்படுத்துங்கள். சிறிய பகுதிகளை மாலைக்கு வையுங்கள்.',
+'One block before college and one after. Keep weekends for mocks and the full review.':'கல்லூரிக்கு முன் ஒரு பகுதி, பின் ஒரு பகுதி. வார இறுதியை mock-களுக்கும் முழு ஆய்வுக்கும் வையுங்கள்.',
+// My progress
+'My progress':'என் முன்னேற்றம்','See your report card':'உங்கள் மதிப்பெண் அட்டையைப் பாருங்கள்','Enter the roll number and PIN your mentor gave you.':'உங்கள் வழிகாட்டி கொடுத்த roll number, PIN-ஐ உள்ளிடுங்கள்.',
+'Roll number':'Roll number','PIN':'PIN','Show my progress':'என் முன்னேற்றத்தைக் காட்டு','No PIN yet? Ask your mentor on':'இன்னும் PIN இல்லையா? உங்கள் வழிகாட்டியிடம் கேளுங்கள்:',
+'Too many wrong tries. Wait 15 minutes and try again.':'பல முறை தவறாக உள்ளிட்டுள்ளீர்கள். 15 நிமிடம் காத்திருந்து மீண்டும் முயலுங்கள்.','Roll number or PIN is wrong. Check with your mentor.':'Roll number அல்லது PIN தவறு. உங்கள் வழிகாட்டியிடம் கேளுங்கள்.',
+'Could not connect. Check your internet and try again.':'இணைக்க முடியவில்லை. இணையத்தைச் சரிபார்த்து மீண்டும் முயலுங்கள்.',
+'Weekly report card':'வாராந்திர மதிப்பெண் அட்டை','days to your exam':'நாட்கள் தேர்வுக்கு','Log out':'வெளியேறு','Next up':'அடுத்து',
+'Your first report card appears after your first weekly test.':'உங்கள் முதல் வாராந்திர டெஸ்ட்டுக்குப் பிறகு முதல் மதிப்பெண் அட்டை தெரியும்.','Keep checking in every day. Your streak is already counted below.':'தினமும் check-in செய்யுங்கள். உங்கள் தொடர் நாட்கள் கீழே கணக்கிடப்படுகின்றன.',
+'Your mentor will post your next test here.':'உங்கள் அடுத்த டெஸ்ட்டை வழிகாட்டி இங்கே பதிவிடுவார்.','Revise before it:':'அதற்கு முன் மீள்பாருங்கள்:','Revise first:':'முதலில் மீள்பாருங்கள்:',
+'Latest score':'சமீபத்திய மதிப்பெண்','Rank in batch':'பேட்சில் தரவரிசை','Attendance':'வருகை','Check-in streak':'தொடர் check-in நாட்கள்','Cut-off clearance':'Cut-off தாண்டியவை','Course completion':'கோர்ஸ் நிறைவு',
+'Same as last week':'கடந்த வாரம் போலவே','day':'நாள்','days':'நாட்கள்','None. You are on track.':'இல்லை. நீங்கள் சரியான பாதையில் உள்ளீர்கள்.','No note this week.':'இந்த வாரம் குறிப்பு இல்லை.',
+'This week against last week':'இந்த வாரம், கடந்த வாரத்துடன் ஒப்பீடு','Last 7 days':'கடந்த 7 நாட்கள்','7 days before':'அதற்கு முந்தைய 7 நாட்கள்','Change':'மாற்றம்','no change':'மாற்றம் இல்லை',
+'Counted from your daily check-ins and dated tests.':'உங்கள் தினசரி check-in, தேதியிட்ட டெஸ்ட்களிலிருந்து கணக்கிடப்பட்டது.',
+'Active days':'செயல்பட்ட நாட்கள்','Classes attended':'கலந்துகொண்ட வகுப்புகள்','Quizzes done':'முடித்த quiz-கள்','Tests taken':'எழுதிய டெஸ்ட்கள்','Test accuracy':'டெஸ்ட் துல்லியம்','Hours studied':'படித்த மணி நேரம்',
+'Sections, all tests to date':'பகுதிகள், இதுவரையான அனைத்து டெஸ்ட்கள்','Section':'பகுதி','Accuracy':'துல்லியம்','Tests':'டெஸ்ட்கள்','Read':'நிலை','Revise first':'முதலில் மீள்பாருங்கள்','Strong':'வலுவானது','Building':'வளர்கிறது','Needs work':'கவனம் தேவை',
+'Your scores, test by test':'உங்கள் மதிப்பெண்கள், டெஸ்ட் வாரியாக','Dashed line: your cut-off target.':'கோடிட்ட கோடு: உங்கள் cut-off இலக்கு.','Your chart appears after your first test.':'முதல் டெஸ்ட்டுக்குப் பிறகு உங்கள் வரைபடம் தெரியும்.',
+'Your remedial track':'உங்கள் சிறப்புப் பயிற்சிப் பாதை','Note from your mentor':'உங்கள் வழிகாட்டியின் குறிப்பு',
+'Batch leaderboard':'பேட்ச் தரவரிசைப் பட்டியல்','Roll no':'Roll no','Shown by roll number only. Names are never displayed.':'Roll number மட்டுமே காட்டப்படும். பெயர்கள் ஒருபோதும் காட்டப்படாது.','(you)':'(நீங்கள்)',
+'Ask a doubt':'சந்தேகம் கேளுங்கள்','Subject':'பாடம்','Your doubt':'உங்கள் சந்தேகம்','Photo of the question (optional)':'கேள்வியின் புகைப்படம் (விருப்பம்)','Send to my mentor':'என் வழிகாட்டிக்கு அனுப்பு','Your doubts':'உங்கள் சந்தேகங்கள்',
+'Answered':'பதில் கிடைத்தது','Waiting for your mentor':'வழிகாட்டியின் பதிலுக்காகக் காத்திருக்கிறது','(photo only)':'(புகைப்படம் மட்டும்)','No doubts yet. Ask one and your mentor answers it here.':'இன்னும் சந்தேகங்கள் இல்லை. ஒன்று கேளுங்கள்; வழிகாட்டி இங்கே பதில் தருவார்.',
+'Type your doubt or add a photo.':'சந்தேகத்தைத் தட்டச்சு செய்யுங்கள் அல்லது புகைப்படம் சேருங்கள்.','That photo could not be read. Try another photo.':'அந்தப் புகைப்படத்தைப் படிக்க முடியவில்லை. வேறு புகைப்படம் முயலுங்கள்.',
+'You already have 5 doubts waiting. Wait for your mentor to answer one.':'ஏற்கனவே 5 சந்தேகங்கள் காத்திருக்கின்றன. வழிகாட்டி ஒன்றுக்குப் பதில் தரும் வரை காத்திருங்கள்.','Please log out and log in again.':'வெளியேறி மீண்டும் உள்நுழையுங்கள்.',
+'Could not send. Try again.':'அனுப்ப முடியவில்லை. மீண்டும் முயலுங்கள்.','Sent. Your mentor will answer it here.':'அனுப்பப்பட்டது. வழிகாட்டி இங்கே பதில் தருவார்.','Could not connect. Try again.':'இணைக்க முடியவில்லை. மீண்டும் முயலுங்கள்.',
+'Log an outside mock':'வெளி mock-ஐப் பதிவு செய்யுங்கள்','Where did you take it?':'எங்கே எழுதினீர்கள்?','Mock name':'Mock பெயர்','Your score':'உங்கள் மதிப்பெண்','Out of':'மொத்தம்','Date taken':'எழுதிய தேதி','Save this mock':'இந்த mock-ஐச் சேமி',
+'Your outside mocks':'உங்கள் வெளி mock-கள்','Mock':'Mock','Cut-off':'Cut-off','Cleared':'தாண்டியது','Below':'குறைவு','No outside mocks yet. Log each one so your mentor sees the full picture.':'இன்னும் வெளி mock-கள் இல்லை. ஒவ்வொன்றையும் பதிவு செய்யுங்கள்; வழிகாட்டிக்கு முழு நிலை தெரியும்.',
+'Check the score and the maximum marks.':'மதிப்பெண்ணையும் மொத்த மதிப்பெண்ணையும் சரிபாருங்கள்.','Could not save. Try again.':'சேமிக்க முடியவில்லை. மீண்டும் முயலுங்கள்.','Saved.':'சேமிக்கப்பட்டது.',
+"This month's feedback":'இந்த மாதக் கருத்து','How would you rate the programme this month?':'இந்த மாதம் திட்டத்துக்கு எவ்வளவு மதிப்பெண் தருவீர்கள்?','5 – Excellent':'5 – மிகச் சிறப்பு','4 – Good':'4 – நன்று','3 – Okay':'3 – பரவாயில்லை','2 – Poor':'2 – குறைவு','1 – Very poor':'1 – மிகக் குறைவு',
+'Are your doubts getting cleared?':'உங்கள் சந்தேகங்களுக்கு விளக்கம் கிடைக்கிறதா?','Are you able to finish the homework?':'வீட்டுப்பாடத்தை முடிக்க முடிகிறதா?','Anything we should change? (optional)':'நாங்கள் எதையாவது மாற்ற வேண்டுமா? (விருப்பம்)','Send feedback':'கருத்தை அனுப்பு',
+'Thank you. Your feedback for this month is in.':'நன்றி. இந்த மாதத்துக்கான உங்கள் கருத்து கிடைத்தது.','You have already sent feedback this month.':'இந்த மாதம் ஏற்கனவே கருத்து அனுப்பியுள்ளீர்கள்.',
+'Refer a friend':'நண்பரைப் பரிந்துரையுங்கள்','Share your link. When a friend enquires or joins through it, your roll number is recorded with us.':'உங்கள் லிங்கைப் பகிருங்கள். அதன் வழியாக ஒரு நண்பர் விசாரித்தாலோ சேர்ந்தாலோ, உங்கள் roll number எங்களிடம் பதிவாகும்.',
+'Copy link':'லிங்கை நகலெடு','Copied':'நகலெடுக்கப்பட்டது','Share on WhatsApp':'வாட்ஸ்அப்பில் பகிருங்கள்','No one has used your link yet.':'இன்னும் யாரும் உங்கள் லிங்கைப் பயன்படுத்தவில்லை.',
+'All your tests':'உங்கள் அனைத்து டெஸ்ட்கள்','No tests yet.':'இன்னும் டெஸ்ட்கள் இல்லை.','Log a mock':'mock பதிவு செய்யுங்கள்','Message my mentor':'என் வழிகாட்டிக்கு மெசேஜ்',
+// refund policy
+'Refund policy':'பணம் திரும்பப் பெறும் கொள்கை','Refund and cancellation policy':'பணம் திரும்பப் பெறுதல் மற்றும் ரத்து கொள்கை',
+'Mentorship fees are paid on abithsirenglish.com, so its refund policy applies to every mentorship programme.':'மென்டர்ஷிப் கட்டணம் abithsirenglish.com-இல் செலுத்தப்படுகிறது; எனவே அதன் கொள்கையே ஒவ்வொரு மென்டர்ஷிப் திட்டத்துக்கும் பொருந்தும். கீழே உள்ளது தமிழ் மொழிபெயர்ப்பு; ஆங்கிலப் பதிப்பே இறுதியானது.',
+'You are entitled to a refund in the case of the purchased course not being assigned to you within the expiration date from your date of purchase or if you have paid twice for the same course.':'வாங்கிய கோர்ஸ், வாங்கிய தேதியிலிருந்து காலாவதி தேதிக்குள் உங்களுக்கு ஒதுக்கப்படாவிட்டாலோ, ஒரே கோர்ஸுக்கு இரண்டு முறை பணம் செலுத்தியிருந்தாலோ, பணத்தைத் திரும்பப் பெற உங்களுக்கு உரிமை உண்டு.',
+'Under any other circumstance, we will not consider any requests for refund as this is a digital course purchase.':'இது டிஜிட்டல் கோர்ஸ் என்பதால், வேறு எந்தச் சூழலிலும் பணம் திரும்பக் கோரும் கோரிக்கைகள் ஏற்கப்படாது.',
+'Need help with a payment?':'பணம் செலுத்தியதில் உதவி வேண்டுமா?','Message us with your name, phone number and payment reference, or':'உங்கள் பெயர், போன் எண், பணம் செலுத்திய எண்ணுடன் எங்களுக்கு மெசேஜ் செய்யுங்கள், அல்லது',
+'send your payment reference for verification':'சரிபார்ப்புக்காகப் பணம் செலுத்திய எண்ணை அனுப்புங்கள்','See this policy on abithsirenglish.com':'இந்தக் கொள்கையை abithsirenglish.com-இல் பாருங்கள்','WhatsApp':'வாட்ஸ்அப்'
+};
+var PH={'Type the question, or what you did not understand':'கேள்வியை, அல்லது புரியாததைத் தட்டச்சு செய்யுங்கள்'};
+var ADM={'open':'நடைபெறுகிறது','closed':'முடிந்தது','starting soon':'விரைவில் தொடங்குகிறது','coming soon':'விரைவில்'};
+var t1=function(s){return T[s]||s};
+var RX=[
+[/^(\d+)\. (.+)$/,function(m){return T[m[2]]?m[1]+'. '+T[m[2]]:null}],
+[/^(.+) for (\d+) months · Your batch type:$/,function(m){return m[1]+', '+m[2]+' மாதங்கள் · உங்கள் பேட்ச் வகை:'}],
+[/^Your batch type:$/,function(){return 'உங்கள் பேட்ச் வகை:'}],
+[/^· Admissions: (.+)$/,function(m){return '· சேர்க்கை: '+(ADM[m[1]]||m[1])}],
+[/^You are number (\d+) on the waitlist\. We will message you on WhatsApp the day admissions open\.$/,function(m){return 'காத்திருப்புப் பட்டியலில் உங்கள் இடம்: '+m[1]+'. சேர்க்கை தொடங்கும் நாளில் வாட்ஸ்அப்பில் தகவல் அனுப்புவோம்.'}],
+[/^(\d+) days to your exam$/,function(m){return 'தேர்வுக்கு இன்னும் '+m[1]+' நாட்கள்'}],
+[/^(.+) · ([\d.]+) hours a day · (.+) · exam on (.+)$/,function(m){return t1(m[1])+' · தினமும் '+m[2]+' மணி நேரம் · '+t1(m[3])+' · தேர்வு: '+m[4]}],
+[/^(.+) to (.+) · (\d+) days?$/,function(m){return m[1]+' முதல் '+m[2]+' வரை · '+m[3]+' நாட்கள்'}],
+[/^(English|Quants|Reasoning|General Awareness) \(your weakest, so it gets the most time\)$/,function(m){return m[1]+' (உங்கள் பலவீனமான பகுதி; அதனால் அதிக நேரம்)'}],
+[/^Weakest section: (.+)$/,function(m){return 'பலவீனமான பகுதி: '+m[1]}],
+[/^Mentor: (.+)$/,function(m){return 'வழிகாட்டி: '+m[1]}],
+[/^Target: (.+)$/,function(m){return 'இலக்கு: '+m[1]}],
+[/^Mains written: (.+)$/,function(m){return 'எழுதிய Mains: '+m[1]}],
+[/^Up (\d+) places?$/,function(m){return m[1]+' இடம் முன்னேற்றம்'}],
+[/^Down (\d+) places?$/,function(m){return m[1]+' இடம் பின்னடைவு'}],
+[/^Quizzes done: (.+)$/,function(m){return 'முடித்த quiz-கள்: '+m[1]}],
+[/^of (\d+) tests?$/,function(m){return '/ '+m[1]+' டெஸ்ட்'}],
+[/^of (\d+)$/,function(m){return '/ '+m[1]}],
+[/^(\d+)% of your last (\d+) cleared ([\d.]+)%$/,function(m){return 'கடந்த '+m[2]+' டெஸ்ட்களில் '+m[1]+'% '+m[3]+'%-ஐத் தாண்டின'}],
+[/^Best run (\d+) days? · (\d+) active days? in all$/,function(m){return 'அதிகபட்ச தொடர்: '+m[1]+' நாட்கள் · மொத்தம் '+m[2]+' செயல்பட்ட நாட்கள்'}],
+[/^(.+) · (\d+) students in your batch took it$/,function(m){return m[1]+' · உங்கள் பேட்சில் '+m[2]+' மாணவர்கள் எழுதினர்'}],
+[/^(\d+) friends? ha(?:s|ve) come through your link(?: · (\d+) joined)?\.$/,function(m){return 'உங்கள் லிங்க் வழியாக '+m[1]+' நண்பர்கள் வந்துள்ளனர்'+(m[2]?' · '+m[2]+' பேர் சேர்ந்தனர்':'')+'.'}],
+[/^, your weakest section at ([\d.]+)% across (\d+) tests?\.$/,function(m){return ', உங்கள் பலவீனமான பகுதி: '+m[2]+' டெஸ்ட்களில் '+m[1]+'%.'}]
+];
+var lang='en';try{if(localStorage.getItem('lang')==='ta')lang='ta'}catch(e){}
+var orig=new WeakMap(),done=new WeakMap(),phOrig=new WeakMap(),busy=false,btn;
+function tr(s){if(T[s])return T[s];for(var i=0;i<RX.length;i++){var m=RX[i][0].exec(s);if(m){var r=RX[i][1](m);if(r)return r}}return null}
+function node(n){
+ var p=n.parentNode;if(!p||/^(SCRIPT|STYLE|TEXTAREA|TITLE)$/.test(p.nodeName)||p===btn)return;
+ var v=n.nodeValue;
+ if(lang==='ta'){
+  if(done.get(n)===v)return;
+  var s=v.trim();if(!s)return;var t=tr(s);if(!t)return;
+  if(p.nodeName==='OPTION'&&!p.hasAttribute('value'))p.setAttribute('value',s);
+  if(p.nodeName==='OPTION')p.dataset.en=s;
+  var out=v.replace(s,function(){return t});orig.set(n,v);done.set(n,out);n.nodeValue=out;
+ }else if(done.get(n)===v&&orig.has(n)){n.nodeValue=orig.get(n);done.delete(n)}
+}
+function walk(root){
+ if(root.nodeType===3){node(root);return}
+ if(root.nodeType!==1)return;
+ var w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT),n,list=[];while((n=w.nextNode()))list.push(n);list.forEach(node);
+ var els=root.querySelectorAll?root.querySelectorAll('[placeholder]'):[];
+ Array.prototype.forEach.call(els,function(el){var ph=el.getAttribute('placeholder');
+  if(lang==='ta'){if(PH[ph]){phOrig.set(el,ph);el.setAttribute('placeholder',PH[ph])}}else if(phOrig.has(el)){el.setAttribute('placeholder',phOrig.get(el));phOrig.delete(el)}});
+}
+function paint(){busy=true;document.documentElement.lang=lang==='ta'?'ta':'en';walk(document.body);if(btn)btn.textContent=lang==='ta'?'English':'தமிழ்';busy=false}
+function start(){
+ var back=document.querySelector('header.top .back');
+ if(back){var sp=document.createElement('span');sp.style.cssText='display:flex;gap:12px;align-items:center';back.parentNode.insertBefore(sp,back);
+  btn=document.createElement('button');btn.type='button';btn.id='langBtn';btn.setAttribute('aria-label','Switch language');
+  btn.style.cssText='background:none;border:1px solid #ffffff66;color:#fff;border-radius:20px;padding:5px 14px;font:600 14px Inter,sans-serif;cursor:pointer;white-space:nowrap';
+  sp.appendChild(btn);sp.appendChild(back);
+  btn.addEventListener('click',function(){lang=lang==='ta'?'en':'ta';try{localStorage.setItem('lang',lang)}catch(e){}paint()});}
+ paint();
+ new MutationObserver(function(ms){if(busy||lang!=='ta')return;busy=true;
+  ms.forEach(function(m){if(m.type==='characterData')node(m.target);else Array.prototype.forEach.call(m.addedNodes,walk)});busy=false;
+ }).observe(document.body,{childList:true,subtree:true,characterData:true});
+}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start);else start();
+})();

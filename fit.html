@@ -66,14 +66,15 @@ $('qf').addEventListener('submit',e=>{e.preventDefault();
  <form class="card f" id="lf"><h2 style="font-size:19px">${open?'Want a call before you join?':'Want us to tell you when the batch opens?'}</h2>
  <label>Your name<input id="ln" required autocomplete="name"></label>
  <label>Phone / WhatsApp number<input id="lp" required type="tel" inputmode="tel" pattern="[0-9+ ]{10,15}" autocomplete="tel"></label>
- <button class="btn gold" type="submit">${open?'Ask for a call':'Add me to the waitlist'}</button>
+ <button class="btn gold" type="submit">${open?'Ask for a call':'Add me to the waitlist'}</button>${open?'':'<p class="muted" style="font-size:13.5px;margin:0">Waitlist students get the joining link first.</p>'}
  <p class="muted" style="font-size:13px;margin:0">We use your number only to contact you about admissions. We never share it.</p><p id="lm" class="ok" role="status"></p></form>`;
  $('quiz').classList.add('hide');$('result').classList.remove('hide');scrollTo(0,0);
  $('lf').addEventListener('submit',ev=>{ev.preventDefault();const o=open?{type:'enquiry',name:$('ln').value.trim(),phone:$('lp').value.trim(),prog:rec,kind:batch,exam:Q[4][2][a.exam],msg:'From the programme finder. '+ans}:{type:'waitlist',name:$('ln').value.trim(),phone:$('lp').value.trim(),prog:rec,exam:Q[4][2][a.exam]};
-  fetch(API,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(Object.assign({ref:window.REF||''},o))}).catch(()=>{});
-  $('lm').textContent=open?'Thank you. Our team will call you soon.':'You are on the waitlist. We will message you on WhatsApp the day the batch opens.';ev.target.querySelector('button').disabled=true});
+  fetch(API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(Object.assign({ref:window.REF||''},o))}).then(r=>r.json()).then(d=>{if(!open&&d&&d.pos)$('lm').textContent='You are number '+d.pos+' on the waitlist. We will message you on WhatsApp the day admissions open.'}).catch(()=>{});
+  $('lm').textContent=open?'Thank you. Our team will call you soon.':'You are on the waitlist. We will message you on WhatsApp the day admissions open.';ev.target.querySelector('button').disabled=true});
 });
 </script>
+<script src="ta.js"></script>
 <script defer src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "898c0ebd6bab481fbfb41888e32682ef"}'></script>
 </body>
 </html>
