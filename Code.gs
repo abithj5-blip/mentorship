@@ -15,6 +15,20 @@ function day(v) {
 function num(v) { const n = parseFloat(String(v).replace(/[^0-9.\-]/g, '')); return isNaN(n) ? null : n; }
 function refc(v) { return String(v || '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 20); }
 function roll(v) { return String(v || '').trim().toUpperCase(); }
+function alertEmail(ss, subject, lines) {
+  try {
+    const to = String(settings(ss)['Alert email'] || '').trim();
+    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(to)) return;
+    const c = CacheService.getScriptCache(), k = 'mail_' + Utilities.formatDate(new Date(), TZ, 'yyyyMMdd'), n = Number(c.get(k) || 0);
+    if (n >= 60) return;
+    c.put(k, String(n + 1), 21600);
+    MailApp.sendEmail(to, 'Mentorship site: ' + subject, lines.filter(String).join('\n') + '\n\nOpen the mentor desk: https://mentorship.abithsirenglish.com/mentor.html');
+  } catch (x) {}
+}
+function authoriseEmail() {
+  const to = String(settings(book())['Alert email'] || '').trim();
+  MailApp.sendEmail(to, 'Mentorship site: email alerts are on', 'This is a test. From now on you get an email here for every new enquiry, waitlist sign-up, free test and payment confirmation.\n\nTo stop the emails, clear the "Alert email" value in the Settings tab of the sheet.');
+}
 function settings(ss) {
   const m = {};
   body(ss.getSheetByName('Settings')).forEach(function (r) { m[String(r[0]).trim()] = String(r[1]).trim(); });
@@ -397,6 +411,7 @@ function doPost(e) {
     lock.waitLock(10000);
     if (d.type === 'enquiry') {
       ss.getSheetByName('Enquiries').appendRow([t, clean(d.name, 100), clean(d.phone, 20), clean(d.prog, 100), clean(d.kind, 50), clean(d.exam, 100), clean(d.msg), 'New', '', '', refc(d.ref)]);
+      alertEmail(ss, 'new enquiry from ' + clean(d.name, 60), ['Name: ' + clean(d.name, 100), 'Phone: ' + clean(d.phone, 20), 'Programme: ' + clean(d.prog, 100), d.exam ? 'Exam: ' + clean(d.exam, 100) : '', d.msg ? 'Message: ' + clean(d.msg) : '']);
     } else if (d.type === 'checkin') {
       ss.getSheetByName('Checkins').appendRow([t, clean(d.name, 100), clean(d.prog, 100), clean(d.cls, 10), clean(d.quiz, 10), clean(d.score, 20), clean(d.hours, 10), clean(d.doubt), clean(roll(d.roll), 20)]);
     } else if (d.type === 'waitlist') {
@@ -404,13 +419,15 @@ function doPost(e) {
       const wr = body(wsh).filter(function (r) { return r[1] && txt(r[3]) === wprog && (txt(r[5]) || 'Waiting') === 'Waiting'; });
       let pos = 0;
       wr.forEach(function (r, i) { if (!pos && wph.length === 10 && String(r[2]).replace(/\D/g, '').slice(-10) === wph) pos = i + 1; });
-      if (!pos) { wsh.appendRow([t, clean(d.name, 100), clean(d.phone, 20), wprog, clean(d.exam, 100), 'Waiting', refc(d.ref)]); pos = wr.length + 1; }
+      if (!pos) { wsh.appendRow([t, clean(d.name, 100), clean(d.phone, 20), wprog, clean(d.exam, 100), 'Waiting', refc(d.ref)]); pos = wr.length + 1;
+        alertEmail(ss, 'waitlist sign-up from ' + clean(d.name, 60), ['Name: ' + clean(d.name, 100), 'Phone: ' + clean(d.phone, 20), 'Programme: ' + wprog, 'Place on the waitlist: ' + pos]); }
       return out({ ok: true, pos: pos });
     } else if (d.type === 'diagnostic') {
       const n = function (v) { const x = parseInt(v, 10); return x >= 0 && x <= 5 ? x : ''; };
       const e1 = n(d.e), q1 = n(d.q), r1 = n(d.r);
       ss.getSheetByName('Diagnostic').appendRow([t, clean(d.name, 100), clean(d.phone, 20), clean(d.exam, 100), clean(d.stage, 40), e1, q1, r1,
         (e1 === '' || q1 === '' || r1 === '') ? '' : e1 + q1 + r1, clean(d.weak, 60), clean(d.rec, 100), 'New', refc(d.ref)]);
+      alertEmail(ss, 'free test taken by ' + clean(d.name, 60), ['Name: ' + clean(d.name, 100), 'Phone: ' + clean(d.phone, 20), 'Score: English ' + e1 + ', Quants ' + q1 + ', Reasoning ' + r1, 'Weak area: ' + clean(d.weak, 60), 'Suggested: ' + clean(d.rec, 100)]);
     } else if (d.type === 'payment') {
       const pref = String(d.payref || '').toUpperCase().replace(/[^A-Z0-9_\-]/g, '').slice(0, 40), phone = String(d.phone || '').replace(/[^0-9+ ]/g, '').slice(0, 20);
       if (pref.length < 6 || !String(d.name || '').trim() || phone.replace(/\D/g, '').length < 10 || !String(d.prog || '').trim()) return out({ ok: false, err: 'missing' });
@@ -418,6 +435,7 @@ function doPost(e) {
       if (rows.some(function (x) { return x.ref.toUpperCase() === pref; })) return out({ ok: false, err: 'dup' });
       if (rows.filter(function (x) { return x.status === 'New'; }).length >= 500) return out({ ok: false, err: 'busy' });
       ss.getSheetByName('Payments').appendRow([t, clean(d.name, 100), clean(phone, 20), clean(d.prog, 100), clean(d.amount, 12), pref, clean(d.paid, 12), refc(d.ref), 'New']);
+      alertEmail(ss, 'payment to verify from ' + clean(d.name, 60), ['Name: ' + clean(d.name, 100), 'Phone: ' + clean(phone, 20), 'Programme: ' + clean(d.prog, 100), 'Amount: ' + clean(d.amount, 12), 'Payment reference: ' + pref]);
     } else {
       return out({ ok: false, err: 'unknown type' });
     }

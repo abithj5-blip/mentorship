@@ -78,6 +78,21 @@ var T={
 'Refer a friend':'நண்பரைப் பரிந்துரையுங்கள்','Share your link. When a friend enquires or joins through it, your roll number is recorded with us.':'உங்கள் லிங்கைப் பகிருங்கள். அதன் வழியாக ஒரு நண்பர் விசாரித்தாலோ சேர்ந்தாலோ, உங்கள் roll number எங்களிடம் பதிவாகும்.',
 'Copy link':'லிங்கை நகலெடு','Copied':'நகலெடுக்கப்பட்டது','Share on WhatsApp':'வாட்ஸ்அப்பில் பகிருங்கள்','No one has used your link yet.':'இன்னும் யாரும் உங்கள் லிங்கைப் பயன்படுத்தவில்லை.',
 'All your tests':'உங்கள் அனைத்து டெஸ்ட்கள்','No tests yet.':'இன்னும் டெஸ்ட்கள் இல்லை.','Log a mock':'mock பதிவு செய்யுங்கள்','Message my mentor':'என் வழிகாட்டிக்கு மெசேஜ்',
+// free test
+'Free diagnostic test':'இலவச டெஸ்ட்','Find your weak area in 15 minutes':'15 நிமிடத்தில் உங்கள் பலவீனமான பகுதியைக் கண்டுபிடியுங்கள்',
+'15 questions at bank Prelims level: 5 English, 5 Quants and 5 Reasoning. No negative marking. You get your score, your weak area, the answers with explanations, and the mentorship that fits you.':'வங்கி Prelims நிலையில் 15 கேள்விகள்: 5 English, 5 Quants, 5 Reasoning. Negative marking இல்லை. உங்கள் மதிப்பெண், பலவீனமான பகுதி, விளக்கத்துடன் விடைகள், உங்களுக்குப் பொருந்தும் மென்டர்ஷிப் ஆகியவை கிடைக்கும். கேள்விகள் தேர்வில் வருவது போல ஆங்கிலத்தில் இருக்கும்.',
+'Exam you are preparing for':'நீங்கள் தயாராகும் தேர்வு','Where are you now?':'இப்போது எந்த நிலையில் உள்ளீர்கள்?','Just starting':'இப்போதுதான் தொடங்குகிறேன்','Preparing for Prelims':'Prelims-க்குத் தயாராகிறேன்','Preparing for Mains':'Mains-க்குத் தயாராகிறேன்',
+'Start the test (15:00)':'டெஸ்ட்டைத் தொடங்கு (15:00)','We use your number only to send your result and admissions details. We never share it.':'உங்கள் எண்ணை முடிவையும் சேர்க்கை விவரங்களையும் அனுப்ப மட்டுமே பயன்படுத்துவோம். யாருடனும் பகிர மாட்டோம்.',
+'Time left':'மீதமுள்ள நேரம்','Submit my answers':'என் விடைகளைச் சமர்ப்பி',
+'Strong start. Your next step is Mains-level speed.':'நல்ல தொடக்கம். அடுத்த படி Mains நிலை வேகம்.','Good base. Fix the weak area and your score moves fast.':'நல்ல அடித்தளம். பலவீனமான பகுதியைச் சரிசெய்தால் மதிப்பெண் வேகமாக உயரும்.','You have a clear starting point now. With a plan, every section can improve.':'இப்போது உங்களுக்குத் தெளிவான தொடக்கப்புள்ளி உள்ளது. ஒரு திட்டத்துடன் ஒவ்வொரு பகுதியும் மேம்படும்.',
+'Your weak area:':'உங்கள் பலவீனமான பகுதி:','None':'எதுவும் இல்லை','All three sections':'மூன்று பகுதிகளும்','None stands out. All three sections are level':'தனியாக எதுவும் இல்லை. மூன்று பகுதிகளும் ஒரே நிலையில் உள்ளன',
+'Answers and explanations':'விடைகளும் விளக்கங்களும்',
+'You are on the waitlist. We will message you on WhatsApp the day admissions open. Waitlist students get the joining link first.':'நீங்கள் காத்திருப்புப் பட்டியலில் சேர்ந்துவிட்டீர்கள். சேர்க்கை தொடங்கும் நாளில் வாட்ஸ்அப்பில் தகவல் அனுப்புவோம். பட்டியலில் உள்ளவர்களுக்கே சேரும் லிங்க் முதலில் கிடைக்கும்.',
+'It builds English, Aptitude and Reasoning from the base, with a schedule made for you and a mentor who checks in daily.':'English, Aptitude, Reasoning ஆகியவற்றை அடிப்படையிலிருந்து கட்டமைக்கும்; உங்களுக்கான அட்டவணையும், தினமும் கண்காணிக்கும் வழிகாட்டியும் உண்டு.',
+"Quants is where you lose the most marks. Velu Sir's programme starts with a weak-topic assessment, then daily homework and weekly sectionals.":'நீங்கள் அதிக மதிப்பெண் இழப்பது Quants-இல்தான். Velu Sir-இன் திட்டம் பலவீனமான தலைப்புகளின் மதிப்பீட்டுடன் தொடங்கும்; பிறகு தினசரி வீட்டுப்பாடம், வாராந்திர sectional-கள்.',
+'English is your weakest section and you are preparing for Mains. This programme takes English from average to high-scoring with 1-to-1 mentoring.':'English உங்கள் பலவீனமான பகுதி; நீங்கள் Mains-க்குத் தயாராகிறீர்கள். இந்தத் திட்டம் 1-to-1 மென்டரிங் மூலம் English-ஐ சராசரியிலிருந்து உயர் மதிப்பெண்ணுக்குக் கொண்டு செல்லும்.',
+'Your three sections are level, so the next gain is at Mains level. This programme gives you 1-to-1 English mentoring, tracked sectionals and a weekly report card.':'உங்கள் மூன்று பகுதிகளும் ஒரே நிலையில் உள்ளன; அடுத்த முன்னேற்றம் Mains நிலையில்தான். இந்தத் திட்டத்தில் 1-to-1 English மென்டரிங், கண்காணிக்கப்படும் sectional-கள், வாராந்திர மதிப்பெண் அட்டை கிடைக்கும்.',
+"Your three sections are level, so the next gain is speed. Velu Sir's programme adds daily homework, weekly sectionals and Mains-level Quants practice.":'உங்கள் மூன்று பகுதிகளும் ஒரே நிலையில் உள்ளன; அடுத்த முன்னேற்றம் வேகத்தில்தான். Velu Sir-இன் திட்டத்தில் தினசரி வீட்டுப்பாடம், வாராந்திர sectional-கள், Mains நிலை Quants பயிற்சி உண்டு.',
 // refund policy
 'Refund policy':'பணம் திரும்பப் பெறும் கொள்கை','Refund and cancellation policy':'பணம் திரும்பப் பெறுதல் மற்றும் ரத்து கொள்கை',
 'Mentorship fees are paid on abithsirenglish.com, so its refund policy applies to every mentorship programme.':'மென்டர்ஷிப் கட்டணம் abithsirenglish.com-இல் செலுத்தப்படுகிறது; எனவே அதன் கொள்கையே ஒவ்வொரு மென்டர்ஷிப் திட்டத்துக்கும் பொருந்தும். கீழே உள்ளது தமிழ் மொழிபெயர்ப்பு; ஆங்கிலப் பதிப்பே இறுதியானது.',
@@ -86,7 +101,7 @@ var T={
 'Need help with a payment?':'பணம் செலுத்தியதில் உதவி வேண்டுமா?','Message us with your name, phone number and payment reference, or':'உங்கள் பெயர், போன் எண், பணம் செலுத்திய எண்ணுடன் எங்களுக்கு மெசேஜ் செய்யுங்கள், அல்லது',
 'send your payment reference for verification':'சரிபார்ப்புக்காகப் பணம் செலுத்திய எண்ணை அனுப்புங்கள்','See this policy on abithsirenglish.com':'இந்தக் கொள்கையை abithsirenglish.com-இல் பாருங்கள்','WhatsApp':'வாட்ஸ்அப்'
 };
-var PH={'Type the question, or what you did not understand':'கேள்வியை, அல்லது புரியாததைத் தட்டச்சு செய்யுங்கள்'};
+var PH={'10-digit mobile number':'10 இலக்க மொபைல் எண்','e.g. IBPS PO, SBI Clerk, RRB PO':'எ.கா. IBPS PO, SBI Clerk, RRB PO','Type the question, or what you did not understand':'கேள்வியை, அல்லது புரியாததைத் தட்டச்சு செய்யுங்கள்'};
 var ADM={'open':'நடைபெறுகிறது','closed':'முடிந்தது','starting soon':'விரைவில் தொடங்குகிறது','coming soon':'விரைவில்'};
 var t1=function(s){return T[s]||s};
 var RX=[
@@ -95,6 +110,10 @@ var RX=[
 [/^Your batch type:$/,function(){return 'உங்கள் பேட்ச் வகை:'}],
 [/^· Admissions: (.+)$/,function(m){return '· சேர்க்கை: '+(ADM[m[1]]||m[1])}],
 [/^You are number (\d+) on the waitlist\. We will message you on WhatsApp the day admissions open\.$/,function(m){return 'காத்திருப்புப் பட்டியலில் உங்கள் இடம்: '+m[1]+'. சேர்க்கை தொடங்கும் நாளில் வாட்ஸ்அப்பில் தகவல் அனுப்புவோம்.'}],
+[/^(\d+) of 15 answered$/,function(m){return '15-இல் '+m[1]+' பதிலளிக்கப்பட்டது'}],
+[/^(\d+) unanswered\. Tap again to submit anyway$/,function(m){return m[1]+' கேள்விகளுக்குப் பதில் இல்லை. சமர்ப்பிக்க மீண்டும் தட்டுங்கள்'}],
+[/^(.+), you scored (\d+) out of 15$/,function(m){return m[1]+', உங்கள் மதிப்பெண் 15-இல் '+m[2]}],
+[/^(English|Quants|Reasoning) and (English|Quants|Reasoning)$/,function(m){return m[1]+', '+m[2]}],
 [/^(\d+) days to your exam$/,function(m){return 'தேர்வுக்கு இன்னும் '+m[1]+' நாட்கள்'}],
 [/^(.+) · ([\d.]+) hours a day · (.+) · exam on (.+)$/,function(m){return t1(m[1])+' · தினமும் '+m[2]+' மணி நேரம் · '+t1(m[3])+' · தேர்வு: '+m[4]}],
 [/^(.+) to (.+) · (\d+) days?$/,function(m){return m[1]+' முதல் '+m[2]+' வரை · '+m[3]+' நாட்கள்'}],
@@ -118,7 +137,7 @@ var lang='en';try{if(localStorage.getItem('lang')==='ta')lang='ta'}catch(e){}
 var orig=new WeakMap(),done=new WeakMap(),phOrig=new WeakMap(),busy=false,btn;
 function tr(s){if(T[s])return T[s];for(var i=0;i<RX.length;i++){var m=RX[i][0].exec(s);if(m){var r=RX[i][1](m);if(r)return r}}return null}
 function node(n){
- var p=n.parentNode;if(!p||/^(SCRIPT|STYLE|TEXTAREA|TITLE)$/.test(p.nodeName)||p===btn)return;
+ var p=n.parentNode;if(!p||/^(SCRIPT|STYLE|TEXTAREA|TITLE)$/.test(p.nodeName)||p===btn||(p.closest&&p.closest('[data-keep]')))return;
  var v=n.nodeValue;
  if(lang==='ta'){
   if(done.get(n)===v)return;

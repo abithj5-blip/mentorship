@@ -10,6 +10,10 @@
 <meta property="og:description" content="15 questions. Find your weak area in English, Quants or Reasoning.">
 <meta property="og:image" content="https://mentorship.abithsirenglish.com/og.png">
 <link rel="icon" type="image/png" href="logo_gold.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#0b2a5b">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-title" content="ASE Mentorship">
 <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@600;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="app.css">
 <style>
@@ -49,7 +53,7 @@ main{max-width:780px}
 
 <section id="test" class="hide">
 <div class="timer"><span id="answered">0 of 15 answered</span><span>Time left <b id="clock">15:00</b></span></div>
-<form id="qf"><div id="qs"></div><button class="btn gold" type="submit" style="width:100%;margin-top:10px">Submit my answers</button></form>
+<form id="qf"><div id="qs" data-keep></div><button class="btn gold" type="submit" style="width:100%;margin-top:10px">Submit my answers</button></form>
 </section>
 
 <section id="result" class="hide grid"></section>
@@ -111,11 +115,12 @@ function finish(){if(!timer)return;clearInterval(timer);timer=null;
  <p style="margin:16px 0 0"><b>Your weak area:</b> ${esc(weakTxt)}</p></div>
  <div class="card rec"><div class="muted" style="font-weight:600;font-size:13px;text-transform:uppercase;letter-spacing:.08em">The mentorship that fits you</div><h2 style="font-size:22px;margin:6px 0 8px">${esc(rec)}</h2><p style="margin:0 0 14px">${esc(whyTxt)}</p>
  <div class="acts" style="display:flex;gap:10px;flex-wrap:wrap">${act}<a class="btn wa" target="_blank" rel="noopener" href="https://wa.me/916384053889?text=${encodeURIComponent(msg)}">Talk to us on WhatsApp</a><a class="btn ghost" href="${{'Beginners Guidance Programme':'beginners.html','Personal Mentorship Program for Quants':'quants.html','Personal Mentorship Program for English':'english.html','Personal Mentorship Program for Current Affairs':'current-affairs.html'}[rec]}">See full details</a></div><p id="wlok" class="ok" style="margin-top:10px"></p></div>
- <div class="card rev"><h2 style="font-size:20px;margin-bottom:10px">Answers and explanations</h2>${Q.map((q,i)=>`<div class="q"><p>${i+1}. ${q.q}</p>${q.o.map((o,j)=>`<div class="opt ${j===q.a?'right':j===pick[i]?'wrong':''}">${j===q.a?'✓':j===pick[i]?'✗':'·'} ${esc(o)}</div>`).join('')}${pick[i]<0?'<p class="err" style="font-size:14px">Not answered</p>':''}<p class="ex">${esc(q.x)}</p></div>`).join('')}</div>`;
+ <div class="card rev"><h2 style="font-size:20px;margin-bottom:10px">Answers and explanations</h2><div data-keep>${Q.map((q,i)=>`<div class="q"><p>${i+1}. ${q.q}</p>${q.o.map((o,j)=>`<div class="opt ${j===q.a?'right':j===pick[i]?'wrong':''}">${j===q.a?'✓':j===pick[i]?'✗':'·'} ${esc(o)}</div>`).join('')}${pick[i]<0?'<p class="err" style="font-size:14px">Not answered</p>':''}<p class="ex">${esc(q.x)}</p></div>`).join('')}</div></div>`;
  $('test').classList.add('hide');$('result').classList.remove('hide');scrollTo(0,0);
  const w=$('wl');if(w)w.addEventListener('click',()=>{fetch(API,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({type:'waitlist',name:who.name,phone:who.phone,prog:rec,exam:who.exam,ref:window.REF||''})}).catch(()=>{});w.remove();$('wlok').textContent='You are on the waitlist. We will message you on WhatsApp the day admissions open. Waitlist students get the joining link first.'});
 }
 </script>
+<script src="ta.js"></script>
 <script src="menu.js"></script>
 <script defer src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "898c0ebd6bab481fbfb41888e32682ef"}'></script>
 </body>
