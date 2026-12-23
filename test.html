@@ -116,6 +116,7 @@ function finish(){if(!timer)return;clearInterval(timer);timer=null;
  const w=$('wl');if(w)w.addEventListener('click',()=>{fetch(API,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({type:'waitlist',name:who.name,phone:who.phone,prog:rec,exam:who.exam,ref:window.REF||''})}).catch(()=>{});w.remove();$('wlok').textContent='You are on the waitlist. We will message you on WhatsApp the day admissions open. Waitlist students get the joining link first.'});
 }
 </script>
+<script src="menu.js"></script>
 <script defer src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "898c0ebd6bab481fbfb41888e32682ef"}'></script>
 </body>
 </html>
