@@ -89,7 +89,7 @@ details.xd>div{padding:0 14px 14px}
 </div>
 
 <div class="card f">
-<h2 style="margin:0">Where should we show your rank?</h2>
+<h2 style="margin:0">Your name and number</h2>
 <div class="g2">
 <label>Your name<input id="sn" required autocomplete="name"></label>
 <label>Phone / WhatsApp number<input id="sp" required type="tel" inputmode="tel" pattern="[0-9+ ]{10,15}" autocomplete="tel" placeholder="10-digit mobile number"></label>
@@ -260,7 +260,7 @@ function year(list,mains){
   if(!it.length)return;
   const w=it.filter(i=>i.st==='weak').length,g=it.filter(i=>i.st==='strong').length,at=it.filter(i=>i.s.att),att=at.reduce((a,i)=>a+i.s.att,0);
   Y.kinds.push({k,label:KLABEL[k],it,n:it.length,w,g,pct:it.reduce((a,i)=>a+i.s.marks,0)/it.reduce((a,i)=>a+i.s.max,0),acc:att?at.reduce((a,i)=>a+i.s.c,0)/att:null,
-   st:w>0&&(w*2>it.length||(w*2===it.length&&g===0))?'weak':g*2>it.length?'strong':'mid',worst:it.filter(i=>i.st==='weak').sort((a,b)=>a.s.pct-b.s.pct)[0]});
+   st:w>0&&(w*2>it.length||(w*2===it.length&&g===0))?'weak':g>0&&(g*2>it.length||(g*2===it.length&&w===0))?'strong':'mid',worst:it.filter(i=>i.st==='weak').sort((a,b)=>a.s.pct-b.s.pct)[0]});
 
  });
  Y.weak=Y.kinds.filter(x=>x.st==='weak').sort((a,b)=>(b.w/b.n-a.w/a.n)||(a.pct-b.pct));
@@ -278,8 +278,9 @@ function yearVerdict(Y){
  out.push(`You entered ${N} ${ex1(N)} for 2026: ${list([Y.pre?Y.pre+' Prelims':'',Y.mn?Y.mn+' Mains':''].filter(String))}.`+(Y.next.length?` ${Y.next.length} ${Y.next.length===1?'is':'are'} still to be written.`:''));
  if(Y.preC+Y.preF)out.push(`Prelims: you cleared ${Y.preC} of the ${Y.preC+Y.preF} with marks out.`);
  if(Y.mnC+Y.mnF)out.push(`Mains: you cleared ${Y.mnC} of the ${Y.mnC+Y.mnF} with marks out.`);
- if(Y.preC>0&&Y.mnF>0&&Y.mnC===0)out.push('You are clearing Prelims and missing Mains. Your gap is Mains-level depth, not Prelims speed.');
+ if(Y.preC>0&&Y.preF===0&&Y.mnF>0&&Y.mnC===0)out.push('You are clearing Prelims and missing Mains. Your gap is Mains-level depth, not Prelims speed.');
  if(Y.preF>=2&&Y.preC===0)out.push('You have not cleared a Prelims this year. Clearing one comes before any Mains work.');
+ if(Y.preC>0&&Y.preF>0)out.push(`You cleared ${Y.preC} Prelims and missed ${Y.preF}. Your Prelims level is not steady yet, so keep Prelims practice going alongside any Mains work.`);
  const la=Y.marked.filter(x=>x.A.someAtt&&x.A.lost>0),L=r2(la.reduce((a,x)=>a+x.A.lost,0));
  if(la.length>1)out.push(`Wrong answers cost you ${mk(L)} across ${la.length} exams, about ${r1(L/la.length)} an exam.`);
  const miss=Y.marked.filter(x=>x.A.gap!=null&&x.A.gap<0).sort((a,b)=>b.A.gap-a.A.gap)[0];
@@ -295,7 +296,7 @@ function yearPlan(Y){
  Y.weak.slice(0,3).forEach(K=>{const r=K.worst;P.push({h:K.label,x:(K.n>1?`Weak in ${K.w} of ${K.n} exams this year. From ${r.exam}: `:'')+step(r.s)})});
  Y.wait.forEach(x=>x.A.secs.filter(s=>s.att!=null&&s.rate<.6&&s.kind!=='Computer').slice(0,2).forEach(s=>P.push({h:`${x.exam}: ${s.name}`,x:`You attempted ${s.att} of ${s.q}. Whatever the marks turn out to be, attempts this low cap the score. Take one timed sectional test a day and add five attempts in two weeks.`})));
  if(Y.strong.length)P.push({h:list(Y.strong.map(K=>K.label)),x:`${Y.strong.length>1?'These are your strong areas. Keep them':'This is your strong area. Keep it'} warm with one sectional test every three days and add no extra hours here.`+(Y.weak.length?` Your time goes to ${Y.weak[0].label}.`:'')});
- if(Y.preC>0&&Y.mnF>0&&Y.mnC===0)P.push({h:'Prelims to Mains',x:'Your Prelims method is working, so stop spending hours on it. Move most of your time to Mains-level sets, General Awareness and the weak area above.'});
+ if(Y.preC>0&&Y.preF===0&&Y.mnF>0&&Y.mnC===0)P.push({h:'Prelims to Mains',x:'Your Prelims method is working, so stop spending hours on it. Move most of your time to Mains-level sets, General Awareness and the weak area above.'});
  const tg=Y.marked.filter(x=>x.A.cut!=null&&x.A.total<x.A.cut+5);
  if(tg.length)P.push({h:tg.length>1?'Your score targets':'Your score target',x:`Aim for the cut-off plus a 5-mark safety margin in the next attempt: ${list(tg.map(x=>`${x.exam} ${r2(x.A.cut+5)} (${r2(x.A.cut+5-x.A.total)} more than this year)`))}.`});
  if(Y.next.length)P.push({h:list(Y.next.map(x=>x.exam)),x:'On the day of the exam, write down your attempts in each section as soon as you come out and enter them here the same day. Memory of attempts fades within a day or two.'});
@@ -304,7 +305,7 @@ function yearPlan(Y){
 }
 function yearRecommend(Y){
  if(!Y.marked.length)return null;
- const reps=Y.kinds.filter(K=>K.k!=='Computer'&&K.k!=='Other').sort((a,b)=>((b.st==='weak')-(a.st==='weak'))||(b.w/b.n-a.w/a.n)||(a.pct-b.pct)).map(K=>({kind:K.k,name:K.label}));
+ const reps=Y.kinds.filter(K=>K.k!=='Computer'&&K.k!=='Other').sort((a,b)=>(Y.preF>0?(a.k==='General Awareness')-(b.k==='General Awareness'):0)||((b.st==='weak')-(a.st==='weak'))||(b.w/b.n-a.w/a.n)||(a.pct-b.pct)).map(K=>({kind:K.k,name:K.label}));
  if(!reps.length)return null;
  const pre=Y.marked.filter(x=>x.stage==='Prelims');
  return recommend({order:reps,mains:Y.mains,stage:Y.marked.some(x=>x.stage==='Mains')?'Mains':'Prelims',result:Y.preC?'Cleared':'Did not clear',pct:pre.length?pre.reduce((a,x)=>a+x.A.pct,0)/pre.length:1});
@@ -326,17 +327,18 @@ function examBlock(e){
  return `<div class="exm" data-id="${e.id}"><label class="pick"><input type="checkbox" class="on"><span>${esc(e.name)}</span></label>
  <div class="body hide">
  <label>Where does this exam stand?<select class="stt"><option value="Cleared">Marks are out: I cleared this stage</option><option value="Did not clear">Marks are out: I did not clear</option><option value="Marks not released">Written, marks not released yet</option><option value="Yet to write">Yet to write</option></select></label>
+ ${e.custom?'<label>Name of the exam<input class="xn" maxlength="50" placeholder="e.g. NICL Assistant Prelims"></label><label>Which stage was it?<select class="stg"><option>Prelims</option><option>Mains</option></select></label>':''}
  <p class="hint nx hide" style="margin:0">Registered. Come back after the exam and enter your attempts the same day.</p>
  <div class="secs">${e.sec.map((s,i)=>`<div class="sec" data-i="${i}">
  ${e.custom?`<label style="margin-bottom:10px">Section ${i+1} name<input class="nm" placeholder="e.g. Reasoning"></label>`:`<h3>${esc(s[0])}</h3>`}
  <div class="g">
  <label>Questions<input class="q" type="number" inputmode="numeric" min="1" max="200" value="${s[1]||''}"></label>
  <label class="mo">Maximum marks<input class="mx" type="number" inputmode="decimal" min="1" max="200" step="0.5" value="${s[2]||''}"></label>
- <label>Questions you attempted<input class="at" type="number" inputmode="numeric" min="0" max="200" placeholder="From memory"></label>
+ <label>Questions you attempted<input class="at" type="number" inputmode="numeric" min="0" max="200" placeholder="Optional"></label>
  <label class="mo">Marks on your scorecard<input class="mk" type="number" inputmode="decimal" step="0.01" min="-50" max="200"></label>
  ${e.sectional?`<label class="mo">Sectional cut-off<input class="ct" type="number" inputmode="decimal" step="0.01" min="0" max="200" placeholder="If printed"></label>`:''}
  </div></div>`).join('')}
- <p class="hint" style="margin:0">${e.custom?'Fill one box for each section of your exam and leave the others empty. ':'The questions and maximum marks are filled in for you. Change them if your scorecard shows different figures. '}If you do not remember your attempts, leave that box empty.</p></div>
+ <p class="hint" style="margin:0">${e.custom?'Fill one box for each section of your exam and leave the others empty. ':'<span class="mo">The questions and maximum marks are filled in for you. Change them if your scorecard shows different figures. </span><span class="aw">The number of questions is filled in for you. </span>'}<span class="mo">If you do not remember your attempts, leave that box empty.</span></p></div>
  <label class="mo">Overall cut-off for your category<input class="cut" type="number" inputmode="decimal" step="0.01" min="0" placeholder="Printed on your scorecard"></label>
  <div class="tot mo"><span>Your total</span><span class="tv">0 out of 0</span></div>
  </div></div>`;
@@ -345,7 +347,7 @@ $('exs').innerHTML='<div class="grp">Prelims</div>'+EX.filter(e=>e.stage==='Prel
 function sync(b){
  const on=b.querySelector('.on').checked,st=b.querySelector('.stt').value,m=st==='Cleared'||st==='Did not clear';
  b.classList.toggle('on',on);b.querySelector('.body').classList.toggle('hide',!on);
- b.querySelectorAll('.mo').forEach(x=>x.classList.toggle('hide',!m));
+ b.querySelectorAll('.mo').forEach(x=>x.classList.toggle('hide',!m));b.querySelectorAll('.aw').forEach(x=>x.classList.toggle('hide',m));
  b.querySelector('.secs').classList.toggle('hide',st==='Yet to write');b.querySelector('.nx').classList.toggle('hide',st!=='Yet to write');
  let t=0,mx=0;b.querySelectorAll('.sec').forEach(r=>{t+=Number(r.querySelector('.mk').value)||0;if(r.querySelector('.mk').value!=='')mx+=Number(r.querySelector('.mx').value)||0});
  if(!EX.find(e=>e.id===b.dataset.id).custom){mx=0;b.querySelectorAll('.mx').forEach(i=>mx+=Number(i.value)||0)}
@@ -355,10 +357,10 @@ const blocks=()=>Array.from(document.querySelectorAll('#exs .exm'));
 $('exs').addEventListener('input',ev=>sync(ev.target.closest('.exm')));$('exs').addEventListener('change',ev=>sync(ev.target.closest('.exm')));
 
 /* what was typed is kept on this device, so a student can return and add marks */
-function snapshot(){return{st:$('st').value,cat:$('cat').value,mn:$('mn').value,sn:$('sn').value,sp:$('sp').value,ex:blocks().filter(b=>b.querySelector('.on').checked).map(b=>({id:b.dataset.id,stt:b.querySelector('.stt').value,cut:b.querySelector('.cut').value,rows:Array.from(b.querySelectorAll('.sec')).map(r=>['nm','q','mx','at','mk','ct'].map(c=>{const i=r.querySelector('.'+c);return i?i.value:''}))}))}}
+function snapshot(){return{st:$('st').value,cat:$('cat').value,mn:$('mn').value,sn:$('sn').value,sp:$('sp').value,ex:blocks().filter(b=>b.querySelector('.on').checked).map(b=>({id:b.dataset.id,stt:b.querySelector('.stt').value,stg:b.querySelector('.stg')?b.querySelector('.stg').value:'',xn:b.querySelector('.xn')?b.querySelector('.xn').value:'',cut:b.querySelector('.cut').value,rows:Array.from(b.querySelectorAll('.sec')).map(r=>['nm','q','mx','at','mk','ct'].map(c=>{const i=r.querySelector('.'+c);return i?i.value:''}))}))}}
 function restore(){let d;try{d=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){}if(!d)return;
  ['st','cat','mn','sn','sp'].forEach(k=>{if(d[k]!=null&&d[k]!=='')$(k).value=d[k]});
- (d.ex||[]).forEach(x=>{const b=document.querySelector(`.exm[data-id="${x.id}"]`);if(!b)return;b.querySelector('.on').checked=true;b.querySelector('.stt').value=x.stt;b.querySelector('.cut').value=x.cut||'';
+ (d.ex||[]).forEach(x=>{const b=document.querySelector(`.exm[data-id="${x.id}"]`);if(!b)return;b.querySelector('.on').checked=true;b.querySelector('.stt').value=x.stt;if(x.stg&&b.querySelector('.stg'))b.querySelector('.stg').value=x.stg;if(x.xn&&b.querySelector('.xn'))b.querySelector('.xn').value=x.xn;b.querySelector('.cut').value=x.cut||'';
   b.querySelectorAll('.sec').forEach((r,i)=>['nm','q','mx','at','mk','ct'].forEach((c,j)=>{const el=r.querySelector('.'+c);if(el&&x.rows[i]&&x.rows[i][j]!=='')el.value=x.rows[i][j]}))});
 }
 restore();blocks().forEach(sync);
@@ -366,8 +368,9 @@ restore();blocks().forEach(sync);
 function num(el){if(!el)return null;const v=el.value.trim();if(v==='')return null;const x=Number(v);return isNaN(x)?NaN:x}
 /* reads one ticked exam; returns {entry} or {err} */
 function readExam(b){
- const e=EX.find(x=>x.id===b.dataset.id),status=b.querySelector('.stt').value,m=status==='Cleared'||status==='Did not clear',secs=[];let err='',name=e.name;
- if(status==='Yet to write')return{entry:{id:e.id,exam:name,stage:e.stage,status,secs:[]}};
+ const e=EX.find(x=>x.id===b.dataset.id),status=b.querySelector('.stt').value,m=status==='Cleared'||status==='Did not clear',secs=[],stage=e.custom?b.querySelector('.stg').value:e.stage;let err='',name=e.custom?b.querySelector('.xn').value.trim().replace(/\s+/g,' '):e.name;
+ if(!name)return{err:'Other exam: type the name of the exam.'};
+ if(status==='Yet to write')return{entry:{id:e.id,exam:name,stage,status,secs:[]}};
  b.querySelectorAll('.sec').forEach((r,i)=>{
   const nm=e.custom?r.querySelector('.nm').value.trim():e.sec[i][0],q=num(r.querySelector('.q')),max=num(r.querySelector('.mx')),att=num(r.querySelector('.at')),marks=num(r.querySelector('.mk')),cut=num(r.querySelector('.ct'));
   if(e.custom&&!nm&&marks==null&&att==null)return;
@@ -389,7 +392,7 @@ function readExam(b){
  if(!m&&secs.every(s=>s.att==null))return{err:`${name}: enter the questions you attempted in at least one section, or change it to "Yet to write".`};
  let cut=null;
  if(m){cut=num(b.querySelector('.cut'));const max=secs.reduce((a,s)=>a+s.max,0);if(cut!=null&&(isNaN(cut)||cut<0||cut>max))return{err:`${name}: the overall cut-off must be between 0 and ${max}.`}}
- return{entry:{id:e.id,exam:name,stage:e.stage,status,secs,cut}};
+ return{entry:{id:e.id,exam:name,stage,status,secs,cut}};
 }
 
 let P=[];fetch(API).then(r=>r.json()).then(d=>{if(Array.isArray(d))P=d}).catch(()=>{});
@@ -426,11 +429,11 @@ function ranks(R,Y){
   if(!R){el.innerHTML='<p class="muted" style="margin:0;font-size:14px">Your rank could not be loaded just now. The analysis is complete. Open this page again later to see your rank.</p>';if(cell)cell.textContent='–';return}
   const lv=Y.level+' level: '+levelNote(Y.mains);
   if(marked(x)&&r&&r.marks){const M=r.marks,A=x.A;
-   const box=(h,v,sub)=>`<div class="box"><div class="muted" style="font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:.08em">${esc(h)}</div><div class="big">${v.pos} <small>of ${v.n}</small></div><div class="muted" style="font-size:13.5px;margin-top:4px">${esc(sub)}</div><div class="muted" style="font-size:13.5px">Top score ${r1(v.top*A.max/100)} · average ${r1(v.avg*A.max/100)}</div></div>`;
+   const box=(h,v,sub)=>`<div class="box"><div class="muted" style="font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:.08em">${esc(h)}</div><div class="big">${v.pos} <small>of ${v.n}</small></div><div class="muted" style="font-size:13.5px;margin-top:4px">${esc(sub)}</div><div class="muted" style="font-size:13.5px">Top score ${r2(v.top*A.max/100)} · average ${r2(v.avg*A.max/100)}</div></div>`;
    el.innerHTML=`<div class="rank">${box('Rank at your level',M.lvl,lv)}${box('Rank among everyone',M.all,'All levels together')}</div>${M.lvl.n<10?`<p class="muted" style="font-size:13.5px;margin:10px 0 0">Only ${M.lvl.n} at your level ${M.lvl.n===1?'has':'have'} entered this exam so far. Your rank will settle as more students add their scorecards.</p>`:''}`;
    if(cell)cell.textContent=`${M.lvl.pos} of ${M.lvl.n}`;
   }else if(x.status==='Marks not released'&&r&&r.att){const T=r.att;
-   el.innerHTML=`<p style="margin:0">Your ${x.A.att} attempts stand <b>${T.lvl.pos} of ${T.lvl.n}</b> at your level and ${T.all.pos} of ${T.all.n} among everyone who entered this exam. The average at your level is ${T.lvl.avg} attempts and the highest is ${T.lvl.top}.</p><p class="muted" style="font-size:13.5px;margin:8px 0 0">This compares attempts only. Marks decide the rank, and they depend on accuracy.</p>`;
+   el.innerHTML=`<p style="margin:0">Your ${x.A.att} attempts stand <b>${T.lvl.pos} of ${T.lvl.n}</b> at your level and ${T.all.pos} of ${T.all.n} among everyone who entered this exam. The average at your level is ${r1(T.lvl.avg)} attempts and the highest is ${T.lvl.top}.</p><p class="muted" style="font-size:13.5px;margin:8px 0 0">This compares attempts only. Marks decide the rank, and they depend on accuracy.</p>`;
    if(cell)cell.textContent='After marks';
   }else{el.innerHTML=`<p class="muted" style="margin:0;font-size:14px">${x.status==='Yet to write'?'A rank appears after you add your marks.':'Enter attempts in every section to see where your attempts stand.'}</p>`;if(cell)cell.textContent=x.status==='Yet to write'?'–':'After marks'}
  });

@@ -305,7 +305,7 @@ function scoreRank(all, exam, year, phone, mains) {
   const pack = function (key, sameLevel) {
     const list = rows.filter(function (x) { return x[key] != null && !isNaN(x[key]) && (!sameLevel || x.lvl === mine.lvl); }).map(function (x) { return x[key]; });
     const sum = list.reduce(function (a, b) { return a + b; }, 0);
-    return { pos: 1 + list.filter(function (p) { return p > mine[key]; }).length, n: list.length, top: Math.max.apply(null, list), avg: Math.round(sum / list.length * 10) / 10 };
+    return { pos: 1 + list.filter(function (p) { return p > mine[key]; }).length, n: list.length, top: Math.max.apply(null, list), avg: Math.round(sum / list.length * 100) / 100 };
   };
   if (mine.pct != null) res.marks = { lvl: pack('pct', true), all: pack('pct', false) };
   else if (mine.att != null) res.att = { lvl: pack('att', true), all: pack('att', false) };

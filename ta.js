@@ -8,6 +8,7 @@ var T={
 'Talk to us on WhatsApp':'வாட்ஸ்அப்பில் பேசுங்கள்','English':'English','Quants':'Quants','Reasoning':'Reasoning','General Awareness':'General Awareness','Other':'மற்றவை','Yes':'ஆம்','No':'இல்லை',
 'Prelims':'Prelims','Mains':'Mains','Score':'மதிப்பெண்','Rank':'தரவரிசை','Test':'டெஸ்ட்','Week':'வாரம்','Time':'நேரம்','What':'என்ன',
 // scorecard analysis
+'Which stage was it?':'இது எந்தக் கட்டம்?',
 'Exam':'தேர்வு','Total':'மொத்தம்','Your total':'உங்கள் மொத்தம்',
 'Scorecard analysis':'ஸ்கோர்கார்டு பகுப்பாய்வு','Analyse every exam you wrote in 2026':'2026-இல் நீங்கள் எழுதிய ஒவ்வொரு தேர்வையும் பகுப்பாய்வு செய்யுங்கள்',
 'Enter all your 2026 bank exams in one place, Prelims and Mains. Type the marks from your official scorecards and the questions you attempted. You get your accuracy, your gap from each cut-off, your strong and weak areas, an action plan and your rank among aspirants at your level.':'2026-இல் நீங்கள் எழுதிய எல்லா வங்கித் தேர்வுகளையும் (Prelims, Mains) ஒரே இடத்தில் உள்ளிடுங்கள். அதிகாரப்பூர்வ ஸ்கோர்கார்டில் உள்ள மதிப்பெண்களையும், நீங்கள் முயற்சித்த கேள்விகளின் எண்ணிக்கையையும் கொடுங்கள். உங்கள் துல்லியம், ஒவ்வொரு கட்-ஆஃபிலிருந்தும் உள்ள இடைவெளி, பலமான மற்றும் பலவீனமான பகுதிகள், செயல் திட்டம், உங்கள் நிலையில் உள்ளவர்களிடையே உங்கள் தரவரிசை ஆகியவை கிடைக்கும்.',
@@ -15,7 +16,7 @@ var T={
 'Count every bank or insurance Mains you sat before 1 January 2026. This sets your level: 0 to 2 Mains, 3 to 7 Mains, or more than 7. You are ranked against aspirants at the same level.':'1 ஜனவரி 2026-க்கு முன் நீங்கள் எழுதிய ஒவ்வொரு வங்கி அல்லது காப்பீட்டு Mains தேர்வையும் கணக்கிடுங்கள். இதுவே உங்கள் நிலையைத் தீர்மானிக்கும்: 0 முதல் 2 Mains, 3 முதல் 7 Mains, அல்லது 7-க்கு மேல். அதே நிலையில் உள்ளவர்களுடன் உங்கள் தரவரிசை கணக்கிடப்படும்.',
 'Your 2026 exams':'உங்கள் 2026 தேர்வுகள்','Tick every exam of the 2026 cycle that you wrote or will write. For each one, choose where it stands:':'2026 சுழற்சியில் நீங்கள் எழுதிய அல்லது எழுதப்போகும் ஒவ்வொரு தேர்வையும் டிக் செய்யுங்கள். ஒவ்வொன்றுக்கும் அதன் நிலையைத் தேர்ந்தெடுங்கள்:',
 'Marks are out: enter marks and attempts.':'மதிப்பெண்கள் வெளியாகிவிட்டன: மதிப்பெண்களையும் முயற்சித்த கேள்விகளையும் உள்ளிடுங்கள்.','Written, but marks are not released: enter your attempts now and add the marks later.':'எழுதிவிட்டேன், ஆனால் மதிப்பெண்கள் வெளியாகவில்லை: முயற்சித்த கேள்விகளை இப்போது உள்ளிடுங்கள்; மதிப்பெண்களைப் பிறகு சேருங்கள்.','Yet to write: register it now and come back after the exam.':'இன்னும் எழுதவில்லை: இப்போது பதிவு செய்து, தேர்வுக்குப் பிறகு மீண்டும் வாருங்கள்.',
-'Where should we show your rank?':'உங்கள் தரவரிசையை யாருக்குக் காட்ட வேண்டும்?','Analyse my year':'என் ஆண்டைப் பகுப்பாய்வு செய்',
+'Your name and number':'உங்கள் பெயரும் எண்ணும்','Name of the exam':'தேர்வின் பெயர்','Analyse my year':'என் ஆண்டைப் பகுப்பாய்வு செய்',
 'Your year at a glance':'உங்கள் ஆண்டு ஒரே பார்வையில்','What the year shows':'இந்த ஆண்டு காட்டுவது என்ன','Strong areas':'பலமான பகுதிகள்','Weak areas':'பலவீனமான பகுதிகள்','Your action plan':'உங்கள் செயல் திட்டம்','Exam by exam':'தேர்வு வாரியாக',
 'Rank at your level':'உங்கள் நிலையில் தரவரிசை','Rank among everyone':'அனைவரிடையே தரவரிசை',
 'Save or print this analysis':'இந்தப் பகுப்பாய்வைச் சேமிக்க அல்லது அச்சிட','Add or change an exam':'தேர்வைச் சேர்க்க அல்லது மாற்ற',
