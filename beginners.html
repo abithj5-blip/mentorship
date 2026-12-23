@@ -31,7 +31,10 @@ h2{font-size:22px;margin-bottom:12px}
 .step b{display:block;font:700 13px Inter,sans-serif;text-transform:uppercase;letter-spacing:.07em;color:var(--warn);margin-bottom:6px}
 .pc small{color:var(--mute);font-weight:600;font-size:12.5px;text-transform:uppercase;letter-spacing:.06em}.pc h3{font-size:18px;margin:4px 0}.pc p{margin:0;color:var(--mute)}
 figure{margin:0}figure img{width:100%;height:auto;border-radius:14px;border:1px solid var(--line);display:block;background:#fff}figcaption{color:var(--mute);font-size:14px;margin-top:8px}
-details{border:1px solid var(--line);border-radius:12px;padding:12px 16px;background:var(--card);margin-bottom:8px}summary{font-weight:600;cursor:pointer}details p{margin:10px 0 2px;color:var(--mute)}
+details{border:1px solid var(--line);border-radius:12px;padding:2px 16px;background:var(--card);margin-bottom:8px}summary{font-weight:600;cursor:pointer;padding:11px 0}details p{margin:0 0 12px;color:var(--mute)}
+.others .sm{min-height:44px}
+.stick{display:none}
+@media(max-width:700px){.stick{position:fixed;left:0;right:0;bottom:0;z-index:20;display:flex;gap:8px;padding:8px 12px calc(8px + env(safe-area-inset-bottom));background:var(--navy);box-shadow:0 -6px 18px #0005}.stick .btn{flex:1;min-height:46px;padding:0 8px}.stick.off{display:none}body{padding-bottom:70px}}
 .tools a{text-decoration:none;display:block}.tools b{display:block}.tools span{color:var(--mute);font-size:14.5px}
 footer{background:var(--navy);color:#c9d4ea;padding:22px 18px;font-size:14px;text-align:center}footer a{color:#c9d4ea}
 .others a{margin:0 10px 8px 0}
@@ -77,7 +80,8 @@ footer{background:var(--navy);color:#c9d4ea;padding:22px 18px;font-size:14px;tex
 <button class="btn gold" type="submit" id="lb">Add me to the waitlist</button>
 <p class="muted" style="font-size:13px;margin:0" data-ta="சேர்க்கை பற்றித் தொடர்புகொள்ள மட்டுமே உங்கள் எண்ணைப் பயன்படுத்துவோம். யாரிடமும் பகிர மாட்டோம்.">We use your number only to contact you about admissions. We never share it.</p><p id="lm" class="ok" role="status"></p></form></section>
 <section><h2 data-ta="மற்ற திட்டங்கள்">Other programmes</h2><div class="others"><a class="btn ghost sm" href="quants.html">Quants</a><a class="btn ghost sm" href="english.html">English</a><a class="btn ghost sm" href="current-affairs.html">Current Affairs</a></div>
-<p class="muted" style="margin-top:10px" data-ta="எது பொருந்தும் என்று தெரியவில்லையா? <a href=&quot;fit.html&quot;>ஒரு நிமிடத்தில் கண்டுபிடியுங்கள்</a> அல்லது <a href=&quot;test.html&quot;>இலவச 15 நிமிட டெஸ்ட் எழுதுங்கள்</a>.">Not sure which one fits you? <a href="fit.html">Find your programme in one minute</a> or <a href="test.html">take the free 15-minute test</a>.</p></section></main>
+<p class="muted" style="margin-top:10px" data-ta="எது பொருந்தும் என்று தெரியவில்லையா? <a href=&quot;fit.html&quot;>ஒரு நிமிடத்தில் கண்டுபிடியுங்கள்</a> அல்லது <a href=&quot;test.html&quot;>இலவச 15 நிமிட டெஸ்ட் எழுதுங்கள்</a>.">Not sure which one fits you? <a href="fit.html">Find your programme in one minute</a> or <a href="test.html">take the free 15-minute test</a>.</p></section>
+<div class="stick" id="stick"><a class="btn gold" href="#askbox" id="sAsk">Join the waitlist</a><a class="btn wa" href="https://wa.me/916384053889?text=Hi%2C%20I%20want%20to%20know%20about%20the%20Beginners%20Guidance%20Programme." target="_blank" rel="noopener" data-ta="வாட்ஸ்அப்">WhatsApp</a></div></main>
 <footer>© 2026 <b style="color:#fff">Bounce and Rise 369 Private Limited</b> · Abith Sir English · 63840 53889 · 82204 45281 · <a href="pay.html">Confirm my payment</a> · <a href="refund.html">Refund policy</a></footer>
 <script>
 {
@@ -95,7 +99,7 @@ function paint(){
  $('fee').hidden=!ST.fee;$('fee').innerHTML=esc(ST.fee)+(ST.dur?' <small>/ '+esc(D(ST.dur))+'</small>':'');
  document.querySelectorAll('.durv').forEach(n=>n.textContent=D(ST.dur));
  const j=$('join');if(open&&ST.plan){j.href=ST.plan;j.hidden=false}else j.hidden=true;
- $('ask').textContent=L(open?'Ask for a call':'Join the waitlist');
+ $('ask').textContent=L(open?'Ask for a call':'Join the waitlist');$('sAsk').textContent=$('ask').textContent;
  $('lt').hidden=!open;$('lf').dataset.kind=open?'enq':'wl';$('lb').textContent=L(open?'Ask for a call':'Add me to the waitlist');
  $('fh').textContent=L(open?'Want to talk before you join?':soon?'The new batch is starting soon':'Admissions are closed right now');
  $('prio').hidden=open;$('faqSoon').hidden=!soon;$('faqShut').hidden=soon;
@@ -111,6 +115,7 @@ function paint(){
 }
 ST={mode:"soon",fee:"₹1,999",dur:"6 months",plan:"https://abithsirenglish.com/plans/01a084c1-81c3-7a4c-b102-2657bc79c719",who0:"For aspirants starting from zero who need every beginner class and a plan of their own",tags0:["90 seats (3 batches × 30)", "9 courses", "Free PDF course"],pts0:["Beginners Class for English, Aptitude and Reasoning 2026", "5 in One Banking Foundation, AK47 Complete Reasoning, CR + Mains Course for English, Data Interpretation for Mains", "Beginners PDF Course and SBI PO/Clerk 2026 PDF Course", "Customised schedule, specialised ranking and 5 remedial tracks"],forw0:"Beginners",sheet:null};
 paint();
+if('IntersectionObserver' in window)new IntersectionObserver(es=>{$('stick').classList.toggle('off',es[0].isIntersecting)},{threshold:.15}).observe($('askbox'));
 $('langBtn').addEventListener('click',()=>{lang=lang==='ta'?'en':'ta';try{localStorage.setItem('lang',lang)}catch(e){}paint()});
 fetch(API).then(r=>r.json()).then(d=>{if(Array.isArray(d)){const s=d.find(y=>y.name===C.name);if(s){ST.mode=s.status==='Open'?'open':/soon/i.test(s.status||'')?'soon':'shut';if(s.fee)ST.fee=s.fee;if(s.dur)ST.dur=s.dur;ST.plan=s.plan||'';ST.sheet=s;paint()}}}).catch(()=>{});
 $('lf').addEventListener('submit',ev=>{ev.preventDefault();const k=ev.target.dataset.kind,n=$('ln').value.trim(),ph=$('lp').value.trim();

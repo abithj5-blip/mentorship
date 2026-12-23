@@ -17,7 +17,7 @@ var T={
 'What do you need most right now?':'இப்போது உங்களுக்கு மிகவும் தேவை எது?','Someone to teach me from the basics':'அடிப்படையிலிருந்து கற்றுத்தர ஒருவர்','A daily plan and someone who checks on me':'தினசரி திட்டமும், என்னைக் கண்காணிக்க ஒருவரும்',
 'Speed and accuracy in one section':'ஒரு பகுதியில் வேகமும் துல்லியமும்','Mains-level practice and feedback':'Mains நிலைப் பயிற்சியும் கருத்தும்',
 'Which exam are you aiming for first?':'முதலில் எந்தத் தேர்வை இலக்காகக் கொண்டுள்ளீர்கள்?','Not decided yet':'இன்னும் முடிவு செய்யவில்லை',
-'The mentorship that fits you':'உங்களுக்குப் பொருந்தும் மென்டர்ஷிப்','Join now':'இப்போதே சேருங்கள்','Take the free 15-minute test':'இலவச 15 நிமிட டெஸ்ட் எழுதுங்கள்',
+'The mentorship that fits you':'உங்களுக்குப் பொருந்தும் மென்டர்ஷிப்','Join now':'இப்போதே சேருங்கள்','See full details':'முழு விவரம் பாருங்கள்','Take the free 15-minute test':'இலவச 15 நிமிட டெஸ்ட் எழுதுங்கள்',
 'Want a call before you join?':'சேருவதற்கு முன் பேச விரும்புகிறீர்களா?','Want us to tell you when the batch opens?':'பேட்ச் தொடங்கும்போது தெரிவிக்க வேண்டுமா?',
 'Ask for a call':'அழைப்பு கேளுங்கள்','Add me to the waitlist':'என்னைக் காத்திருப்புப் பட்டியலில் சேருங்கள்','Waitlist students get the joining link first.':'காத்திருப்புப் பட்டியலில் உள்ளவர்களுக்கே சேரும் லிங்க் முதலில் கிடைக்கும்.',
 'We use your number only to contact you about admissions. We never share it.':'உங்கள் எண்ணை சேர்க்கை தொடர்பாக உங்களைத் தொடர்புகொள்ள மட்டுமே பயன்படுத்துவோம். யாருடனும் பகிர மாட்டோம்.',
@@ -141,7 +141,7 @@ function start(){
  var back=document.querySelector('header.top .back');
  if(back){var sp=document.createElement('span');sp.style.cssText='display:flex;gap:10px;align-items:center;flex:none';back.style.whiteSpace='nowrap';var ttl=back.parentNode.querySelector('a');if(ttl&&ttl!==back){ttl.style.minWidth='0';ttl.style.overflowWrap='anywhere'}var st=document.createElement('style');st.textContent='@media(max-width:480px){header.top .in{padding:8px 12px;gap:4px 8px;flex-wrap:wrap}header.top img{height:28px}header.top a{font-size:14.5px;gap:8px}header.top .back{font-size:13px}#langBtn{padding:4px 10px!important;font-size:13px!important}}';document.head.appendChild(st);back.parentNode.insertBefore(sp,back);
   btn=document.createElement('button');btn.type='button';btn.id='langBtn';btn.setAttribute('aria-label','Switch language');
-  btn.style.cssText='background:none;border:1px solid #ffffff66;color:#fff;border-radius:20px;padding:5px 14px;font:600 14px Inter,sans-serif;cursor:pointer;white-space:nowrap';
+  btn.style.cssText='background:none;border:1px solid #ffffff66;color:#fff;border-radius:20px;padding:5px 14px;min-height:40px;font:600 14px Inter,sans-serif;cursor:pointer;white-space:nowrap';
   sp.appendChild(btn);sp.appendChild(back);
   btn.addEventListener('click',function(){lang=lang==='ta'?'en':'ta';try{localStorage.setItem('lang',lang)}catch(e){}paint()});}
  paint();
