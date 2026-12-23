@@ -73,8 +73,8 @@ details summary{cursor:pointer;font-weight:600;padding:10px 0}
 <section id="t_wk" class="hide"></section>
 <section id="t_stu" class="hide">
 <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));align-items:start">
-<form id="ef" class="card f"><h3 style="font-size:18px">Enrol a student</h3>
-<p class="muted" style="margin:0;font-size:14px">Creates the roll number and login PIN. Do this only after the payment is verified.</p>
+<form id="ef" class="card f"><h3 style="font-size:18px">Add a student</h3>
+<p class="muted" style="margin:0;font-size:14px">The student has paid on abithsirenglish.com and messaged you. Fill this in and the site makes the roll number. No PIN.</p>
 <input type="hidden" id="ePay">
 <label>Student name<input id="eName" required maxlength="100"></label>
 <label>Phone / WhatsApp number<input id="ePhone" type="tel" inputmode="tel" pattern="[0-9+ ]{10,15}"></label>
@@ -83,7 +83,7 @@ details summary{cursor:pointer;font-weight:600;padding:10px 0}
 <label>Batch (optional)<input id="eBatch" maxlength="60" placeholder="e.g. Full Time Aspirants"></label>
 <label>Exam target (optional)<input id="eExam" maxlength="100" placeholder="e.g. IBPS PO 2027"></label>
 <label>Exam date (optional)<input id="eDate" type="date"></label>
-<button class="btn gold" id="eBtn" type="submit">Enrol and create login</button><p id="eMsg" role="status" style="margin:0"></p>
+<button class="btn gold" id="eBtn" type="submit">Add student and get roll number</button><p id="eMsg" role="status" style="margin:0"></p>
 <div id="eDone" class="hide" style="border:2px solid var(--gold);border-radius:12px;padding:14px"></div></form>
 <form id="sf" class="card f"><h3 style="font-size:18px">Add a test score</h3>
 <p class="muted" style="margin:0;font-size:14px">The student sees it on their progress page straight away.</p>
@@ -120,13 +120,13 @@ details summary{cursor:pointer;font-weight:600;padding:10px 0}
 <section id="t_help" class="hide"><div class="card" style="max-width:760px">
 <h3 style="font-size:19px;margin-bottom:10px">How to use the mentor desk</h3>
 <p><b>When a student pays</b></p>
-<ol style="margin-top:0"><li>The student sends the payment reference on the Confirm my payment page.</li><li>Open <b>Payments</b>. Check the reference against Orders in the website admin panel.</li><li>Mark it <b>Verified</b>, then press <b>Enrol</b>. Fill in the mentor and batch, and press Enrol and create login.</li><li>Press <b>Send login on WhatsApp</b>. The student gets the roll number and PIN.</li></ol>
+<ol style="margin-top:0"><li>The student pays on abithsirenglish.com and messages you.</li><li>Open <b>Students</b>. Under <b>Add a student</b>, type the name, phone and programme, then press <b>Add student and get roll number</b>.</li><li>Press <b>Send roll number on WhatsApp</b>. The student opens My progress and types the roll number. No PIN.</li></ol>
 <p><b>Every day</b></p>
 <ol style="margin-top:0"><li>Open <b>Call today</b>. Students who need a call are at the top, with the reason.</li><li>Call or WhatsApp, then press <b>Log call</b> so everyone knows it is done.</li><li>Open <b>Doubts</b> and answer what is waiting.</li><li>Open <b>Enquiries</b>, <b>Free test leads</b> and <b>Waitlist</b>. Call new people and change the status.</li></ol>
 <p><b>After every test</b></p>
 <ol style="margin-top:0"><li>Open <b>Students</b>.</li><li>For a whole programme, use <b>Enter one test for a whole programme</b>. Ranks are worked out for you.</li><li>For one student, or to add section scores and a note, use <b>Add a test score</b>.</li></ol>
 <p><b>Other things</b></p>
-<ul style="margin-top:0"><li>A student forgot the PIN: Students, then <b>New PIN</b>.</li><li>A student left: Students, then <b>Remove</b>. You can restore them later.</li><li><b>Referrals</b> shows which student brought which friend.</li><li><b>Feedback</b> shows the monthly ratings from students.</li><li><b>This week</b> shows the week's numbers against last week: admissions, check-ins, doubts, calls per mentor and silent students.</li><li>To show a batch start date and seats left on the site, fill the <b>Batch starts</b> and <b>Total seats</b> columns in the Programmes tab. Seats left is worked out from the students enrolled.</li><li>To open or close admissions, or change a fee, edit the <b>Programmes</b> tab in the admin sheet.</li></ul>
+<ul style="margin-top:0"><li>A student forgot the roll number: Students shows every roll number. Send it again on WhatsApp.</li><li>A student left: Students, then <b>Remove</b>. You can restore them later.</li><li><b>Referrals</b> shows which student brought which friend.</li><li><b>Feedback</b> shows the monthly ratings from students.</li><li><b>This week</b> shows the week's numbers against last week: admissions, check-ins, doubts, calls per mentor and silent students.</li><li>To show a batch start date and seats left on the site, fill the <b>Batch starts</b> and <b>Total seats</b> columns in the Programmes tab. Seats left is worked out from the students enrolled.</li><li>To open or close admissions, or change a fee, edit the <b>Programmes</b> tab in the admin sheet.</li></ul>
 </div></section>
 </div>
 </main>
@@ -187,7 +187,7 @@ function drawStu(){
  $('sRoll').innerHTML=S.length?S.map(s=>`<option value="${esc(s.roll)}"${s.roll===keepR?' selected':''}>${esc(s.roll)} · ${esc(s.name)}</option>`).join(''):'<option value="">No students yet</option>';
  const bp=$('bProg').value,progs=[...new Set(S.map(s=>s.prog))];$('bProg').innerHTML=progs.map(p=>`<option${p===bp?' selected':''}>${esc(p)}</option>`).join('');$('bf').classList.toggle('hide',!S.length);drawBulk();
  $('nStu').textContent=S.length;if(!$('eMentor').value)$('eMentor').value=ME;
- $('stuList').innerHTML=S.length?`<h3 style="font-size:16px;margin-bottom:6px">Enrolled students (${S.length})</h3><div class="tw"><table><thead><tr><th>Roll</th><th>Name</th><th>Programme</th><th>Mentor</th><th>Last test</th><th>Login</th></tr></thead><tbody>${S.map(s=>`<tr><td><b>${esc(s.roll)}</b></td><td>${esc(s.name)}</td><td>${esc(s.prog)}</td><td>${esc(s.mentor)}</td><td>${s.pct==null?'':esc(s.pct)+'%'}</td><td><div class="acts"><button class="btn ghost sm" type="button" data-se="pin" data-roll="${esc(s.roll)}">New PIN</button><button class="btn ghost sm" type="button" data-se="off" data-roll="${esc(s.roll)}">Remove</button></div></td></tr>`).join('')}</tbody></table></div><div id="seOut"></div>`:'';
+ $('stuList').innerHTML=S.length?`<h3 style="font-size:16px;margin-bottom:6px">Enrolled students (${S.length})</h3><div class="tw"><table><thead><tr><th>Roll</th><th>Name</th><th>Programme</th><th>Mentor</th><th>Last test</th><th></th></tr></thead><tbody>${S.map(s=>`<tr><td><b>${esc(s.roll)}</b></td><td>${esc(s.name)}</td><td>${esc(s.prog)}</td><td>${esc(s.mentor)}</td><td>${s.pct==null?'':esc(s.pct)+'%'}</td><td><div class="acts"><button class="btn ghost sm" type="button" data-se="off" data-roll="${esc(s.roll)}">Remove</button></div></td></tr>`).join('')}</tbody></table></div><div id="seOut"></div>`:'';
  const IN=D.inactive||[];if(IN.length)$('stuList').insertAdjacentHTML('beforeend',`<details><summary>Removed students (${IN.length})</summary>${IN.map(s=>`<div class="row"><div><b>${esc(s.roll)}</b> · ${esc(s.name)} · <span class="muted">${esc(s.prog)}</span></div><div><button class="btn ghost sm" type="button" data-se="on" data-roll="${esc(s.roll)}">Restore</button></div></div>`).join('')}</details>`);
 }
 function drawWeek(){const W=D.week;if(!W){$('t_wk').innerHTML='<p class="muted">No summary yet.</p>';return}
@@ -250,8 +250,8 @@ $('ef').addEventListener('submit',e=>{e.preventDefault();const b=$('eBtn'),m=$('
  const name=$('eName').value.trim(),phone=$('ePhone').value.trim(),prog=$('eProg').value;
  call({type:'enrol',name,phone,prog,mentor:$('eMentor').value.trim(),batch:$('eBatch').value.trim(),exam:$('eExam').value.trim(),examDate:$('eDate').value,payRow:$('ePay').value}).then(r=>{
   if(!r.ok){m.className='err';m.textContent=r.err==='exists'?('This phone number is already enrolled in this programme as '+r.roll+'.'):r.err==='missing'?'Enter the name and programme.':'Not saved. Try again.';return}
-  const msg=`Hi ${first(name)}, welcome to the ${prog}. See your progress here: https://mentorship.abithsirenglish.com/progress.html\nRoll number: ${r.roll}\nPIN: ${r.pin}`;
-  $('eDone').classList.remove('hide');$('eDone').innerHTML=`<b>${esc(name)} is enrolled.</b><div style="font:800 22px Poppins,sans-serif;margin:6px 0">Roll ${esc(r.roll)} · PIN ${esc(r.pin)}</div><div class="acts">${phone?`<a class="btn wa sm" target="_blank" rel="noopener" href="${esc(waTo(phone,msg))}">Send login on WhatsApp</a>`:''}<button class="btn ghost sm" type="button" data-copy="${esc(msg)}">Copy login message</button></div>`;
+  const msg=`Hi ${first(name)}, welcome to the ${prog}. See your progress here: https://mentorship.abithsirenglish.com/progress.html\nYour roll number: ${r.roll}`;
+  $('eDone').classList.remove('hide');$('eDone').innerHTML=`<b>${esc(name)} is added.</b><div style="font:800 22px Poppins,sans-serif;margin:6px 0">Roll number ${esc(r.roll)}</div><div class="acts">${phone?`<a class="btn wa sm" target="_blank" rel="noopener" href="${esc(waTo(phone,msg))}">Send roll number on WhatsApp</a>`:''}<button class="btn ghost sm" type="button" data-copy="${esc(msg)}">Copy message</button></div>`;
   ['eName','ePhone','ePay','eBatch','eExam','eDate'].forEach(i=>{$(i).value=''});load()}).catch(()=>{m.className='err';m.textContent='Could not connect. Try again.'}).finally(()=>{b.disabled=false})});
 $('sf').addEventListener('submit',e=>{e.preventDefault();const b=$('sBtn'),m=$('sMsg'),v=i=>$(i).value.trim();if(!v('sRoll')){m.className='err';m.textContent='Enrol a student first.';return}b.disabled=true;m.className='';m.textContent='';
  call({type:'score',roll:v('sRoll'),test:v('sTest'),score:v('sScore'),max:v('sMax'),week:v('sWeek'),rank:v('sRank'),size:v('sSize'),att:v('sAtt'),e:v('sE'),q:v('sQ'),rs:v('sR'),ga:v('sG'),comp:v('sComp'),track:v('sTrack'),next:v('sNext'),revise:v('sRev'),note:v('sNote')}).then(r=>{

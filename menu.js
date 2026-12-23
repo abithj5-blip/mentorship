@@ -1,7 +1,7 @@
 /* The same menu on every page other than the home page and the mentor desk. */
 (function(){
 'use strict';
-var L=[['./','Home','முகப்பு'],['./#programmes','Programmes','திட்டங்கள்'],['fit.html','Find my programme','என் திட்டத்தைக் கண்டுபிடி'],['test.html','Free test','இலவச டெஸ்ட்'],['./#exams','Exam calendar','தேர்வு நாட்காட்டி'],['./#students','Student Corner','மாணவர் பகுதி'],['progress.html','My progress','என் முன்னேற்றம்'],['plan.html','My study plan','என் படிப்புத் திட்டம்'],['pay.html','Confirm my payment','பணம் செலுத்தியதை உறுதிப்படுத்து']];
+var L=[['./','Home','முகப்பு'],['./#programmes','Programmes','திட்டங்கள்'],['fit.html','Find my programme','என் திட்டத்தைக் கண்டுபிடி'],['test.html','Free test','இலவச டெஸ்ட்'],['./#exams','Exam calendar','தேர்வு நாட்காட்டி'],['./#students','Student Corner','மாணவர் பகுதி'],['progress.html','My progress','என் முன்னேற்றம்'],['plan.html','My study plan','என் படிப்புத் திட்டம்']];
 function start(){
  var hdr=document.querySelector('header.top'),bar=hdr&&hdr.querySelector('.in'),back=hdr&&hdr.querySelector('.back');if(!bar)return;
  var host=back&&back.parentNode!==bar?back.parentNode:null;

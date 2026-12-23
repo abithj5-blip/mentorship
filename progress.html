@@ -43,14 +43,14 @@ td:first-child{white-space:nowrap}
 
 <section id="loginBox" class="card login">
 <h1 style="font-size:26px">See your report card</h1>
-<p class="muted">Enter the roll number and PIN your mentor gave you.</p>
+<p class="muted">Enter the roll number we sent you.</p>
 <form id="lf" class="f">
-<label>Roll number<input id="lr" required autocapitalize="characters" autocomplete="username" placeholder="e.g. ASE012" maxlength="20"></label>
-<label>PIN<input id="lp" required type="password" inputmode="numeric" autocomplete="current-password" maxlength="8"></label>
+<label>Roll number<input id="lr" required autocapitalize="characters" autocomplete="username" placeholder="e.g. Q48271" maxlength="20"></label>
+
 <button class="btn gold" id="lb" type="submit">Show my progress</button>
 <p id="le" class="err" role="alert"></p>
 </form>
-<p class="muted" style="font-size:14px;margin:14px 0 0">No PIN yet? Ask your mentor on <a href="https://wa.me/916384053889?text=Hi%20Sir%2C%20please%20send%20my%20roll%20number%20and%20PIN%20for%20the%20progress%20page.">WhatsApp</a>.</p>
+<p class="muted" style="font-size:14px;margin:14px 0 0">No roll number yet? Ask us on <a href="https://wa.me/916384053889?text=Hi%20Sir%2C%20please%20send%20my%20roll%20number%20for%20the%20progress%20page.">WhatsApp</a>.</p>
 </section>
 
 <div id="dash" class="hide grid">
@@ -111,16 +111,16 @@ const call=o=>fetch(API,{method:'POST',body:JSON.stringify(o)}).then(r=>r.json()
 let AUTH=null,CUT=40;
 try{const r=localStorage.getItem('roll');if(r)$('lr').value=r}catch(e){}
 $('lf').addEventListener('submit',e=>{e.preventDefault();
- const roll=$('lr').value.trim().toUpperCase(),pin=$('lp').value.trim();
+ const roll=$('lr').value.trim().toUpperCase(),pin='';
  $('lb').disabled=true;$('le').textContent='';
  call({type:'progress',roll,pin}).then(d=>{
-  if(!d.ok){$('le').textContent=d.err==='locked'?'Too many wrong tries. Wait 15 minutes and try again.':'Roll number or PIN is wrong. Check with your mentor.';return}
+  if(!d.ok){$('le').textContent=d.err==='locked'?'Too many wrong tries. Wait 15 minutes and try again.':'This roll number is not found. Check the message we sent you.';return}
   try{localStorage.setItem('roll',roll)}catch(e){}
   AUTH={roll,pin};show(d,roll);
- }).catch(()=>{$('le').textContent='Could not connect. Check your internet and try again.'}).finally(()=>{$('lb').disabled=false;$('lp').value=''});
+ }).catch(()=>{$('le').textContent='Could not connect. Check your internet and try again.'}).finally(()=>{$('lb').disabled=false});
 });
 $('refCopy').addEventListener('click',()=>{const i=$('refLink');i.select();(navigator.clipboard?navigator.clipboard.writeText(i.value):Promise.reject()).then(()=>{$('refCopy').textContent='Copied'}).catch(()=>{try{document.execCommand('copy');$('refCopy').textContent='Copied'}catch(e){}})});
-$('out').addEventListener('click',()=>{AUTH=null;$('dash').classList.add('hide');$('loginBox').classList.remove('hide');$('lp').focus()});
+$('out').addEventListener('click',()=>{AUTH=null;$('dash').classList.add('hide');$('loginBox').classList.remove('hide');$('lr').focus()});
 function show(d,roll){
  $('loginBox').classList.add('hide');$('dash').classList.remove('hide');
  $('dName').textContent=d.name;

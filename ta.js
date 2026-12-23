@@ -48,9 +48,9 @@ var T={
 'Use the quiet hours, mid-morning and early afternoon, for the two biggest blocks. Keep the short blocks for the evening.':'அமைதியான நேரங்களை, அதாவது காலை நடுப்பகுதி, மதிய தொடக்கத்தை, இரண்டு பெரிய பகுதிகளுக்குப் பயன்படுத்துங்கள். சிறிய பகுதிகளை மாலைக்கு வையுங்கள்.',
 'One block before college and one after. Keep weekends for mocks and the full review.':'கல்லூரிக்கு முன் ஒரு பகுதி, பின் ஒரு பகுதி. வார இறுதியை mock-களுக்கும் முழு ஆய்வுக்கும் வையுங்கள்.',
 // My progress
-'My progress':'என் முன்னேற்றம்','See your report card':'உங்கள் மதிப்பெண் அட்டையைப் பாருங்கள்','Enter the roll number and PIN your mentor gave you.':'உங்கள் வழிகாட்டி கொடுத்த roll number, PIN-ஐ உள்ளிடுங்கள்.',
-'Roll number':'Roll number','PIN':'PIN','Show my progress':'என் முன்னேற்றத்தைக் காட்டு','No PIN yet? Ask your mentor on':'இன்னும் PIN இல்லையா? உங்கள் வழிகாட்டியிடம் கேளுங்கள்:',
-'Too many wrong tries. Wait 15 minutes and try again.':'பல முறை தவறாக உள்ளிட்டுள்ளீர்கள். 15 நிமிடம் காத்திருந்து மீண்டும் முயலுங்கள்.','Roll number or PIN is wrong. Check with your mentor.':'Roll number அல்லது PIN தவறு. உங்கள் வழிகாட்டியிடம் கேளுங்கள்.',
+'My progress':'என் முன்னேற்றம்','See your report card':'உங்கள் மதிப்பெண் அட்டையைப் பாருங்கள்','Enter the roll number we sent you.':'நாங்கள் அனுப்பிய roll number-ஐ உள்ளிடுங்கள்.',
+'Roll number':'Roll number','PIN':'PIN','Show my progress':'என் முன்னேற்றத்தைக் காட்டு','No roll number yet? Ask us on':'இன்னும் roll number இல்லையா? எங்களிடம் கேளுங்கள்:','No PIN yet? Ask your mentor on':'இன்னும் PIN இல்லையா? உங்கள் வழிகாட்டியிடம் கேளுங்கள்:',
+'Too many wrong tries. Wait 15 minutes and try again.':'பல முறை தவறாக உள்ளிட்டுள்ளீர்கள். 15 நிமிடம் காத்திருந்து மீண்டும் முயலுங்கள்.','This roll number is not found. Check the message we sent you.':'இந்த roll number இல்லை. நாங்கள் அனுப்பிய மெசேஜைப் பாருங்கள்.','Roll number or PIN is wrong. Check with your mentor.':'Roll number அல்லது PIN தவறு. உங்கள் வழிகாட்டியிடம் கேளுங்கள்.',
 'Could not connect. Check your internet and try again.':'இணைக்க முடியவில்லை. இணையத்தைச் சரிபார்த்து மீண்டும் முயலுங்கள்.',
 'Weekly report card':'வாராந்திர மதிப்பெண் அட்டை','days to your exam':'நாட்கள் தேர்வுக்கு','Log out':'வெளியேறு','Next up':'அடுத்து',
 'Your first report card appears after your first weekly test.':'உங்கள் முதல் வாராந்திர டெஸ்ட்டுக்குப் பிறகு முதல் மதிப்பெண் அட்டை தெரியும்.','Keep checking in every day. Your streak is already counted below.':'தினமும் check-in செய்யுங்கள். உங்கள் தொடர் நாட்கள் கீழே கணக்கிடப்படுகின்றன.',

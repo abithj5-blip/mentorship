@@ -100,15 +100,15 @@ function dayStats(set) {
 }
 function studentByLogin(ss, r, pin) {
   return body(ss.getSheetByName('Students')).filter(function (s) {
-    return roll(s[0]) === r && String(s[1]).trim() === String(pin).trim() && String(s[8]).toLowerCase() !== 'no';
+    return roll(s[0]) === r && String(s[8]).toLowerCase() !== 'no';
   })[0];
 }
 function studentAuth(ss, d) {
   const r = roll(d.roll), key = 'p_' + r;
-  if (!r || !d.pin) return { err: 'missing' };
-  if (tries(key) >= 5) return { err: 'locked' };
+  if (!r) return { err: 'missing' };
+  if (tries(key) >= 5 || tries('p_all') >= 40) return { err: 'locked' };
   const s = studentByLogin(ss, r, d.pin);
-  if (!s) { failed(key); return { err: 'bad' }; }
+  if (!s) { failed(key); failed('p_all'); return { err: 'bad' }; }
   return { s: s, r: r };
 }
 function fbRows(ss) {
@@ -340,13 +340,12 @@ function doPost(e) {
         if (same) return out({ ok: false, err: 'exists', roll: roll(same[0]) });
         const pr = ss.getSheetByName('Programmes').getDataRange().getDisplayValues().filter(function (x) { return x[0] === prog; })[0];
         const pre = (pr && /^[A-Za-z]/.test(pr[1]) ? pr[1] : 'S').charAt(0).toUpperCase();
-        let n = 0; rows.forEach(function (x) { const m = roll(x[0]).match(new RegExp('^' + pre + '(\\d+)$')); if (m && +m[1] > n) n = +m[1]; });
-        const id = pre + ('00' + (n + 1)).slice(-Math.max(3, String(n + 1).length));
-        const pin = String(Math.floor(1000 + Math.random() * 9000));
-        sh.appendRow([id, pin, clean(name, 100), clean(prog, 100), clean(d.mentor, 60), clean(d.batch, 60), clean(d.exam, 100), clean(phone, 20), 'Yes', '', clean(d.examDate, 12), '', t]);
+        const used = {}; rows.forEach(function (x) { used[roll(x[0])] = 1; });
+        let id = ''; do { id = pre + String(Math.floor(10000 + Math.random() * 90000)); } while (used[id]);
+        sh.appendRow([id, '', clean(name, 100), clean(prog, 100), clean(d.mentor, 60), clean(d.batch, 60), clean(d.exam, 100), clean(phone, 20), 'Yes', '', clean(d.examDate, 12), '', t]);
         const prow = parseInt(d.payRow, 10), ps = ss.getSheetByName('Payments');
         if (prow >= 2 && prow <= ps.getLastRow()) ps.getRange(prow, 12).setValue('Enrolled as ' + id);
-        return out({ ok: true, roll: id, pin: pin });
+        return out({ ok: true, roll: id });
       }
       if (d.type === 'score') {
         const r = roll(d.roll), sc = num(d.score), mx = num(d.max), test = String(d.test || '').trim();
