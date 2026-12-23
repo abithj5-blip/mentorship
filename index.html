@@ -294,18 +294,21 @@ footer b{color:#fff}
 {
 const S='https://abithsirenglish.com';
 let P=[
- {id:'qa',name:'Personal Mentorship Program for Quants',short:'Quants',open:true,who:'For aspirants who lose marks in Quants and want Mains-level speed',fee:'₹3,600',dur:'6 months',forW:'Prelims and Mains',
+ {id:'qa',name:'Personal Mentorship Program for Quants',short:'Quants',soon:true,who:'For aspirants who lose marks in Quants and want Mains-level speed',fee:'₹3,600',dur:'6 months',forW:'Prelims and Mains',
   tags:['Educator: Velu Sir','60 seats only','4 courses'],
-  pts:['Weak-topic assessment when you join','Daily homework and same-day doubt clearing','Weekly sectional tests with mark review','4 courses: Quants Test Batch, Complete DI Course, Beginners Quants Course, SBI PO/Clerk PDF Course'],
+  pts:['Weak-topic assessment when you join','Daily homework and same-day doubt clearing','Weekly sectional tests with mark review','Quants Test Batch included: 23 tests, with a PDF for each','4 courses: Quants Test Batch, Complete DI Course, Beginners Quants Course, SBI PO/Clerk PDF Course'],
   plan:S+'/plans/019e06c8-55d1-7d7b-89d9-bc5d83141e0b',course:S+'/course/personal-mentorship-program-for-quants'},
- {id:'ca',name:'Personal Mentorship Program for Current Affairs',short:'Current Affairs',soon:true,course:S+'/course/personal-mentorship-program-for-current-affairs'},
- {id:'eng',name:'Personal Mentorship Program for English',short:'English',open:false,who:'For Mains aspirants who want English taken from average to high-scoring',fee:'₹4,000',dur:'6 months',forW:'Mains aspirants only',
+ {id:'ca',name:'Personal Mentorship Program for Current Affairs',short:'Current Affairs',soon:true,who:'For Mains aspirants who want a mentor for Current Affairs, month by month',fee:'',dur:'',forW:'Mains aspirants only',
+  tags:['With Sriram Sir','Limited seats'],
+  pts:['1-to-1 mentorship in Current Affairs with everyday mentor contact','Viva classes with Sriram Sir','Monthly Current Affairs PDFs, Static GK PDFs and RBI & SEBI circular PDFs','Monthly revision MCQs and mock tests','Weekly analysis of your progress'],
+  course:S+'/course/personal-mentorship-program-for-current-affairs'},
+ {id:'eng',name:'Personal Mentorship Program for English',short:'English',soon:true,who:'For Mains aspirants who want English taken from average to high-scoring',fee:'₹4,000',dur:'6 months',forW:'Mains aspirants only',
   tags:['With Abith Sir','Limited seats'],
-  pts:['1-to-1 subject mentorship with everyday mentor contact','Internal tests and IBPS/SBI sectionals tracked','Homework and video log checked by your mentor','Topic-wise weak-area breakdown and a weekly report card'],
+  pts:['1-to-1 subject mentorship with everyday mentor contact','Internal tests and IBPS/SBI sectionals tracked','Homework and video log checked by your mentor','Topic-wise weak-area breakdown and a weekly report card','166 video classes, 92 PDFs and 218 quizzes'],
   course:S+'/course/personal-mentorship-program-for-english-2026'},
- {id:'beg',name:'Beginners Guidance Programme',short:'Beginners',open:false,who:'For aspirants starting from zero who need every beginner class and a plan of their own',fee:'₹1,999',dur:'6 months',forW:'Beginners',
+ {id:'beg',name:'Beginners Guidance Programme',short:'Beginners',soon:true,who:'For aspirants starting from zero who need every beginner class and a plan of their own',fee:'₹1,999',dur:'6 months',forW:'Beginners',
   tags:['90 seats (3 batches × 30)','9 courses','Free PDF course'],
-  pts:['Beginners Class for English, Aptitude and Reasoning 2026','5 in One Banking Foundation, AK47 Complete Reasoning, CR + Mains Course for English, Data Interpretation for Mains','Beginners PDF Course, SBI PO/Clerk 2026 PDF Course and Test Batch 2026','Customised schedule, specialised ranking and 5 remedial tracks'],
+  pts:['Beginners Class for English, Aptitude and Reasoning 2026','5 in One Banking Foundation, AK47 Complete Reasoning, CR + Mains Course for English, Data Interpretation for Mains','Beginners PDF Course and SBI PO/Clerk 2026 PDF Course','Customised schedule, specialised ranking and 5 remedial tracks'],
   plan:S+'/plans/01a084c1-81c3-7a4c-b102-2657bc79c719',course:S+'/plans/01a084c1-81c3-7a4c-b102-2657bc79c719'}
 ];
 const M=[
@@ -339,23 +342,23 @@ const more=p=>PG[p.short]?`<a class="more" href="${PG[p.short]}">${L('Full detai
 const wa=t=>'https://wa.me/916384053889?text='+encodeURIComponent(t);
 const $=id=>document.getElementById(id);
 function render(){
-$('progGrid').innerHTML=P.map(p=>p.soon?`<article class="prog"><div class="status soon">● ${L('Batch coming soon','புதிய பேட்ச் விரைவில்')} · ${esc(p.short)}</div><h3>${esc(p.name)}</h3><div class="who">${L('The new batch is coming soon.','புதிய பேட்ச் விரைவில் தொடங்கும்.')}</div>${more(p)}<button class="btn ghost" type="button" data-wl="${esc(p.name)}">${L('Join the waitlist','காத்திருப்புப் பட்டியலில் சேருங்கள்')}</button><form class="wl" hidden><input name="n" required placeholder="${L('Your name','உங்கள் பெயர்')}" autocomplete="name"><input name="p" required type="tel" inputmode="tel" pattern="[0-9+ ]{10,15}" placeholder="${L('Phone / WhatsApp','போன் / வாட்ஸ்அப்')}" autocomplete="tel"><button class="btn gold" type="submit">${L('Add me','என்னைச் சேருங்கள்')}</button></form></article>`:`<article class="prog">
-<div class="status ${p.open?'open':'shut'}">● ${p.open?L('Admissions open','சேர்க்கை நடைபெறுகிறது'):L('Admissions closed','சேர்க்கை முடிந்தது')} · ${esc(p.short)}</div>
-<h3>${esc(p.name)}</h3><div class="who">${esc(p.who)}</div>
-<div class="tags">${p.tags.map(t=>'<span>'+esc(t)+'</span>').join('')}</div>
-<ul>${p.pts.map(x=>'<li>'+esc(x)+'</li>').join('')}</ul>
-<div class="price">${esc(p.fee)} <small>/ ${esc(D(p.dur))}</small></div>${seats(p)}
+$('progGrid').innerHTML=P.map(p=>`<article class="prog">
+<div class="status ${p.open?'open':p.soon?'soon':'shut'}">● ${p.open?L('Admissions open','சேர்க்கை நடைபெறுகிறது'):p.soon?L('Batch starting soon','பேட்ச் விரைவில் தொடங்குகிறது'):L('Admissions closed','சேர்க்கை முடிந்தது')} · ${esc(p.short)}</div>
+<h3>${esc(p.name)}</h3><div class="who">${esc(p.who||'')}</div>
+<div class="tags">${(p.tags||[]).map(t=>'<span>'+esc(t)+'</span>').join('')}</div>
+<ul>${(p.pts||[]).map(x=>'<li>'+esc(x)+'</li>').join('')}</ul>
+${p.fee?`<div class="price">${esc(p.fee)}${p.dur?` <small>/ ${esc(D(p.dur))}</small>`:''}</div>`:''}${seats(p)}
 ${more(p)}
 ${p.open&&p.plan?`<a class="btn gold" href="${p.plan}" target="_blank" rel="noopener">${L('Join now','இப்போதே சேருங்கள்')}</a>`:`<button class="btn ghost" type="button" data-wl="${esc(p.name)}">${L('Join the waitlist','காத்திருப்புப் பட்டியலில் சேருங்கள்')}</button><form class="wl" hidden><input name="n" required placeholder="${L('Your name','உங்கள் பெயர்')}" autocomplete="name"><input name="p" required type="tel" inputmode="tel" pattern="[0-9+ ]{10,15}" placeholder="${L('Phone / WhatsApp','போன் / வாட்ஸ்அப்')}" autocomplete="tel"><button class="btn gold" type="submit">${L('Add me','என்னைச் சேருங்கள்')}</button></form>`}
 </article>`).join('');
 $('people').innerHTML=M.map(m=>`<div class="pc"><div class="av">${m.i}</div><small>${esc(L(m.role,m.roleTa))}</small><h3>${esc(m.name)}</h3><p>${esc(L(m.txt,m.txtTa))}</p></div>`).join('');
-$('feeRows').innerHTML=P.map(p=>p.soon?`<tr><td><b>${esc(p.short)}</b></td><td>${L('Coming soon','விரைவில்')}</td><td></td><td></td><td>${L('Coming soon','விரைவில்')}</td></tr>`:`<tr><td><b>${esc(p.short)}</b></td><td>${esc(p.fee)}</td><td>${esc(D(p.dur))}</td><td>${esc(p.forW)}</td><td>${p.open?L('Open','திறந்துள்ளது'):L('Closed','முடிந்தது')}</td></tr>`).join('');
+$('feeRows').innerHTML=P.map(p=>`<tr><td><b>${esc(p.short)}</b></td><td>${esc(p.fee||'')}</td><td>${esc(D(p.dur||''))}</td><td>${esc(p.forW||'')}</td><td>${p.open?L('Open','திறந்துள்ளது'):p.soon?L('Starting soon','விரைவில் தொடங்குகிறது'):L('Closed','முடிந்தது')}</td></tr>`).join('');
 $('faqList').innerHTML=(lang==='ta'?FT:F).map(([q,a])=>`<details><summary>${esc(q)}</summary><p>${esc(a)}</p></details>`).join('');
 $('courseLinks').innerHTML=P.map(p=>`<a href="${p.course}" target="_blank" rel="noopener"><small>${esc(p.short)}</small><b>${esc(p.name)}</b><span>${L('Open my course →','என் கோர்ஸைத் திற →')}</span></a>`).join('');
 const opts=P.map(p=>`<option>${esc(p.name)}</option>`).join('');$('fProg').innerHTML=opts;$('ciProg').innerHTML=opts;
 }
 render();
-fetch(API).then(r=>r.json()).then(d=>{if(Array.isArray(d)&&d.length){P=d.map(x=>({...x,open:x.status==='Open',soon:x.status==='Coming soon',tags:x.tags||[],pts:x.pts||[]}));render();}}).catch(()=>{});
+fetch(API).then(r=>r.json()).then(d=>{if(Array.isArray(d)&&d.length){P=d.map(x=>({...x,open:x.status==='Open',soon:/soon/i.test(x.status||''),tags:x.tags||[],pts:x.pts||[]}));render();}}).catch(()=>{});
 let EX=[];function drawEx(){const s=$('exams');if(!EX.length){s.hidden=true;return}s.hidden=false;$('exGrid').innerHTML=EX.map(e=>`<div><b>${esc(e.days)}</b><small>${e.days===1?L('day left','நாள் உள்ளது'):e.days===0?L('today','இன்று'):L('days left','நாட்கள் உள்ளன')}</small><h3>${esc(e.name)}</h3><p>${esc(e.date)}${e.note?' · '+esc(e.note):''}</p></div>`).join('')}
 fetch(API+'?what=exams').then(r=>r.json()).then(d=>{if(Array.isArray(d)){EX=d;drawEx()}}).catch(()=>{});
 function setLang(l){lang=l;try{localStorage.setItem('lang',l)}catch(e){}
