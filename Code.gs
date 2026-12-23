@@ -2,6 +2,8 @@ const SS_ID = '1-DOu6rwJs5j0ptfE-N7w48gUazOymsyxBcjwXs_sG4Q';
 const TZ = 'Asia/Kolkata';
 function book() { return SpreadsheetApp.openById(SS_ID); }
 function clean(v, max) { v = String(v == null ? '' : v).slice(0, max || 500); return /^[=+\-@]/.test(v) ? "'" + v : v; }
+function frac(v, max) { v = clean(v, max); return /^\d+\s*[\/\-.]\s*\d+$/.test(v) ? "'" + v : v; }
+function fracRead(v) { return v instanceof Date ? Utilities.formatDate(v, TZ, 'd/M') : txt(v); }
 function split(v) { return String(v || '').split('|').map(function (s) { return s.trim(); }).filter(String); }
 function out(o) { return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON); }
 function body(sh) { const v = sh.getDataRange().getValues(); v.shift(); return v; }
@@ -68,7 +70,7 @@ function progressRows(ss) {
     const s = num(r[3]), mx = num(r[4]);
     return { roll: roll(r[0]), d: day(r[1]), date: txt(r[1]), test: txt(r[2]), score: s, max: mx,
       pct: (s != null && mx) ? Math.round(s / mx * 1000) / 10 : null, rank: txt(r[5]), size: txt(r[6]),
-      att: num(r[7]), quiz: txt(r[8]), track: txt(r[9]), next: txt(r[10]), revise: txt(r[11]), note: txt(r[12]),
+      att: num(r[7]), quiz: fracRead(r[8]), track: txt(r[9]), next: txt(r[10]), revise: txt(r[11]), note: txt(r[12]),
       e: num(r[13]), q: num(r[14]), rs: num(r[15]), ga: num(r[16]), comp: num(r[17]) };
   });
   const seen = {};
@@ -354,7 +356,7 @@ function doPost(e) {
         const pc = function (v) { const x = num(v); return (x == null || x < 0 || x > 100) ? '' : x; };
         const m = String(d.week || '').match(/^(\d{4})-(\d{2})-(\d{2})$/);
         const wk = m ? m[3] + '-' + m[2] + '-' + m[1] : Utilities.formatDate(t, TZ, 'dd-MM-yyyy');
-        ss.getSheetByName('Progress').appendRow([r, wk, clean(test, 80), sc, mx, clean(d.rank, 6), clean(d.size, 6), pc(d.att), clean(d.quiz, 10), clean(d.track, 60), clean(d.next, 80), clean(d.revise, 120), clean(d.note, 500), pc(d.e), pc(d.q), pc(d.rs), pc(d.ga), pc(d.comp)]);
+        ss.getSheetByName('Progress').appendRow([r, wk, clean(test, 80), sc, mx, clean(d.rank, 6), clean(d.size, 6), pc(d.att), frac(d.quiz, 10), clean(d.track, 60), clean(d.next, 80), clean(d.revise, 120), clean(d.note, 500), pc(d.e), pc(d.q), pc(d.rs), pc(d.ga), pc(d.comp)]);
         return out({ ok: true });
       }
       if (d.type === 'studentEdit') {
@@ -412,7 +414,7 @@ function doPost(e) {
       ss.getSheetByName('Enquiries').appendRow([t, clean(d.name, 100), clean(d.phone, 20), clean(d.prog, 100), clean(d.kind, 50), clean(d.exam, 100), clean(d.msg), 'New', '', '', refc(d.ref)]);
       alertEmail(ss, 'new enquiry from ' + clean(d.name, 60), ['Name: ' + clean(d.name, 100), 'Phone: ' + clean(d.phone, 20), 'Programme: ' + clean(d.prog, 100), d.exam ? 'Exam: ' + clean(d.exam, 100) : '', d.msg ? 'Message: ' + clean(d.msg) : '']);
     } else if (d.type === 'checkin') {
-      ss.getSheetByName('Checkins').appendRow([t, clean(d.name, 100), clean(d.prog, 100), clean(d.cls, 10), clean(d.quiz, 10), clean(d.score, 20), clean(d.hours, 10), clean(d.doubt), clean(roll(d.roll), 20)]);
+      ss.getSheetByName('Checkins').appendRow([t, clean(d.name, 100), clean(d.prog, 100), clean(d.cls, 10), clean(d.quiz, 10), frac(d.score, 20), clean(d.hours, 10), clean(d.doubt), clean(roll(d.roll), 20)]);
     } else if (d.type === 'waitlist') {
       const wsh = ss.getSheetByName('Waitlist'), wprog = clean(d.prog, 100), wph = String(d.phone || '').replace(/\D/g, '').slice(-10);
       const wr = body(wsh).filter(function (r) { return r[1] && txt(r[3]) === wprog && (txt(r[5]) || 'Waiting') === 'Waiting'; });
