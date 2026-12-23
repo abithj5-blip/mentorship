@@ -49,6 +49,7 @@ footer{background:var(--navy);color:#c9d4ea;padding:22px 18px;font-size:14px;tex
 <h1>Personal Mentorship Program for Quants</h1><p class="who" id="who" data-ta="Quants-இல் மதிப்பெண் இழப்பவர்களுக்கும், Mains நிலை வேகம் வேண்டுபவர்களுக்கும்">For aspirants who lose marks in Quants and want Mains-level speed</p>
 <div id="tags"><span class="chip" data-ta="ஆசிரியர்: Velu Sir">Educator: Velu Sir</span><span class="chip" data-ta="60 இடங்கள் மட்டும்">60 seats only</span><span class="chip" data-ta="4 கோர்ஸ்கள்">4 courses</span></div>
 <div class="price" id="fee">₹3,600 <small>/ 6 months</small></div>
+<div id="meta" style="font-weight:600;color:#fff" hidden></div>
 <div class="acts"><a id="join" class="btn gold" href="https://abithsirenglish.com/plans/019e06c8-55d1-7d7b-89d9-bc5d83141e0b" target="_blank" rel="noopener" data-ta="இப்போதே சேருங்கள்">Join now</a>
 <a class="btn ghost" href="#askbox" id="ask">Ask for a call</a>
 <a class="btn wa" href="https://wa.me/916384053889?text=Hi%2C%20I%20want%20to%20know%20about%20the%20Personal%20Mentorship%20Program%20for%20Quants." target="_blank" rel="noopener" data-ta="வாட்ஸ்அப்பில் கேளுங்கள்">Ask on WhatsApp</a></div>
@@ -93,6 +94,9 @@ function paint(){
  $('lt').hidden=!open;$('lf').dataset.kind=open?'enq':'wl';$('lb').textContent=L(open?'Ask for a call':'Add me to the waitlist');
  $('fh').textContent=L(open?'Want to talk before you join?':'Admissions are closed right now');
  $('fp').textContent=L(open?'Leave your number and our team will call you.':'Leave your number and we will message you on WhatsApp the day the batch opens.');
+ {const s=ST.sheet||{},a=[],ta=lang==='ta';if(s.starts)a.push((ta?'பேட்ச் தொடக்கம்: ':'Batch starts ')+esc(s.starts));
+  if(open&&s.left!==''&&s.left!=null)a.push(+s.left===0?(ta?'பேட்ச் நிரம்பியது':'Batch full'):s.total?(ta?s.total+' இடங்களில் '+s.left+' மீதம்':s.left+' of '+s.total+' seats left'):(ta?s.left+' இடங்கள் மீதம்':s.left+' seats left'));
+  $('meta').innerHTML=a.join(' · ');$('meta').hidden=!a.length;}
  if(ST.sheet){const s=ST.sheet,same=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
   if(s.who&&s.who!==ST.who0){$('who').textContent=s.who}
   if(s.tags&&s.tags.length&&!same(s.tags,ST.tags0))$('tags').innerHTML=s.tags.map(t=>'<span class="chip">'+esc(t)+'</span>').join('');
