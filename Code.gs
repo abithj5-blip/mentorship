@@ -280,6 +280,38 @@ function mentorView(ss) {
   return { ok: true, call: call, enq: enq, wait: wait, diag: diag, calls: calls, doubts: doubts, feedback: feedback, pay: pay, refs: refStats(ss), inactive: inactive, week: summary(ss, call), counts: { students: students.length } };
 }
 
+/* ---------- scorecard analysis: level and rank ---------- */
+const SCORE_HEAD = ['Time', 'Name', 'Phone', 'Exam', 'Year', 'State', 'Category', 'Result', 'Mains before 2026', 'Level', 'Total', 'Max', 'Percent', 'Cut-off', 'Gap', 'Attempts', 'Accuracy %', 'Marks lost', 'Weak area', 'Suggested', 'Section detail', 'Status', 'Ref'];
+/* Levels by Mains written before 2026: 0 to 2, 3 to 7, above 7. */
+function scoreLevel(n) { return n <= 2 ? 'Fresher' : (n <= 7 ? 'Experienced' : 'Senior'); }
+function scoreSheet(ss) {
+  let sh = ss.getSheetByName('Scorecards');
+  if (!sh) { sh = ss.insertSheet('Scorecards'); sh.appendRow(SCORE_HEAD); sh.setFrozenRows(1); }
+  return sh;
+}
+const SCORE_STATUS = ['Cleared', 'Did not clear', 'Marks not released', 'Yet to write'];
+/* Where one student stands in one exam, among everyone who entered that exam and year. One entry a phone number: the latest row counts.
+   marks: rank by percentage, only when marks are in. att: standing by total attempts, for students whose marks are awaited. */
+function scoreRank(all, exam, year, phone, mains) {
+  const me = String(phone).replace(/\D/g, '').slice(-10), last = {};
+  all.forEach(function (r) {
+    if (txt(r[3]) !== exam || txt(r[4]) !== String(year)) return;
+    const k = String(r[2]).replace(/\D/g, '').slice(-10);
+    if (k.length === 10) last[k] = { pct: r[12] === '' ? null : Number(r[12]), att: r[15] === '' ? null : Number(r[15]), lvl: txt(r[9]) };
+  });
+  const mine = last[me], res = { exam: exam, level: scoreLevel(mains), marks: null, att: null };
+  if (!mine) return res;
+  const rows = Object.keys(last).map(function (k) { return last[k]; });
+  const pack = function (key, sameLevel) {
+    const list = rows.filter(function (x) { return x[key] != null && !isNaN(x[key]) && (!sameLevel || x.lvl === mine.lvl); }).map(function (x) { return x[key]; });
+    const sum = list.reduce(function (a, b) { return a + b; }, 0);
+    return { pos: 1 + list.filter(function (p) { return p > mine[key]; }).length, n: list.length, top: Math.max.apply(null, list), avg: Math.round(sum / list.length * 10) / 10 };
+  };
+  if (mine.pct != null) res.marks = { lvl: pack('pct', true), all: pack('pct', false) };
+  else if (mine.att != null) res.att = { lvl: pack('att', true), all: pack('att', false) };
+  return res;
+}
+
 /* ---------- write ---------- */
 const LEAD = { Enquiries: { status: 8, time: 9, notes: 10 }, Diagnostic: { status: 12 }, Waitlist: { status: 6 }, Payments: { status: 9, by: 10, time: 11, notes: 12 } };
 const OK_STATUS = ['New', 'Called', 'Interested', 'Joined', 'Not interested', 'Waiting', 'Informed', 'Verified', 'Not found'];
@@ -429,6 +461,26 @@ function doPost(e) {
       ss.getSheetByName('Diagnostic').appendRow([t, clean(d.name, 100), clean(d.phone, 20), clean(d.exam, 100), clean(d.stage, 40), e1, q1, r1,
         (e1 === '' || q1 === '' || r1 === '') ? '' : e1 + q1 + r1, clean(d.weak, 60), clean(d.rec, 100), 'New', refc(d.ref), Number(d.max) === 30 ? 30 : 15]);
       alertEmail(ss, 'free test taken by ' + clean(d.name, 60), ['Name: ' + clean(d.name, 100), 'Phone: ' + clean(d.phone, 20), 'Score (each out of ' + (Number(d.max) === 30 ? 10 : 5) + '): English ' + e1 + ', Quants ' + q1 + ', Reasoning ' + r1, 'Weak area: ' + clean(d.weak, 60), 'Suggested: ' + clean(d.rec, 100)]);
+    } else if (d.type === 'scorecard') {
+      /* One student, every exam of the year in one request. Each exam is one row; a later entry for the same exam replaces the earlier one in the ranking. */
+      const f = function (v, lo, hi) { const x = parseFloat(v); return (isNaN(x) || x < lo || x > hi) ? '' : Math.round(x * 100) / 100; };
+      const phone = String(d.phone || '').replace(/[^0-9+ ]/g, '').slice(0, 20), name = String(d.name || '').trim(), mains = parseInt(d.mains, 10);
+      const cards = Array.isArray(d.cards) ? d.cards.slice(0, 14) : [], year = clean(d.year, 6), rows = [];
+      if (!name || phone.replace(/\D/g, '').length < 10 || !(mains >= 0 && mains <= 30) || !cards.length) return out({ ok: false, err: 'missing' });
+      for (let i = 0; i < cards.length; i++) {
+        const c = cards[i] || {}, exam = clean(c.exam, 60), st = SCORE_STATUS.indexOf(c.result) < 0 ? '' : c.result, marked = st === 'Cleared' || st === 'Did not clear';
+        const total = marked ? f(c.total, -100, 400) : '', max = marked ? f(c.max, 1, 400) : '';
+        if (!String(c.exam || '').trim() || !st || (marked && (total === '' || max === '' || total > max))) return out({ ok: false, err: 'missing' });
+        rows.push([t, clean(name, 100), clean(phone, 20), exam, year, clean(d.state, 40), clean(d.cat, 20), st, mains, scoreLevel(mains),
+          total, max, marked ? Math.round(total / max * 10000) / 100 : '', marked ? f(c.cut, 0, 400) : '', marked ? f(c.gap, -400, 400) : '', st === 'Yet to write' ? '' : f(c.att, 0, 400),
+          marked ? f(c.acc, 0, 100) : '', marked ? f(c.lost, 0, 400) : '', clean(c.weak, 60), clean(d.rec, 100), clean(c.detail, 1500), 'New', refc(d.ref)]);
+      }
+      const sh = scoreSheet(ss);
+      rows.forEach(function (r) { sh.appendRow(r); });
+      alertEmail(ss, 'scorecards entered by ' + clean(name, 60), ['Name: ' + clean(name, 100), 'Phone: ' + clean(phone, 20), 'Mains written before 2026: ' + mains + ' (' + scoreLevel(mains) + ' level)']
+        .concat(rows.map(function (r) { return r[3] + ': ' + (r[10] === '' ? r[7] + (r[15] === '' ? '' : ', ' + r[15] + ' attempts') : r[10] + ' out of ' + r[11] + ' (' + r[7] + ')'); })).concat(d.rec ? ['Suggested: ' + clean(d.rec, 100)] : []));
+      const all = body(sh);
+      return out({ ok: true, ranks: rows.map(function (r) { return scoreRank(all, r[3], year, phone, mains); }) });
     } else if (d.type === 'payment') {
       const pref = String(d.payref || '').toUpperCase().replace(/[^A-Z0-9_\-]/g, '').slice(0, 40), phone = String(d.phone || '').replace(/[^0-9+ ]/g, '').slice(0, 20);
       if (pref.length < 6 || !String(d.name || '').trim() || phone.replace(/\D/g, '').length < 10 || !String(d.prog || '').trim()) return out({ ok: false, err: 'missing' });
