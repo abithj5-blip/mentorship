@@ -260,5 +260,12 @@ $('sf').addEventListener('submit',e=>{e.preventDefault();const b=$('sBtn'),m=$('
 function flash(el){el.style.outline='2px solid #1f8a55';setTimeout(()=>el.style.outline='',900)}
 function alertBox(el,t){el.insertAdjacentHTML('afterend',`<span class="err" style="font-size:13px">${t}</span>`)}
 </script>
+<style id="dz">
+/* design pass: squarer panels and plain labels on the working screens */
+body{background:var(--card)}
+main .card{border-radius:6px}
+main h1{letter-spacing:-.015em}
+main [style*="text-transform:uppercase"]{text-transform:none!important;letter-spacing:0!important}
+</style>
 </body>
 </html>
