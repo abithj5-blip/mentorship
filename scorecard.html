@@ -315,8 +315,8 @@ function yearVerdict(Y){
  if(Y.preC>0&&Y.preF>0)out.push(`You cleared ${Y.preC} Prelims and missed ${Y.preF}. Your Prelims level is not steady yet, so keep Prelims practice going alongside any Mains work.`);
  const la=Y.marked.filter(x=>x.A.someAtt&&x.A.lost>0),L=r2(la.reduce((a,x)=>a+x.A.lost,0));
  if(la.length>1)out.push(`Wrong answers cost you ${mk(L)} across ${la.length} exams, about ${r1(L/la.length)} an exam.`);
- const miss=Y.marked.filter(x=>x.A.gap!=null&&x.A.gap<0).sort((a,b)=>b.A.gap-a.A.gap)[0];
- if(miss)out.push(`Your closest miss was ${miss.exam}, by ${mk(r2(-miss.A.gap))}.`);
+ const miss=Y.marked.map(x=>{const A=x.A;if(A.gap!=null&&A.gap<0)return{x,by:-A.gap};if(A.missed.length){const s=A.missed.slice().sort((a,b)=>b.short-a.short)[0];return{x,by:s.short,sec:s.name}}return null}).filter(Boolean).sort((a,b)=>a.by-b.by)[0];
+ if(miss)out.push(miss.sec?`Your closest miss was ${miss.x.exam}: ${mk(r2(miss.by))} short of the sectional cut-off in ${miss.sec}.`:`Your closest miss was ${miss.x.exam}, by ${mk(r2(miss.by))}.`);
  if(Y.wait.length)out.push(`Marks are awaited for ${list(Y.wait.map(x=>x.exam))}. Your attempts are registered. Add the marks here when the scorecard comes and your accuracy and rank will be worked out.`);
  if(Y.next.length)out.push(`${list(Y.next.map(x=>x.exam))}: registered as yet to write. Come back on the day of the exam and enter your attempts while you remember them.`);
  const had=n===0?'You had not written a Mains before 2026':`You had written ${n} Mains before 2026`;
@@ -563,8 +563,8 @@ function ranks(R,Y){
 const wd=x=>Math.max(0,Math.min(100,x*100)).toFixed(1)+'%';
 const KCOL={English:'#1d6fd8',Quants:'#e07b00',Reasoning:'#0e9488','General Awareness':'#c0264d',Computer:'#64748b',Other:'#64748b'};
 function cutChart(Y){
- return `<div class="ch">${Y.marked.map(x=>{const A=x.A;return `<div class="cr"><span class="n">${esc(x.exam)}</span><div class="trk" role="img" aria-label="${A.total} of ${A.max}${A.cut!=null?', cut-off '+A.cut:''}"><i class="${A.cut==null?'fn':A.gap>=0?'fg':'fb'}" style="width:${wd(A.total/A.max)}"></i>${A.cut!=null?`<b style="left:${wd(A.cut/A.max)}"></b>`:''}</div><span class="val">${A.total} / ${A.max}${A.gap!=null?` <span class="${A.gap>=0?'up':'down'}">(${A.gap>=0?'+':''}${A.gap})</span>`:''}</span></div>`}).join('')}</div>
- <div class="key"><span><i class="fg"></i>At or above your cut-off</span><span><i class="fb"></i>Below your cut-off</span><span><i class="fn"></i>Cut-off not entered</span><span><s></s>Your cut-off</span></div>`}
+ return `<div class="ch">${Y.marked.map(x=>{const A=x.A;return `<div class="cr"><span class="n">${esc(x.exam)}</span><div class="trk" role="img" aria-label="${A.total} of ${A.max}${A.cut!=null?', cut-off '+A.cut:''}"><i class="${A.missed.length&&!(A.gap<0)?'fw':A.cut==null?'fn':A.gap>=0?'fg':'fb'}" style="width:${wd(A.total/A.max)}"></i>${A.cut!=null?`<b style="left:${wd(A.cut/A.max)}"></b>`:''}</div><span class="val">${A.total} / ${A.max}${A.gap!=null?` <span class="${A.gap>=0&&!A.missed.length?'up':'down'}">(${A.gap>=0?'+':''}${A.gap})</span>`:''}</span>${A.missed.length?`<span class="down" style="grid-column:1/-1;font-size:13.5px;margin-top:-6px">Sectional cut-off missed in ${esc(list(A.missed.map(s=>s.name)))}. This exam is not cleared.</span>`:''}</div>`}).join('')}</div>
+ <div class="key"><span><i class="fg"></i>At or above your cut-off</span><span><i class="fb"></i>Below your cut-off</span>${Y.marked.some(x=>x.A.missed.length&&!(x.A.gap<0))?'<span><i class="fw"></i>Sectional cut-off missed</span>':''}<span><i class="fn"></i>Cut-off not entered</span><span><s></s>Your cut-off</span></div>`}
 function areaCard(K){const c=K.st==='strong'?'s':K.st==='weak'?'w':'m',f=K.st==='strong'?'fg':K.st==='weak'?'fb':'fw';
  return `<div class="ar ${c}"><div class="t"><span>${esc(K.label)}</span><b>${pc(K.pct)}</b></div><div class="trk" role="img" aria-label="${pc(K.pct)} of the marks"><i class="${f}" style="width:${wd(K.pct)}"></i></div>
  <p>${K.acc!=null?`Accuracy <b style="color:var(--ink)">${pc(K.acc)}</b> · `:''}${K.n>1?`${K.st==='weak'?`weak in ${K.w} of ${K.n} exams`:K.st==='strong'?`strong in ${K.g} of ${K.n} exams`:`${K.g} strong, ${K.w} weak of ${K.n} exams`}`:'1 exam'}</p>
@@ -629,7 +629,7 @@ function examHtml(x,i){
 }
 function show(Y,who){
  const rows=Y.list.map((x,i)=>{const A=x.A,m=marked(x);
-  return `<tr><td><b>${esc(x.exam)}</b></td><td>${m?`${A.total} / ${A.max}`:x.status==='Yet to write'?'Yet to write':'Marks awaited'+(A&&A.hasAtt?` · ${A.att} attempts`:'')}</td><td>${m&&A.gap!=null?`<span class="${A.gap>=0?'up':'down'}">${A.gap>=0?'+':''}${A.gap}</span>`:'–'}</td><td>${m&&A.acc!=null?pc(A.acc):'–'}</td><td id="rc${i}">…</td></tr>`}).join('');
+  return `<tr><td><b>${esc(x.exam)}</b></td><td>${m?`${A.total} / ${A.max}`:x.status==='Yet to write'?'Yet to write':'Marks awaited'+(A&&A.hasAtt?` · ${A.att} attempts`:'')}</td><td>${m&&A.gap!=null?`<span class="${A.gap>=0&&!A.missed.length?'up':'down'}">${A.gap>=0?'+':''}${A.gap}</span>`:'–'}${m&&A.missed.length?'<br><span class="down" style="font-size:12.5px">sectional missed</span>':''}</td><td>${m&&A.acc!=null?pc(A.acc):'–'}</td><td id="rc${i}">…</td></tr>`}).join('');
  const R=Y.rec,p=R?(P.find(x=>x.name===R.p)||{}):{},open=p.status==='Open'&&p.plan;
  const msg=`Hi Sir, I analysed my 2026 exams on the scorecard page. ${Y.marked.map(x=>`${x.exam} ${x.A.total}/${x.A.max}`).join(', ')||'Marks awaited'}. Mains written before 2026: ${Y.mains}.`+(Y.weak.length?` Weak area: ${Y.weak[0].label}.`:'')+(R?` I want to know about the ${R.p}.`:'');
  const none='<p class="muted" style="margin:0">This is worked out from marks. Add the marks of at least one exam to see it.</p>';
