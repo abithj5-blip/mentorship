@@ -293,9 +293,9 @@ const SCORE_STATUS = ['Cleared', 'Did not clear', 'Marks not released', 'Yet to 
 /* Where one student stands in one exam, among everyone who entered that exam and year. One entry a phone number: the latest row counts.
    marks: rank by percentage, only when marks are in. att: standing by total attempts, for students whose marks are awaited. */
 function scoreRank(all, exam, year, phone, mains) {
-  const me = String(phone).replace(/\D/g, '').slice(-10), last = {};
+  const me = String(phone).replace(/\D/g, '').slice(-10), last = {}, key = function (v) { return txt(v).toLowerCase().replace(/\s+/g, ' '); }, want = key(exam);
   all.forEach(function (r) {
-    if (txt(r[3]) !== exam || txt(r[4]) !== String(year)) return;
+    if (key(r[3]) !== want || txt(r[4]) !== String(year)) return;
     const k = String(r[2]).replace(/\D/g, '').slice(-10);
     if (k.length === 10) last[k] = { pct: r[12] === '' ? null : Number(r[12]), att: r[15] === '' ? null : Number(r[15]), lvl: txt(r[9]) };
   });

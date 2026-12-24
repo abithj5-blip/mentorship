@@ -44,6 +44,7 @@ h2{font-size:19px;margin-bottom:12px}
 @media(max-width:560px){.kp4{grid-template-columns:1fr 1fr;gap:10px}.kp4 .card{padding:12px}.kp4 .v{font-size:24px}.kp4 .k{font-size:11px;letter-spacing:.04em}}
 .sr h3{flex:1 1 9em;overflow-wrap:break-word}
 .tw table{min-width:470px}
+.swp{display:none}@media(max-width:540px){.swp{display:block}}
 ul.pts,ol.pts{margin:0;padding-left:20px}.pts li{margin:8px 0}
 .acts{display:flex;gap:10px;flex-wrap:wrap}
 @media print{header.top,.acts,.noprint,#menuBtn,#siteMenu{display:none!important}body{background:#fff}main{padding-top:0}.sec,.kpi,.rank .box,li{break-inside:avoid}h2{break-after:avoid}}
@@ -135,7 +136,7 @@ function section(s){
  o.short=s.cut!=null&&s.marks<s.cut?r2(s.cut-s.marks):0;
  if(s.att==null)return o;
  o.left=s.q-s.att;o.rate=s.att/s.q;
- if(s.att===0){o.c=0;o.w=0;o.lost=0;o.acc=null;return o}
+ if(s.att===0){o.c=0;o.w=0;o.lost=0;o.acc=null;o.off=s.marks!==0;return o}
  const raw=(s.marks/m+0.25*s.att)/1.25;
  o.off=raw>s.att+1.2||raw<-1.2;
  o.c=Math.round(Math.max(0,Math.min(s.att,raw)));o.w=s.att-o.c;o.lost=r2(0.25*m*o.w);o.acc=o.c/s.att;
@@ -370,6 +371,7 @@ function num(el){if(!el)return null;const v=el.value.trim();if(v==='')return nul
 function readExam(b){
  const e=EX.find(x=>x.id===b.dataset.id),status=b.querySelector('.stt').value,m=status==='Cleared'||status==='Did not clear',secs=[],stage=e.custom?b.querySelector('.stg').value:e.stage;let err='',name=e.custom?b.querySelector('.xn').value.trim().replace(/\s+/g,' '):e.name;
  if(!name)return{err:'Other exam: type the name of the exam.'};
+ if(e.custom){const same=EX.find(x=>!x.custom&&x.name.toLowerCase()===name.toLowerCase());if(same)return{err:`${same.name} is in the list above. Tick it there and untick the other exam.`}}
  if(status==='Yet to write')return{entry:{id:e.id,exam:name,stage,status,secs:[]}};
  b.querySelectorAll('.sec').forEach((r,i)=>{
   const nm=e.custom?r.querySelector('.nm').value.trim():e.sec[i][0],q=num(r.querySelector('.q')),max=num(r.querySelector('.mx')),att=num(r.querySelector('.at')),marks=num(r.querySelector('.mk')),cut=num(r.querySelector('.ct'));
@@ -458,6 +460,7 @@ function examHtml(x,i){
   ${A.someAtt?kp('Lost to wrong answers',`<span class="${A.lost?'down':''}">${A.lost}</span>`,`About ${A.wrong} wrong answers`):kp('Lost to wrong answers','–','Attempts not entered')}</div>
   <p style="margin:0 0 10px">${A.zone?`<span class="chip ${A.zone.k}">${esc(A.zone.t)}</span>`:''}<span class="chip">${esc(x.status)}</span></p>
   <div id="rk${i}" style="margin-bottom:14px"><p class="muted" style="margin:0">Working out your rank…</p></div>
+  ${x.status==='Did not clear'&&g!=null&&g>=0&&!A.missed.length?'<p class="err" style="margin:0 0 12px;font-size:14px">You marked this exam as not cleared, but your total is above the cut-off you typed. Check the cut-off for your state and category, and the sectional cut-offs.</p>':x.status==='Cleared'&&g!=null&&g<0?'<p class="err" style="margin:0 0 12px;font-size:14px">You marked this exam as cleared, but your total is below the cut-off you typed. Check the cut-off for your state and category.</p>':''}
   ${verdict(A,true).length?`<ul class="pts" style="margin-bottom:14px">${verdict(A,true).map(v=>`<li>${esc(v)}</li>`).join('')}</ul>`:''}${A.secs.map(secHtml).join('')}`;
  }else if(x.status==='Marks not released'){
   sum=A.hasAtt?`${A.att} attempts of ${A.q} · marks awaited`:'Attempts registered · marks awaited';
@@ -475,7 +478,8 @@ function show(Y,who){
  <div class="card zone"><div class="muted" style="font-weight:600;font-size:13px;text-transform:uppercase;letter-spacing:.08em">2026 exams · ${esc(who.state)} · ${esc(who.cat)}</div>
  <h1 style="font-size:clamp(24px,5vw,32px);margin:6px 0 8px">${esc(who.name)}, your 2026 in ${Y.list.length} ${ex1(Y.list.length)}</h1>
  <p style="margin:0"><span class="chip">${esc(Y.level)} level: ${esc(levelNote(Y.mains))}</span></p></div>
- <div class="card"><h2>Your year at a glance</h2><div class="tw"><table><thead><tr><th>Exam</th><th>Score</th><th>Cut-off</th><th>Accuracy</th><th>Rank at your level</th></tr></thead><tbody>${rows}</tbody></table></div>
+ <div class="card"><h2>Your year at a glance</h2><div class="tw"><table><thead><tr><th>Exam</th><th>Score</th><th>Against the cut-off</th><th>Accuracy</th><th>Rank at your level</th></tr></thead><tbody>${rows}</tbody></table></div>
+ <p class="muted swp noprint" style="font-size:13px;margin:8px 0 0">Swipe the table sideways to see accuracy and rank.</p>
  <p class="muted" style="font-size:13.5px;margin:10px 0 0">Ranks are by total marks in each exam, among students who typed in their own scorecards.</p></div>
  <div class="card"><h2>What the year shows</h2><ul class="pts">${yearVerdict(Y).map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>
  <div class="grid g2">
