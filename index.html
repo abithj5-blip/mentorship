@@ -86,7 +86,8 @@ nav .links{display:flex;gap:14px;flex-wrap:nowrap;white-space:nowrap}nav .links 
 <h1 data-ta="உங்கள் முன்னேற்றத்தை <span>ஒவ்வொரு நாளும்</span> ஒருவர் கவனிக்கிறார்">Someone checks your progress <span>every single day</span></h1>
 <p data-ta="வகுப்புகள் மட்டும் வங்கித் தேர்வில் வெற்றி தராது. எங்கள் மென்டர்ஷிப் திட்டங்களில் உங்களுக்கென ஒரு தனிப்பட்ட வழிகாட்டி, உங்களுக்கான படிப்பு அட்டவணை, வாராந்திர மதிப்பெண் அட்டை, பேட்ச்சில் உங்கள் தரவரிசை கிடைக்கும். நீங்கள் எங்கே இருக்கிறீர்கள், அடுத்து எதைச் சரிசெய்ய வேண்டும் என்பது எப்போதும் தெரியும்.">Classes alone don't clear bank exams. Our mentorship programmes give you a personal mentor, a schedule built for you, a weekly report card and a rank in your batch, so you always know where you stand and what to fix next.</p>
 <div class="cta"><a class="btn gold" href="#programmes" data-ta="திட்டங்களைப் பாருங்கள்">See the programmes</a><a class="btn ghost" href="test.html" data-ta="இலவச 20 நிமிட டெஸ்ட் எழுதுங்கள்">Take the free 20-minute test</a><a class="btn ghost" href="scorecard.html" data-ta="உங்கள் தேர்வு ஸ்கோர்கார்டை பகுப்பாய்வு செய்யுங்கள்">Analyse my exam scorecard</a><a class="btn ghost" href="progress.html" data-ta="ஏற்கனவே சேர்ந்தவரா? என் முன்னேற்றம்">Already enrolled? My progress</a></div>
-<div class="stats"><div data-ta="4<small>மென்டர்ஷிப் திட்டங்கள்</small>">4<small>mentorship programmes</small></div><div data-ta="தினமும்<small>வழிகாட்டியுடன் தொடர்பு</small>">Everyday<small>mentor contact</small></div><div data-ta="வாரந்தோறும்<small>பகுப்பாய்வு, கண்காணிப்பு</small>">Weekly<small>analysis and tracking</small></div></div>
+<div class="wk" role="img" aria-label="A week in the programme: a mentor check on each day and a report card at the end of the week"><span><b>M</b><i></i></span><span><b>T</b><i></i></span><span><b>W</b><i></i></span><span><b>T</b><i></i></span><span><b>F</b><i></i></span><span><b>S</b><i></i></span><span><b>S</b><i></i></span><span class="rp" data-ta="வார மதிப்பெண் அட்டை">Weekly report card</span></div>
+<p class="wkc" data-ta="தினமும் வழிகாட்டியின் சரிபார்ப்பு, வாரந்தோறும் ஒரு மதிப்பெண் அட்டை.">A mentor check every day, and a report card every week.</p>
 </div>
 <figure class="rc"><img src="report-card.webp" width="900" height="930" alt="A weekly report card from the ASE Progress Desk for a sample student: this week against last week, remedial track and section accuracy"><figcaption data-ta="ஒவ்வொரு மாணவருக்கும் கிடைக்கும் வாராந்திர மதிப்பெண் அட்டை · மாதிரி மாணவர்">The weekly report card every mentee gets · sample student</figcaption></figure>
 </div></header>
@@ -415,5 +416,53 @@ $('ciForm').addEventListener('submit',e=>{e.preventDefault();
 </script>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 <!-- Cloudflare Web Analytics --><script defer src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "898c0ebd6bab481fbfb41888e32682ef"}'></script>
+<style id="dz">
+/* design pass: a ruled prospectus, the mentor's week as the one drawn element */
+body{font-variant-numeric:tabular-nums}
+.btn{border-radius:6px}
+.hero{padding:64px 0 76px}
+.hero h1{font-size:clamp(36px,5.6vw,60px);letter-spacing:-.015em}.hero h1 span{color:inherit}
+.hero p{margin:18px 0 0}
+.rc img{border-radius:6px}
+.wk{display:flex;gap:8px;align-items:flex-end;flex-wrap:wrap;margin-top:34px}
+.wk span{display:grid;gap:6px;justify-items:center}
+.wk b{font:600 12px Inter,sans-serif;color:#c9d4ea}
+.wk i{display:grid;place-items:center;width:40px;height:40px;border:1.5px solid rgba(255,255,255,.4);border-radius:3px}
+.wk i::after{content:"";width:16px;height:9px;border-left:3px solid var(--gold);border-bottom:3px solid var(--gold);transform:rotate(-45deg) translate(1px,-2px)}
+.wk .rp{display:grid;place-items:center;height:40px;padding:0 14px;background:var(--gold);color:#0b2a5b;font:700 14px Inter,"Noto Sans Tamil",sans-serif;border-radius:3px}
+.wkc{font-size:15px!important;margin:12px 0 0!important}
+@media(max-width:420px){.wk{gap:5px}.wk i{width:34px;height:34px}}
+.sec{padding:0 0 64px}.sec.soft{background:var(--bg)}
+.sec>.wrap::before{content:"";display:block;border-top:2px solid var(--ink);margin-bottom:26px}
+.sec.sc{padding-top:0}.sec.sc>.wrap::before{border-top-color:transparent;margin-bottom:56px}
+#enquire{padding-top:56px}.sec>.wrap.enq::before{display:none}.sec>.wrap.enq{border-top:2px solid var(--ink);padding-top:26px}
+h2{letter-spacing:-.01em}
+@media(min-width:900px){
+ .sec>.wrap:not(.enq){display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);column-gap:56px}
+ .sec>.wrap:not(.enq)>*,.sec>.wrap:not(.enq)::before{grid-column:1/-1}
+ .sec>.wrap:not(.enq)>h2{grid-column:1;grid-row:2;margin-bottom:34px}
+ .sec>.wrap:not(.enq)>h2+.lead{grid-column:2;grid-row:2;align-self:end;margin:0 0 38px;max-width:none}
+}
+@media(max-width:700px){.sec.fold{padding-bottom:0}.sec.fold>.wrap::before{margin-bottom:0}}
+/* programmes: one ruled row each */
+.prog{border:0;border-top:1px solid var(--line);border-radius:0;background:none;padding:26px 0}
+#progGrid>.prog:first-child{border-top:0;padding-top:4px}
+.tags span,.batch span.t{border-radius:3px}
+@media(min-width:1000px){
+ #progGrid{display:block}
+ .prog{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.35fr) minmax(210px,.62fr);grid-auto-flow:dense;column-gap:44px;row-gap:8px;align-items:start}
+ .prog>*{grid-column:1}.prog>h3{font-size:25px}.prog>.status{grid-column:1/-1;grid-row:1}
+ .prog>.pts{grid-column:2;grid-row:2/span 9}.prog>.pts>summary{font-weight:600}
+ .prog>.price{grid-column:3;grid-row:2/span 2;font-size:34px;line-height:1.1}
+ .prog>.seatline,.prog>.more,.prog>.btn,.prog>.wl,.prog>.wlok{grid-column:3}
+ .prog>.btn{margin-top:4px}
+}
+/* the cycle, people, proof */
+.step{border-top:0;border-left:1px solid var(--line);padding:0 0 0 18px}
+.tl div,.fbc,.shots img,.rv figure{border-radius:6px}
+.pc{border:0;border-top:1px solid var(--line);border-radius:0;background:none;padding:18px 0 0}.av{display:none}
+.pc h3{font-size:22px}
+.sc form,.enq form{border-radius:8px}
+</style>
 </body>
 </html>

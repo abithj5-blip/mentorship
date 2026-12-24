@@ -43,3 +43,10 @@ th{font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--mute
 @media(max-width:520px){table{font-size:13px}th,td{padding:8px 4px}th{font-size:11px;letter-spacing:.02em}}
 .hide{display:none!important}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+/* design pass: shared with every page */
+body{font-variant-numeric:tabular-nums}
+.card{border-radius:8px}.btn{border-radius:6px}
+th{text-transform:none;letter-spacing:0;font-size:13px;font-weight:600}
+.kpi .k{text-transform:none;letter-spacing:0;font-size:13px}
+.chip{border-radius:3px}
