@@ -89,6 +89,79 @@ details.xd>summary{cursor:pointer;padding:14px;display:flex;justify-content:spac
 details.xd>summary small{font:500 14px Inter,sans-serif;color:var(--mute)}
 details.xd>div{padding:0 14px 14px}
 @media print{details.xd>div{display:block}}
+
+/* ---------- design pass: one ruled sheet, measured against the cut-off line ---------- */
+main{max-width:1040px}
+#result,#start{font-variant-numeric:tabular-nums}
+#result th,#start th{text-transform:none;letter-spacing:0;font-size:13px;font-weight:600}
+#result .sub,#result .kpi .k,.grp{text-transform:none;letter-spacing:0}
+#result .sub{font-size:14px;font-weight:700;color:var(--ink);margin:20px 0 8px}
+.grp{font:700 15px Poppins,sans-serif;color:var(--ink);border-bottom:2px solid var(--ink);padding-bottom:6px;margin:22px 0 10px}
+#result .chip{border-radius:3px;padding:2px 8px;border-width:1.5px}
+/* the sheet */
+#result.grid{gap:0;background:var(--card);border:1px solid var(--line);border-radius:6px;overflow:hidden}
+#result>.card{border:0;border-radius:0;background:none;padding:26px 28px;border-top:1px solid var(--ink)}
+#result>.card>h2{font-size:20px;margin:0 0 14px}
+@media(min-width:900px){#result>.card:not(.hero):not(.rec){display:grid;grid-template-columns:200px minmax(0,1fr);column-gap:28px;align-items:start}
+ #result>.card:not(.hero):not(.rec)>*{grid-column:2}
+ #result>.card:not(.hero):not(.rec)>h2{grid-column:1;grid-row:1;margin:0}}
+#result>.acts{padding:20px 28px;border-top:1px solid var(--ink)}
+/* the hero: name, the cut-off line, the four figures */
+#result>.card.hero{background:#0b2a5b;color:#fff;border-top:0;border-left:0;padding:30px 28px 26px;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.hero .meta{color:#c9d4ea;font-size:14px;font-weight:500;margin:0}
+.hero h1{font-size:clamp(26px,5.4vw,40px);margin:6px 0 10px;letter-spacing:-.01em}
+.hero .chip{border-color:#f5b800;color:#f5b800}
+.hero h2{font:600 15px Inter,sans-serif;color:#c9d4ea;margin:26px 0 4px!important}
+.hero .ax{display:grid;grid-template-columns:190px 1fr 1fr 124px;gap:10px;font-size:12.5px;color:#c9d4ea;margin-bottom:8px}
+.hero .ax span:nth-child(2){grid-column:2;text-align:right;padding-right:8px}.hero .ax span:nth-child(3){padding-left:8px;color:#f5b800;font-weight:600}
+.hero .ch{gap:10px}
+.hero .cr{grid-template-columns:190px 1fr 124px;font-size:15px}
+.hero .trk{background:rgba(255,255,255,.07);height:26px;border-radius:0}
+.hero .trk>i{border-radius:0}
+.hero .trk>b{background:#f5b800;width:2px;margin-left:-1px;top:-6px;bottom:-6px;border-radius:0}
+.hero .fg{background:#3ecf8e}.hero .fb{background:#ff7a6b}.hero .fn{background:none}
+.hero .fw{background:repeating-linear-gradient(135deg,rgba(62,207,142,.55) 0 5px,transparent 5px 10px);outline:1.5px dashed #3ecf8e;outline-offset:-1.5px}
+.hero .val{font:800 19px/1.1 Poppins,sans-serif;text-align:right}.hero .val small{display:block;font:500 12.5px Inter,sans-serif;color:#c9d4ea;margin-top:2px}
+.hero .up{color:#3ecf8e}.hero .down{color:#ff9a8d}
+.hero .note{grid-column:1/-1;font-size:13.5px;margin-top:-4px;color:#ffb4a8}
+.hero .key{color:#c9d4ea;margin-top:14px}.hero .key s{background:#f5b800;width:2px}
+.hero .kp5{gap:0;margin-top:26px;border-top:1px solid rgba(255,255,255,.22);padding-top:18px;grid-template-columns:repeat(4,1fr)}
+.hero .kp5 .card{background:none;border:0;border-left:1px solid rgba(255,255,255,.22);border-radius:0;padding:0 16px;color:#fff}
+.hero .kp5 .card:first-child{border-left:0;padding-left:0}
+.hero .kpi .k{color:#c9d4ea;font-size:13px}.hero .kpi .v{font-size:30px}.hero .kpi .v small,.hero .kpi .d{color:#c9d4ea}
+.hero.saved h1{margin-bottom:8px}.hero.saved p{color:#e6ecf7;max-width:62ch}
+@media(max-width:700px){#result>.card{padding:22px 16px}#result>.card.hero{padding:24px 16px 20px}#result>.acts{padding:16px}
+ .hero .ax{grid-template-columns:1fr 1fr}.hero .ax span:nth-child(2){grid-column:1}
+ .hero .cr{grid-template-columns:1fr auto;row-gap:4px}.hero .cr .trk{grid-column:1/-1;order:3}.hero .note{order:4;margin-top:0}
+ .hero .kp5{grid-template-columns:1fr 1fr;row-gap:16px}.hero .kp5 .card:nth-child(3){border-left:0;padding-left:0}.hero .kpi .v{font-size:25px}}
+/* ranks: one ruled row an exam */
+#result .rt{display:block}
+#result .rt .box{border:0;border-radius:0;border-bottom:1px solid var(--line);padding:14px 0;display:grid;grid-template-columns:minmax(120px,200px) minmax(0,1fr);gap:6px 20px;align-items:start}
+#result .rt .box:first-child{padding-top:0}#result .rt .box h3{margin:4px 0 0;font-size:15px}
+#result .rt .big{font-size:34px}#result .trk{border-radius:2px}#result .trk>i{border-radius:2px}
+@media(max-width:560px){#result .rt .box{grid-template-columns:1fr}}
+/* strong and weak areas: ledger lines, colour on the left rule only */
+#result .ar{border:0;border-left:4px solid var(--line);border-radius:0;padding:4px 0 10px 14px;margin-bottom:14px}
+#result .ar.s{border-left-color:#1f8a55}#result .ar.w{border-left-color:#c8352c}#result .ar.m{border-left-color:#d98a00}
+#result .ar .t b{font-size:22px}
+/* exam by exam */
+#result details.xd{border:0;border-radius:0;border-top:1px solid var(--line);margin:0}
+#result details.xd:first-of-type{border-top:0}
+#result details.xd>summary{padding:14px 0}#result details.xd>div{padding:0 0 18px}
+#result .kp4{gap:0;border-top:2px solid var(--ink);border-bottom:1px solid var(--line);padding:12px 0}
+#result .kp4 .card{background:none;border:0;border-left:1px solid var(--line);border-radius:0;padding:0 14px}
+#result .kp4 .card:first-child{border-left:0;padding-left:0}
+@media(max-width:560px){#result .kp4{row-gap:14px}#result .kp4 .card:nth-child(odd){border-left:0;padding-left:0}}
+#result .sec{border:0;border-top:1px solid var(--line);border-radius:0;padding:14px 0;margin:0}
+#result .bar{border-radius:2px;height:14px}#result .stk{border-radius:2px}
+#result>.card.rec{border:0;border-top:1px solid var(--ink);background:color-mix(in srgb,var(--gold) 12%,var(--card))}
+#result td:not(:first-child),#result th:not(:first-child){white-space:nowrap}
+#result .mw{padding-right:18px}#result svg.map{overflow:visible}
+/* the entry side */
+#start .card{border-radius:8px}
+#look{background:#0b2a5b;color:#fff;border:0}#look h2{color:#fff}#look label{color:#c9d4ea}#look .ghost{border-color:#f5b800;color:#f5b800}#look #lm{color:#ffe08a}
+.exm{border-radius:6px}#start .sec{border-radius:6px}
+@media print{#result.grid{border:0}#result>.card{padding:16px 0}#result>.card.hero{padding:18px}}
 </style>
 <script src="ref.js"></script>
 </head>
@@ -512,8 +585,8 @@ function build(list,mains){
 }
 /* shown after an entry while results are still closed: what was saved, and nothing of the analysis */
 function saved(Y,who){
- $('result').innerHTML=`<div class="card zone good"><div class="muted" style="font-weight:600;font-size:13px;text-transform:uppercase;letter-spacing:.08em">2026 exams · saved</div>
- <h1 style="font-size:clamp(24px,5vw,32px);margin:6px 0 8px">${esc(who.name)}, your scorecards are saved</h1>
+ $('result').innerHTML=`<div class="card hero saved"><p class="meta">2026 exams · saved</p>
+ <h1>${esc(who.name)}, your scorecards are saved</h1>
  <p style="margin:0">Results are published for everyone together on results day. Your analysis, strong and weak areas, action plan and rank will all open then.</p></div>
  <div class="card"><h2>What you entered</h2><div class="tw"><table style="min-width:0"><thead><tr><th>Exam</th><th>Entered</th></tr></thead><tbody>${Y.list.map(x=>`<tr><td><b>${esc(x.exam)}</b></td><td>${marked(x)?`${x.A.total} / ${x.A.max} · ${esc(x.status)}`:x.status==='Yet to write'?'Yet to write':'Marks awaited'+(x.A&&x.A.hasAtt?` · ${x.A.att} attempts`:'')}</td></tr>`).join('')}</tbody></table></div></div>
  <div class="card"><h2>What happens next</h2><ol class="pts"><li>If a scorecard is still to come, open this page again and add the marks. Your latest entry is the one that counts.</li><li>On results day, open this page and type the same phone number under “See your result”.</li><li>You will see your full analysis and where you stand among every student who entered.</li></ol></div>
@@ -563,8 +636,10 @@ function ranks(R,Y){
 const wd=x=>Math.max(0,Math.min(100,x*100)).toFixed(1)+'%';
 const KCOL={English:'#1d6fd8',Quants:'#e07b00',Reasoning:'#0e9488','General Awareness':'#c0264d',Computer:'#64748b',Other:'#64748b'};
 function cutChart(Y){
- return `<div class="ch">${Y.marked.map(x=>{const A=x.A;return `<div class="cr"><span class="n">${esc(x.exam)}</span><div class="trk" role="img" aria-label="${A.total} of ${A.max}${A.cut!=null?', cut-off '+A.cut:''}"><i class="${A.missed.length&&!(A.gap<0)?'fw':A.cut==null?'fn':A.gap>=0?'fg':'fb'}" style="width:${wd(A.total/A.max)}"></i>${A.cut!=null?`<b style="left:${wd(A.cut/A.max)}"></b>`:''}</div><span class="val">${A.total} / ${A.max}${A.gap!=null?` <span class="${A.gap>=0&&!A.missed.length?'up':'down'}">(${A.gap>=0?'+':''}${A.gap})</span>`:''}</span>${A.missed.length?`<span class="down" style="grid-column:1/-1;font-size:13.5px;margin-top:-6px">Sectional cut-off missed in ${esc(list(A.missed.map(s=>s.name)))}. This exam is not cleared.</span>`:''}</div>`}).join('')}</div>
- <div class="key"><span><i class="fg"></i>At or above your cut-off</span><span><i class="fb"></i>Below your cut-off</span>${Y.marked.some(x=>x.A.missed.length&&!(x.A.gap<0))?'<span><i class="fw"></i>Sectional cut-off missed</span>':''}<span><i class="fn"></i>Cut-off not entered</span><span><s></s>Your cut-off</span></div>`}
+ const H=Math.max(10,...Y.marked.filter(x=>x.A.gap!=null).map(x=>Math.abs(x.A.gap)))*1.12;
+ return `<div class="ax" aria-hidden="true"><span></span><span>short of the cut-off</span><span>above the cut-off</span></div><div class="ch">${Y.marked.map(x=>{const A=x.A,g=A.gap,w=g==null?0:Math.abs(g)/H*50,c=A.missed.length&&!(g<0)?'fw':A.cut==null?'fn':g>=0?'fg':'fb';
+  return `<div class="cr"><span class="n">${esc(x.exam)}</span><div class="trk" role="img" aria-label="${A.total} of ${A.max}${A.cut!=null?', cut-off '+A.cut:', cut-off not entered'}"><i class="${c}" style="left:${(g!=null&&g<0?50-w:50).toFixed(1)}%;width:${w.toFixed(1)}%"></i>${A.cut!=null?'<b style="left:50%"></b>':''}</div><span class="val">${g!=null?`<span class="${g>=0&&!A.missed.length?'up':'down'}">${g>=0?'+':''}${g}</span>`:'–'}<small>${A.total} / ${A.max}${A.cut==null?', no cut-off':''}</small></span>${A.missed.length?`<span class="note">Sectional cut-off missed in ${esc(list(A.missed.map(s=>s.name)))}. This exam is not cleared.</span>`:''}</div>`}).join('')}</div>
+ <div class="key"><span><s></s>Your cut-off</span><span><i class="fg"></i>Above it</span><span><i class="fb"></i>Short of it</span>${Y.marked.some(x=>x.A.missed.length&&!(x.A.gap<0))?'<span><i class="fw"></i>Above it, but a sectional cut-off was missed</span>':''}</div>`}
 function areaCard(K){const c=K.st==='strong'?'s':K.st==='weak'?'w':'m',f=K.st==='strong'?'fg':K.st==='weak'?'fb':'fw';
  return `<div class="ar ${c}"><div class="t"><span>${esc(K.label)}</span><b>${pc(K.pct)}</b></div><div class="trk" role="img" aria-label="${pc(K.pct)} of the marks"><i class="${f}" style="width:${wd(K.pct)}"></i></div>
  <p>${K.acc!=null?`Accuracy <b style="color:var(--ink)">${pc(K.acc)}</b> · `:''}${K.n>1?`${K.st==='weak'?`weak in ${K.w} of ${K.n} exams`:K.st==='strong'?`strong in ${K.g} of ${K.n} exams`:`${K.g} strong, ${K.w} weak of ${K.n} exams`}`:'1 exam'}</p>
@@ -636,13 +711,12 @@ function show(Y,who){
  const N=yearNumbers(Y),F=Y.marked.length?fixes(Y.marked):[],T=Y.marked.length?stages(Y):[],MAP=Y.marked.length?mapChart(Y):'';
  const kp=(k,v,d)=>`<div class="card kpi"><div class="k">${k}</div><div class="v">${v}</div><div class="d">${d}</div></div>`;
  $('result').innerHTML=`
- <div class="card zone"><div class="muted" style="font-weight:600;font-size:13px;text-transform:uppercase;letter-spacing:.08em">2026 exams · ${esc(who.state)} · ${esc(who.cat)}</div>
- <h1 style="font-size:clamp(24px,5vw,32px);margin:6px 0 8px">${esc(who.name)}, your 2026 in ${Y.list.length} ${ex1(Y.list.length)}</h1>
- <p style="margin:0"><span class="chip">${esc(Y.level)} level: ${esc(levelNote(Y.mains))}</span></p></div>
- ${Y.marked.length?`<div class="grid kp5">${kp('Stages cleared',`${N.cleared} <small>of ${N.out}</small>`,'Exams with marks out')}${kp('Accuracy',N.acc!=null?pc(N.acc):'–',N.acc!=null?'Across every section you entered':'Attempts not entered')}${kp('Questions attempted',N.rate!=null?pc(N.rate):'–',N.rate!=null?'Of the questions in those sections':'Attempts not entered')}${kp('Lost to wrong answers',`<span class="${N.lost?'down':''}">${N.lost}</span>`,'Marks cut as penalty this year')}</div>`:''}
+ <div class="card hero"><p class="meta">2026 exams · ${esc(who.state)} · ${esc(who.cat)}</p>
+ <h1>${esc(who.name)}, your 2026 in ${Y.list.length} ${ex1(Y.list.length)}</h1>
+ <p style="margin:0"><span class="chip">${esc(Y.level)} level: ${esc(levelNote(Y.mains))}</span></p>
+ ${Y.marked.length?`<h2>Your score against the cut-off</h2>${cutChart(Y)}<div class="grid kp5">${kp('Stages cleared',`${N.cleared} <small>of ${N.out}</small>`,'Exams with marks out')}${kp('Accuracy',N.acc!=null?pc(N.acc):'–',N.acc!=null?'Across every section you entered':'Attempts not entered')}${kp('Questions attempted',N.rate!=null?pc(N.rate):'–',N.rate!=null?'Of the questions in those sections':'Attempts not entered')}${kp('Lost to wrong answers',`<span class="${N.lost?'down':''}">${N.lost}</span>`,'Marks cut as penalty this year')}</div>`:''}</div>
  <div class="card"><h2>Your ranks</h2><div class="rt">${Y.list.map((x,i)=>`<div class="box"><h3>${esc(x.exam)}</h3><div id="rk${i}"><p class="muted" style="margin:0;font-size:14px">${x.status==='Yet to write'?'A rank appears after you write the exam and add your marks.':'Working out your rank…'}</p></div></div>`).join('')}</div>
  <p class="muted" style="font-size:13.5px;margin:12px 0 0">Ranks are by total marks in each exam, among students who typed in their own scorecards.</p></div>
- ${Y.marked.length?`<div class="card"><h2>Your score against the cut-off</h2>${cutChart(Y)}</div>`:''}
  <div class="card"><h2>Strong and weak areas</h2>${!Y.marked.length?none:`<div class="sw"><div><div class="sub up" style="margin-top:0">Strong areas</div>${Y.strong.length?Y.strong.map(areaCard).join(''):`<p class="muted" style="margin:0 0 10px">No area is strong yet. Your best is ${esc(Y.kinds.slice().sort((a,b)=>b.pct-a.pct)[0].label)}.</p>`}${Y.mid.length?`<div class="sub">In between</div>${Y.mid.map(areaCard).join('')}`:''}</div>
  <div><div class="sub down" style="margin-top:0">Weak areas</div>${Y.weak.length?Y.weak.map(areaCard).join(''):'<p class="muted" style="margin:0">No area is weak on these scorecards. Your gain is in raising every section a little.</p>'}</div></div>
  <p class="muted" style="font-size:13.5px;margin:4px 0 0">The bar is your share of the marks in that subject across the year. Weak: a missed sectional cut-off, too many wrong answers, low attempts or under 45% of the marks. Strong: 85% accuracy on 70% of the questions, or 65% of the marks.</p>`}</div>
@@ -656,7 +730,7 @@ function show(Y,who){
  <div class="card"><h2>Your action plan</h2><ol class="pts">${yearPlan(Y).map(x=>`<li><b>${esc(x.h)}.</b> ${esc(x.x)}</li>`).join('')}</ol></div>
  <div class="card"><h2>Exam by exam</h2>${Y.list.map(examHtml).join('')}
  <p class="muted" style="font-size:13.5px;margin:0">Correct and wrong counts are worked back from your marks and attempts: each wrong answer costs a quarter of the question's marks. Scores are normalised across shifts and some sections carry unequal marks, so the counts are close estimates, not exact figures.</p></div>
- ${R?`<div class="card rec"><div class="muted" style="font-weight:600;font-size:13px;text-transform:uppercase;letter-spacing:.08em">The mentorship that fits you</div><h2 style="font-size:22px;margin:6px 0 8px">${esc(R.p)}</h2><p style="margin:0 0 14px">${esc(R.why)}</p>
+ ${R?`<div class="card rec"><div class="muted" style="font-weight:600;font-size:14px">The mentorship that fits you</div><h2 style="font-size:22px;margin:6px 0 8px">${esc(R.p)}</h2><p style="margin:0 0 14px">${esc(R.why)}</p>
  <div class="acts">${open?`<a class="btn gold" href="${esc(p.plan)}" target="_blank" rel="noopener">Join now</a>`:''}<a class="btn wa" target="_blank" rel="noopener" href="https://wa.me/916384053889?text=${encodeURIComponent(msg)}">Talk to us on WhatsApp</a><a class="btn ghost" href="${PAGE[R.p]}">See full details</a></div></div>`
  :`<div class="card rec"><h2 style="font-size:22px;margin:0 0 8px">Not sure which mentorship fits you?</h2><p style="margin:0 0 14px">A programme is suggested from your marks. Until they are in, five quick questions will find yours.</p><div class="acts"><a class="btn gold" href="fit.html">Find my programme</a><a class="btn wa" target="_blank" rel="noopener" href="https://wa.me/916384053889?text=${encodeURIComponent(msg)}">Talk to us on WhatsApp</a></div></div>`}
  <div class="acts noprint"><button class="btn ghost" type="button" id="pr">Save or print this analysis</button><button class="btn ghost" type="button" id="again">Add or change an exam</button></div>`;
