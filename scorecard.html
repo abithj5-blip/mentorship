@@ -267,8 +267,8 @@ function plan(A){
  ar.weak.slice(0,3).forEach(({s})=>P.push({h:s.name,x:step(s)}));
  if(ar.strong.length)P.push({h:list(ar.strong.map(a=>a.s.name)),x:`${ar.strong.length>1?'These are your strong areas. Keep them':'This is your strong area. Keep it'} warm with one sectional test every three days and add no extra hours here. Your time goes to ${ar.weak.length?ar.weak[0].s.name:'the other sections'}.`});
  if(A.cut!=null){const tg=r2(A.cut+5),need=r2(tg-A.total);P.push({h:'Your score target',x:need>0?`Aim for ${tg} in the next attempt: the cut-off of ${A.cut} plus a 5-mark safety margin. That is ${need} more than this score${ar.weak.length?`, and most of it should come from ${ar.weak[0].s.name}`:''}.`:`You are already ${r2(A.total-tg)} above cut-off plus 5. Hold this score and move your hours to the next stage.`})}
- const n=A.mains;
- P.push({h:n<=2?'At fresher level':`With ${n} Mains behind you`,x:n<=2?'Write two full mocks a week, not more. Spend twice as long analysing each mock as you spent writing it, and keep a list of every wrong answer with the reason.':n<=7?'You know the exam now. Keep one full mock a week and give the other days to sectional tests in your weak area. Compare every mock with this scorecard and check that the same leak is closing.':'You have enough exam experience. More mocks of the same kind will give the same score. For the next 30 days, work only on the weak area above with a mentor checking your work, and then return to full mocks.'});
+ const n=A.mains,HW=ar.weak.length>0;
+ P.push({h:n<=2?'At fresher level':`With ${n} Mains behind you`,x:n<=2?'Write two full mocks a week, not more. Spend twice as long analysing each mock as you spent writing it, and keep a list of every wrong answer with the reason.':n<=7?`You know the exam now. Keep one full mock a week and give the other days to sectional tests ${HW?'in your weak area':'to raise your attempts'}. Compare every mock with this scorecard and ${HW?'check that the same leak is closing':'check that the score holds'}.`:(HW?'You have enough exam experience. More mocks of the same kind will give the same score. For the next 30 days, work only on the weak area above with a mentor checking your work, and then return to full mocks.':'You have enough exam experience, and no area is weak on these scorecards. Keep one full mock a week to hold this level, and spend the other days on timed sectional tests to raise your attempts.')});
  return P;
 }
 
@@ -315,24 +315,24 @@ function yearVerdict(Y){
  if(Y.preC>0&&Y.preF>0)out.push(`You cleared ${Y.preC} Prelims and missed ${Y.preF}. Your Prelims level is not steady yet, so keep Prelims practice going alongside any Mains work.`);
  const la=Y.marked.filter(x=>x.A.someAtt&&x.A.lost>0),L=r2(la.reduce((a,x)=>a+x.A.lost,0));
  if(la.length>1)out.push(`Wrong answers cost you ${mk(L)} across ${la.length} exams, about ${r1(L/la.length)} an exam.`);
- const miss=Y.marked.map(x=>{const A=x.A;if(A.gap!=null&&A.gap<0)return{x,by:-A.gap};if(A.missed.length){const s=A.missed.slice().sort((a,b)=>b.short-a.short)[0];return{x,by:s.short,sec:s.name}}return null}).filter(Boolean).sort((a,b)=>a.by-b.by)[0];
- if(miss)out.push(miss.sec?`Your closest miss was ${miss.x.exam}: ${mk(r2(miss.by))} short of the sectional cut-off in ${miss.sec}.`:`Your closest miss was ${miss.x.exam}, by ${mk(r2(miss.by))}.`);
+ const miss=Y.marked.filter(x=>x.status!=='Cleared').map(x=>{const A=x.A;if(A.gap!=null&&A.gap<0)return{x,by:-A.gap};if(A.missed.length){const s=A.missed.slice().sort((a,b)=>b.short-a.short)[0];return{x,by:s.short,sec:s.name}}return null}).filter(Boolean).sort((a,b)=>a.by-b.by)[0];
+ if(miss)out.push(miss.sec?`Your closest miss was ${miss.x.exam}: ${mk(r2(miss.by))} short of the sectional cut-off in ${miss.sec}.`:miss.by>10?`The cut-off you came nearest to was ${miss.x.exam}: ${mk(r2(miss.by))} short.`:`Your closest miss was ${miss.x.exam}, by ${mk(r2(miss.by))}.`);
  if(Y.wait.length)out.push(`Marks are awaited for ${list(Y.wait.map(x=>x.exam))}. Your attempts are registered. Add the marks here when the scorecard comes and your accuracy and rank will be worked out.`);
  if(Y.next.length)out.push(`${list(Y.next.map(x=>x.exam))}: registered as yet to write. Come back on the day of the exam and enter your attempts while you remember them.`);
  const had=n===0?'You had not written a Mains before 2026':`You had written ${n} Mains before 2026`;
- out.push(n<=2?`${had}, so you are measured at fresher level.`:n<=7?`${had}. You know the paper, so the fix is the specific leak below, not the syllabus.`:`${had}. More mocks of the same kind will repeat this year. Change the method for the weak area below.`);
+ out.push(n<=2?`${had}, so you are measured at fresher level.`:n<=7?Y.weak.length?`${had}. You know the paper, so the fix is the specific leak below, not the syllabus.`:`${had}. You know the paper, and no area is weak on these scorecards.`:Y.weak.length?`${had}. More mocks of the same kind will repeat this year. Change the method for the weak area below.`:`${had}. No area is weak on these scorecards, so the gain is in attempts, not in a new method.`);
  return out;
 }
 function yearPlan(Y){
- const P=[],n=Y.mains;
- Y.weak.slice(0,3).forEach(K=>{const r=K.worst;P.push({h:K.label,x:(K.n>1?`Weak in ${K.w} of ${K.n} exams this year. From ${r.exam}: `:'')+step(r.s)})});
+ const P=[],n=Y.mains,HW=Y.weak.length>0,KN=K=>K.label==='Other sections'?list([...new Set(K.it.filter(i=>i.st===K.st||K.st==='mid').map(i=>i.s.name))]):K.label;
+ Y.weak.slice(0,3).forEach(K=>{const r=K.worst;P.push({h:K.label==='Other sections'?r.s.name:K.label,x:(K.n>1?`Weak in ${K.w} of ${K.n} exams this year. From ${r.exam}: `:'')+step(r.s)})});
  Y.wait.forEach(x=>x.A.secs.filter(s=>s.att!=null&&s.rate<.6&&s.kind!=='Computer').slice(0,2).forEach(s=>P.push({h:`${x.exam}: ${s.name}`,x:`You attempted ${s.att} of ${s.q}. Whatever the marks turn out to be, attempts this low cap the score. Take one timed sectional test a day and add five attempts in two weeks.`})));
- if(Y.strong.length)P.push({h:list(Y.strong.map(K=>K.label)),x:`${Y.strong.length>1?'These are your strong areas. Keep them':'This is your strong area. Keep it'} warm with one sectional test every three days and add no extra hours here.`+(Y.weak.length?` Your time goes to ${Y.weak[0].label}.`:'')});
- if(Y.preC>0&&Y.preF===0&&Y.mnF>0&&Y.mnC===0)P.push({h:'Prelims to Mains',x:'Your Prelims method is working, so stop spending hours on it. Move most of your time to Mains-level sets, General Awareness and the weak area above.'});
- const tg=Y.marked.filter(x=>x.A.cut!=null&&x.A.total<x.A.cut+5);
+ if(Y.strong.length)P.push({h:list(Y.strong.map(KN)),x:`${Y.strong.length>1?'These are your strong areas. Keep them':'This is your strong area. Keep it'} warm with one sectional test every three days and add no extra hours here.`+(Y.weak.length?` Your time goes to ${Y.weak[0].label==='Other sections'?Y.weak[0].worst.s.name:Y.weak[0].label}.`:'')});
+ if(Y.preC>0&&Y.preF===0&&Y.mnF>0&&Y.mnC===0)P.push({h:'Prelims to Mains',x:'Your Prelims method is working, so stop spending hours on it. Move most of your time to Mains-level sets, General Awareness'+(HW?' and the weak area above.':'.')});
+ const tg=Y.marked.filter(x=>x.status!=='Cleared'&&x.A.cut!=null&&x.A.total<x.A.cut+5);
  if(tg.length)P.push({h:tg.length>1?'Your score targets':'Your score target',x:`Aim for the cut-off plus a 5-mark safety margin in the next attempt: ${list(tg.map(x=>`${x.exam} ${r2(x.A.cut+5)} (${r2(x.A.cut+5-x.A.total)} more than this year)`))}.`});
  if(Y.next.length)P.push({h:list(Y.next.map(x=>x.exam)),x:'On the day of the exam, write down your attempts in each section as soon as you come out and enter them here the same day. Memory of attempts fades within a day or two.'});
- P.push({h:n<=2?'At fresher level':`With ${n} Mains behind you`,x:n<=2?'Write two full mocks a week, not more. Spend twice as long analysing each mock as you spent writing it, and keep a list of every wrong answer with the reason.':n<=7?'You know the exam now. Keep one full mock a week and give the other days to sectional tests in your weak area. Compare every mock with this year\'s scorecards and check that the same leak is closing.':'You have enough exam experience. More mocks of the same kind will give the same score. For the next 30 days, work only on the weak area above with a mentor checking your work, and then return to full mocks.'});
+ P.push({h:n<=2?'At fresher level':`With ${n} Mains behind you`,x:n<=2?'Write two full mocks a week, not more. Spend twice as long analysing each mock as you spent writing it, and keep a list of every wrong answer with the reason.':n<=7?`You know the exam now. Keep one full mock a week and give the other days to sectional tests ${HW?'in your weak area':'to raise your attempts'}. Compare every mock with this year's scorecards and ${HW?'check that the same leak is closing':'check that the score holds'}.`:(HW?'You have enough exam experience. More mocks of the same kind will give the same score. For the next 30 days, work only on the weak area above with a mentor checking your work, and then return to full mocks.':'You have enough exam experience, and no area is weak on these scorecards. Keep one full mock a week to hold this level, and spend the other days on timed sectional tests to raise your attempts.')});
  return P;
 }
 function yearRecommend(Y){
@@ -568,7 +568,7 @@ function cutChart(Y){
 function areaCard(K){const c=K.st==='strong'?'s':K.st==='weak'?'w':'m',f=K.st==='strong'?'fg':K.st==='weak'?'fb':'fw';
  return `<div class="ar ${c}"><div class="t"><span>${esc(K.label)}</span><b>${pc(K.pct)}</b></div><div class="trk" role="img" aria-label="${pc(K.pct)} of the marks"><i class="${f}" style="width:${wd(K.pct)}"></i></div>
  <p>${K.acc!=null?`Accuracy <b style="color:var(--ink)">${pc(K.acc)}</b> · `:''}${K.n>1?`${K.st==='weak'?`weak in ${K.w} of ${K.n} exams`:K.st==='strong'?`strong in ${K.g} of ${K.n} exams`:`${K.g} strong, ${K.w} weak of ${K.n} exams`}`:'1 exam'}</p>
- <p>${K.it.map(i=>`${esc(i.exam)} ${i.s.marks}/${i.s.max}`).join(' · ')}</p></div>`}
+ <p>${K.it.map(i=>`${esc(i.exam)}${K.k==='Other'?' · '+esc(i.s.name):''} ${i.s.marks}/${i.s.max}`).join(K.k==='Other'?'; ':' · ')}</p></div>`}
 /* every section of every exam with attempts, placed by how much was attempted and how accurate it was */
 function mapChart(Y){
  const pts=[];Y.marked.forEach(x=>x.A.secs.forEach(s=>{if(s.att)pts.push({exam:x.exam,s})}));
