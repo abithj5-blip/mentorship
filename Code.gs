@@ -281,7 +281,7 @@ function mentorView(ss) {
 }
 
 /* ---------- scorecard analysis: level and rank ---------- */
-const SCORE_HEAD = ['Time', 'Name', 'Phone', 'Exam', 'Year', 'State', 'Category', 'Result', 'Mains before 2026', 'Level', 'Total', 'Max', 'Percent', 'Cut-off', 'Gap', 'Attempts', 'Accuracy %', 'Marks lost', 'Weak area', 'Suggested', 'Section detail', 'Status', 'Ref'];
+const SCORE_HEAD = ['Time', 'Name', 'Phone', 'Exam', 'Year', 'State', 'Category', 'Result', 'Mains before 2026', 'Level', 'Total', 'Max', 'Percent', 'Cut-off', 'Gap', 'Attempts', 'Accuracy %', 'Marks lost', 'Weak area', 'Suggested', 'Section detail', 'Status', 'Ref', 'Entry'];
 /* Levels by Mains written before 2026: 0 to 2, 3 to 7, above 7. */
 function scoreLevel(n) { return n <= 2 ? 'Fresher' : (n <= 7 ? 'Experienced' : 'Senior'); }
 function scoreSheet(ss) {
@@ -312,6 +312,32 @@ function scoreRank(all, exam, year, phone, mains) {
   return res;
 }
 
+/* Results are published for everyone together. Until the Settings row "Scorecard results" says Open, entries are only saved. */
+function scoreOpen(ss) { return /^open$/i.test(settings(ss)['Scorecard results'] || ''); }
+/* On results day a student opens the result with the phone number used to enter. Returns that student's latest entry for each exam, with ranks. */
+function scoreResult(ss, d) {
+  const me = String(d.phone || '').replace(/\D/g, '').slice(-10), year = clean(d.year, 6);
+  if (me.length !== 10) return { ok: false, err: 'missing' };
+  if (!scoreOpen(ss)) return { ok: true, open: false };
+  const all = body(scoreSheet(ss)), last = {};
+  let who = null;
+  all.forEach(function (r) {
+    if (txt(r[4]) !== String(year) || String(r[2]).replace(/\D/g, '').slice(-10) !== me) return;
+    last[txt(r[3]).toLowerCase().replace(/\s+/g, ' ')] = r; who = r;
+  });
+  if (!who) return { ok: true, open: true, found: false };
+  const entries = [], ranks = [];
+  Object.keys(last).forEach(function (k) {
+    const r = last[k];
+    let e = null;
+    try { e = JSON.parse(String(r[23] || '')); } catch (x) {}
+    if (!e || typeof e !== 'object') return;
+    e.exam = txt(r[3]); e.status = txt(r[7]);
+    entries.push(e); ranks.push(scoreRank(all, txt(r[3]), year, me, Number(who[8])));
+  });
+  return { ok: true, open: true, found: true, name: txt(who[1]), state: txt(who[5]), cat: txt(who[6]), mains: Number(who[8]), entries: entries, ranks: ranks };
+}
+
 /* ---------- write ---------- */
 const LEAD = { Enquiries: { status: 8, time: 9, notes: 10 }, Diagnostic: { status: 12 }, Waitlist: { status: 6 }, Payments: { status: 9, by: 10, time: 11, notes: 12 } };
 const OK_STATUS = ['New', 'Called', 'Interested', 'Joined', 'Not interested', 'Waiting', 'Informed', 'Verified', 'Not found'];
@@ -323,6 +349,7 @@ function doPost(e) {
   const lock = LockService.getScriptLock();
   try {
     if (d.type === 'progress') return out(myProgress(ss, d));
+    if (d.type === 'scoreresult') return out(scoreResult(ss, d));
     if (d.type === 'doubt') {
       const a = studentAuth(ss, d);
       if (a.err) return out({ ok: false, err: a.err });
@@ -473,14 +500,15 @@ function doPost(e) {
         if (!String(c.exam || '').trim() || !st || (marked && (total === '' || max === '' || total > max))) return out({ ok: false, err: 'missing' });
         rows.push([t, clean(name, 100), clean(phone, 20), exam, year, clean(d.state, 40), clean(d.cat, 20), st, mains, scoreLevel(mains),
           total, max, marked ? Math.round(total / max * 10000) / 100 : '', marked ? f(c.cut, 0, 400) : '', marked ? f(c.gap, -400, 400) : '', st === 'Yet to write' ? '' : f(c.att, 0, 400),
-          marked ? f(c.acc, 0, 100) : '', marked ? f(c.lost, 0, 400) : '', clean(c.weak, 60), clean(d.rec, 100), clean(c.detail, 1500), 'New', refc(d.ref)]);
+          marked ? f(c.acc, 0, 100) : '', marked ? f(c.lost, 0, 400) : '', clean(c.weak, 60), clean(d.rec, 100), clean(c.detail, 1500), 'New', refc(d.ref), (typeof c.entry === 'string' && c.entry.length <= 4000 && c.entry.charAt(0) === '{') ? c.entry : '']);
       }
       const sh = scoreSheet(ss);
       rows.forEach(function (r) { sh.appendRow(r); });
       alertEmail(ss, 'scorecards entered by ' + clean(name, 60), ['Name: ' + clean(name, 100), 'Phone: ' + clean(phone, 20), 'Mains written before 2026: ' + mains + ' (' + scoreLevel(mains) + ' level)']
         .concat(rows.map(function (r) { return r[3] + ': ' + (r[10] === '' ? r[7] + (r[15] === '' ? '' : ', ' + r[15] + ' attempts') : r[10] + ' out of ' + r[11] + ' (' + r[7] + ')'); })).concat(d.rec ? ['Suggested: ' + clean(d.rec, 100)] : []));
+      if (!scoreOpen(ss)) return out({ ok: true, open: false });
       const all = body(sh);
-      return out({ ok: true, ranks: rows.map(function (r) { return scoreRank(all, r[3], year, phone, mains); }) });
+      return out({ ok: true, open: true, ranks: rows.map(function (r) { return scoreRank(all, r[3], year, phone, mains); }) });
     } else if (d.type === 'payment') {
       const pref = String(d.payref || '').toUpperCase().replace(/[^A-Z0-9_\-]/g, '').slice(0, 40), phone = String(d.phone || '').replace(/[^0-9+ ]/g, '').slice(0, 20);
       if (pref.length < 6 || !String(d.name || '').trim() || phone.replace(/\D/g, '').length < 10 || !String(d.prog || '').trim()) return out({ ok: false, err: 'missing' });
