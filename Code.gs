@@ -94,9 +94,16 @@ function checkinDays(ss) {
     const d = day(r[0]); if (!d) return;
     const k = roll(r[8]), n = String(r[1] || '').trim().toLowerCase();
     if (k) (byRoll[k] = byRoll[k] || {})[d] = 1;
-    if (n) (byName[n] = byName[n] || {})[d] = 1;
+    else if (n) (byName[n] = byName[n] || {})[d] = 1;
   });
-  return { byRoll: byRoll, byName: byName };
+  const cnt = {};
+  body(ss.getSheetByName('Students')).forEach(function (s) { if (s[0] && String(s[8]).toLowerCase() !== 'no') { const n = String(s[2] || '').trim().toLowerCase(); cnt[n] = (cnt[n] || 0) + 1; } });
+  return { byRoll: byRoll, byName: byName, cnt: cnt };
+}
+/* A student's check-in days: those sent with the roll number, plus roll-less ones under the name when no other active student has that name. */
+function ckFor(ck, name, r) {
+  const n = String(name || '').trim().toLowerCase();
+  return Object.assign({}, ck.cnt[n] === 1 ? (ck.byName[n] || {}) : {}, ck.byRoll[r] || {});
 }
 function today() { return day(new Date()); }
 function dayStats(set) {
@@ -205,10 +212,10 @@ function resFor(x, prog, batch, r) {
   return true;
 }
 function myResources(ss, s, r) {
-  const done = resDone(ss), t = today();
+  const done = resDone(ss), t = today(), en = day(s[12]);
   return resRows(ss).filter(function (x) { return resFor(x, txt(s[3]), txt(s[5]), r); }).reverse().map(function (x) {
     const d = (done[x.id] || {})[r];
-    return { id: x.id, title: x.title, type: x.type, url: x.url, note: x.note, due: x.due, late: !d && !!x.dueD && x.dueD < t, done: !!d, doneAt: d || '' };
+    return { id: x.id, title: x.title, type: x.type, url: x.url, note: x.note, due: x.due, late: !d && !!x.dueD && x.dueD < t && !(en && x.dueD < en), done: !!d, doneAt: d || '' };
   });
 }
 function standing(rows, cut, margin) {
@@ -233,7 +240,7 @@ function cohort(ss, allX, ck) {
   return body(ss.getSheetByName('Students')).filter(function (x) { return x[0] && String(x[8]).toLowerCase() !== 'no'; }).map(function (x) {
     const k = roll(x[0]), rows = by[k] || [], sec = {};
     ['e', 'q', 'rs', 'ga'].forEach(function (c) { sec[c] = mean(rows.map(function (p) { return p[c]; }).filter(function (v) { return v != null; }).slice(-3)); });
-    const set = Object.assign({}, ck.byName[String(x[2]).trim().toLowerCase()] || {}, ck.byRoll[k] || {});
+    const set = ckFor(ck, x[2], k);
     let d14 = 0; for (let i = 0; i < 14; i++) if (set[t - i * D]) d14++;
     return { roll: k, name: txt(x[2]), prog: txt(x[3]), batch: txt(x[5]), sec: sec, d14: d14, streak: dayStats(set).streak,
       avg: mean(rows.filter(function (p) { return p.pct != null; }).slice(-3).map(function (p) { return p.pct; })) };
@@ -271,12 +278,12 @@ function myProgress(ss, d) {
   const mineM = all.filter(function (p) { return p.roll === r; });
   const mAll = mockAll(ss), own = mAll.filter(function (x) { return x.roll === r; });
   const mine = withMocks(mineM, own);
-  const ck = checkinDays(ss), C = cohort(ss, withMocks(all, mAll), ck);
+  const ck = checkinDays(ss), C = cohort(ss, all, ck);
   const rks = ranksFor(C, s, r), hist = testHistory(all, C, s, r, mineM);
   const lb = board(ss, all, s, r, mineM);
   const cut = num(s[9]) || num(settings(ss)['Default cut-off %']) || 40;
   const week = weekStats(ss, r, s[2], mine);
-  const st = standing(mine, cut, num(settings(ss)['Overperforming margin (points)']) || 15);
+  const st = standing(mineM, cut, num(settings(ss)['Overperforming margin (points)']) || 15);
   const sections = [['English', 'e'], ['Quants', 'q'], ['Reasoning', 'rs'], ['General Awareness', 'ga']].map(function (k) {
     const v = mine.map(function (p) { return p[k[1]]; }).filter(function (x) { return x != null; });
     const mean = function (x) { return Math.round(x.reduce(function (a, b) { return a + b; }, 0) / x.length * 10) / 10; };
@@ -286,7 +293,7 @@ function myProgress(ss, d) {
   const clear = mine.filter(function (p) { return p.pct != null; }).slice(-10).map(function (p) { return p.pct >= cut; });
   const ex = day(s[10]);
   const weeks = mine.map(function (p) { ['d', 'i', 'roll', 'rawd', 'comp'].forEach(function (k) { delete p[k]; }); return p; });
-  const set = Object.assign({}, ck.byName[String(s[2]).trim().toLowerCase()] || {}, ck.byRoll[r] || {});
+  const set = ckFor(ck, s[2], r);
   const ym = Utilities.formatDate(new Date(), TZ, 'yyyy-MM');
   const monthDays = Object.keys(set).filter(function (k) { return Utilities.formatDate(new Date(Number(k)), 'UTC', 'yyyy-MM') === ym; }).length;
   return { ok: true, name: txt(s[2]), prog: txt(s[3]), mentor: txt(s[4]), batch: txt(s[5]), exam: txt(s[6]),
@@ -302,10 +309,11 @@ function weekStats(ss, r, name, mine) {
   const t = today(), D = 86400000, n = String(name).trim().toLowerCase();
   const mk = function () { return { days: {}, classes: 0, quizzes: 0, hours: 0, tests: 0, sum: 0 }; };
   const w = [mk(), mk()];
+  const uniq = body(ss.getSheetByName('Students')).filter(function (s) { return s[0] && String(s[8]).toLowerCase() !== 'no' && String(s[2] || '').trim().toLowerCase() === n; }).length === 1;
   const slot = function (d) { const k = Math.floor((t - d) / (7 * D)); return (d <= t && k >= 0 && k < 2) ? w[k] : null; };
   body(ss.getSheetByName('Checkins')).forEach(function (c) {
     const d = day(c[0]); if (!d) return;
-    if (!(roll(c[8]) === r || String(c[1] || '').trim().toLowerCase() === n)) return;
+    if (!(roll(c[8]) === r || (!roll(c[8]) && uniq && String(c[1] || '').trim().toLowerCase() === n))) return;
     const x = slot(d); if (!x) return;
     x.days[d] = { cls: /^y/i.test(c[3]) || !!(x.days[d] && x.days[d].cls), quiz: /^y/i.test(c[4]) || !!(x.days[d] && x.days[d].quiz), hours: Math.max(num(c[6]) || 0, (x.days[d] && x.days[d].hours) || 0) };
   });
@@ -347,14 +355,14 @@ function mentorView(ss) {
   const st = settings(ss);
   const cutDef = num(st['Default cut-off %']) || 40, silent = num(st['Silent after (days)']) || 2,
     drop = num(st['Score drop flag (points)']) || 10, lowAtt = num(st['Low attendance %']) || 70, margin = num(st['Overperforming margin (points)']) || 15;
-  const prog = withMocks(progressRows(ss), mockAll(ss)), ck = checkinDays(ss);
+  const baseRows = progressRows(ss), prog = withMocks(baseRows, mockAll(ss)), ck = checkinDays(ss);
   const students = body(ss.getSheetByName('Students')).filter(function (s) { return s[0] && String(s[8]).toLowerCase() !== 'no'; });
-  const RES = resRows(ss), RDONE = resDone(ss), tdy = today(), COH = cohort(ss, prog, ck);
+  const RES = resRows(ss), RDONE = resDone(ss), tdy = today(), COH = cohort(ss, baseRows, ck);
   const call = students.map(function (s) {
     const r = roll(s[0]);
     const mine = prog.filter(function (p) { return p.roll === r && p.pct != null; });
     const last = mine[mine.length - 1], prev = mine[mine.length - 2];
-    const set = Object.assign({}, ck.byName[String(s[2]).trim().toLowerCase()] || {}, ck.byRoll[r] || {});
+    const set = ckFor(ck, s[2], r);
     const ds = dayStats(set), cut = num(s[9]) || cutDef, why = [];
     let u = 0;
     if (ds.lastDays == null) { why.push('Never checked in'); u += 5; }
@@ -362,13 +370,13 @@ function mentorView(ss) {
     if (ds.streak === 0 && ds.lastRun >= 3 && ds.lastDays != null && ds.lastDays >= 2) { why.unshift('Broke a ' + ds.lastRun + '-day streak'); u += 6 + Math.min(ds.lastRun, 10); }
     if (last && last.pct < cut) { why.push('Below cut-off: ' + last.pct + '% (cut-off ' + cut + '%)'); u += 4; }
     if (last && prev && prev.pct - last.pct >= drop) { why.push('Score fell ' + Math.round((prev.pct - last.pct) * 10) / 10 + ' points'); u += 3; }
-    const myRes = RES.filter(function (x) { return resFor(x, txt(s[3]), txt(s[5]), r) && !(RDONE[x.id] || {})[r]; }), lateRes = myRes.filter(function (x) { return x.dueD && x.dueD < tdy; }).length;
+    const myRes = RES.filter(function (x) { return resFor(x, txt(s[3]), txt(s[5]), r) && !(RDONE[x.id] || {})[r]; }), lateRes = myRes.filter(function (x) { const en = day(s[12]); return x.dueD && x.dueD < tdy && !(en && x.dueD < en); }).length;
     if (lateRes) { why.push('Overdue resources: ' + lateRes); u += 3; }
     if (myRes.length - lateRes) { why.push('Resources pending: ' + (myRes.length - lateRes)); u += 1; }
     const attRow = mine.filter(function (p) { return p.att != null; }).pop(), att = attRow ? attRow.att : null;
     if (att != null && att < lowAtt) { why.push('Attendance ' + att + '%'); u += 2; }
     return { roll: r, name: txt(s[2]), prog: txt(s[3]), mentor: txt(s[4]), batch: txt(s[5]), phone: txt(s[7]),
-      pct: last ? last.pct : null, test: last ? last.test : '', cat: standing(mine, cut, margin).cat, avg: (function () { const c = COH.filter(function (x) { return x.roll === r; })[0]; return c ? c.avg : null; })(),
+      pct: last ? last.pct : null, test: last ? last.test : '', cat: standing(mine.filter(function (p) { return !p.own; }), cut, margin).cat, avg: (function () { const c = COH.filter(function (x) { return x.roll === r; })[0]; return c ? c.avg : null; })(),
       rb: rk(COH.filter(function (x) { return x.prog === txt(s[3]) && x.batch === txt(s[5]); }), function (x) { return x.avg; }, r), ro: rk(COH.filter(function (x) { return x.prog === txt(s[3]); }), function (x) { return x.avg; }, r),
       d14: (function () { const c = COH.filter(function (x) { return x.roll === r; })[0]; return c ? c.d14 : 0; })(), resPending: myRes.length, streak: ds.streak, lastDays: ds.lastDays, why: why, u: u };
   }).sort(function (a, b) { return b.u - a.u; });

@@ -99,7 +99,7 @@ td:first-child{white-space:nowrap}
 <div class="card"><h3 class="sh">Your doubts</h3><div id="dList"></div></div>
 </section>
 <section class="grid two" id="mocks">
-<form class="card f" id="mf"><h3 class="sh" style="margin:0">Enter a mock score</h3><p class="muted" style="margin:0;font-size:14px">Any mock counts: ours or from any other platform. It goes into your score, chart and section analysis.</p>
+<form class="card f" id="mf"><h3 class="sh" style="margin:0">Enter a mock score</h3><p class="muted" style="margin:0;font-size:14px">Any mock counts: ours or from any other platform. It goes into your score, chart and section analysis. Your rank and category count batch tests only.</p>
 <label>Where did you take it?<select id="mSrc"><option>Abith Sir English</option><option>Oliveboard</option><option>Guidely</option><option>PracticeMock</option><option>Adda247</option><option>Testbook</option><option>Other</option></select></label>
 <label>Mock name<input id="mName" required maxlength="80" placeholder="e.g. IBPS PO Prelims Mock 12"></label>
 <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px"><label>Your score<input id="mScore" required type="number" step="0.01" inputmode="decimal"></label><label>Out of<input id="mMax" required type="number" min="1" step="0.01" inputmode="decimal"></label></div>
@@ -138,7 +138,7 @@ $('lf').addEventListener('submit',e=>{e.preventDefault();
  }).catch(()=>{$('le').textContent='Could not connect. Check your internet and try again.'}).finally(()=>{$('lb').disabled=false});
 });
 $('refCopy').addEventListener('click',()=>{const i=$('refLink');i.select();(navigator.clipboard?navigator.clipboard.writeText(i.value):Promise.reject()).then(()=>{$('refCopy').textContent='Copied'}).catch(()=>{try{document.execCommand('copy');$('refCopy').textContent='Copied'}catch(e){}})});
-$('out').addEventListener('click',()=>{AUTH=null;$('dash').classList.add('hide');$('loginBox').classList.remove('hide');$('lr').focus()});
+$('out').addEventListener('click',()=>{AUTH=null;try{localStorage.removeItem('roll')}catch(e){}$('lr').value='';$('dash').classList.add('hide');$('loginBox').classList.remove('hide');$('lr').focus()});
 function show(d,roll){
  DATA=d;ROLL=roll;$('loginBox').classList.add('hide');$('dash').classList.remove('hide');
  $('dName').textContent=d.name;
@@ -146,7 +146,7 @@ function show(d,roll){
  $('ciLink').href='./?roll='+encodeURIComponent(roll)+'#students';
  ['kScore','kRank','kAtt'].forEach(i=>{$(i).textContent='–'});['kScoreD','kRankD','kAttD','nRev','dMsg','mMsg'].forEach(i=>{$(i).textContent='';$(i).className=$(i).className.replace(/\b(ok|err)\b/g,'').trim()});
  const w=d.weeks||[],wm=w.filter(x=>!x.own),ws=w.filter(x=>x.score!=null),last=ws[ws.length-1]||w[w.length-1],prev=ws[ws.length-2],lastM=wm[wm.length-1],prevM=wm[wm.length-2];
- if(!last){$('nTest').textContent='Your report card starts with your first test. Enter any mock below to begin.';$('nRev').textContent='Keep checking in every day. Your streak is already counted below.';}
+ if(!last){$('nTest').textContent='Your report card starts with your first test. Enter any mock below to begin.';$('nRev').textContent=(d.days&&d.days.total)?'Keep checking in every day. Your streak is already counted below.':'Do your first check-in today to start your streak.';}
  else{$('nTest').textContent=(lastM&&lastM.next)||'Your mentor will post your next test here.';$('nRev').innerHTML=lastM&&lastM.revise?'<b>Revise before it:</b> '+esc(lastM.revise):'';}
  if(last&&last.score!=null){$('kScore').innerHTML=esc(last.score)+(last.max?' <small>/ '+esc(last.max)+'</small>':'');
   let t=(last.pct!=null?last.pct+'% · ':'')+esc(last.test||'');
@@ -155,12 +155,12 @@ function show(d,roll){
  if(lastM&&lastM.rank){$('kRank').innerHTML=esc(lastM.rank)+(lastM.size?' <small>of '+esc(lastM.size)+'</small>':'');
   if(prevM&&prevM.rank){const a=parseInt(prevM.rank),b=parseInt(lastM.rank);if(a&&b)$('kRankD').innerHTML=b<a?'<span class="up">Up '+(a-b)+' place'+(a-b>1?'s':'')+'</span>':b>a?'<span class="down">Down '+(b-a)+' place'+(b-a>1?'s':'')+'</span>':'Same as last week'}}
  if(lastM&&!lastM.rank&&d.board){const me=(d.board.list||[]).filter(x=>x.me)[0];if(me&&d.board.test===lastM.test)$('kRank').innerHTML=esc(me.pos)+' <small>of '+esc(d.board.size)+'</small>'}
- if(d.ranks&&d.ranks.batch){const k=d.ranks;$('kRank').innerHTML=esc(k.batch.pos)+' <small>of '+esc(k.batch.n)+'</small>';$('kRankD').textContent=(k.batches>1?'Overall: '+k.overall.pos+' of '+k.overall.n+' · ':'')+'on your last 3 tests'}
+ if(d.ranks&&d.ranks.batch){const k=d.ranks;$('kRank').innerHTML=esc(k.batch.pos)+' <small>of '+esc(k.batch.n)+'</small>';$('kRankD').textContent=(k.batches>1?'Overall: '+k.overall.pos+' of '+k.overall.n+' · ':'')+'on your last 3 batch tests'}
  {const la=wm.filter(x=>x.att!=null).pop();if(la){$('kAtt').innerHTML=esc(la.att)+'<small>%</small>';$('kAttD').textContent=la.quiz?('Quizzes done: '+la.quiz):''}}
  const ds=d.days||{};$('kStreak').innerHTML=(ds.streak||0)+' <small>day'+(ds.streak===1?'':'s')+'</small>';
  $('pips').innerHTML=(ds.last14||[]).map(h=>'<span class="pip'+(h?' hit':'')+'"></span>').join('');
  {const st=d.standing||{cat:'On track',n:0},t=$('track'),r1=x=>Math.round(x*10)/10;t.innerHTML='<span>'+esc(st.cat)+'</span>';t.style.color=st.cat==='Underperforming'?'#c8352c':st.cat==='Overperforming'?'#1f8a55':'';
-  $('trackWhy').textContent=st.byMentor?'Set by your mentor.'+(st.avg!=null?' Your last '+(st.n>1?st.n+' tests average ':'test was ')+st.avg+'%.':''):!st.n?'You have just started. Your first test or mock sets this.':'Your last '+(st.n>1?st.n+' tests average ':'test was ')+st.avg+'%, against the '+st.cut+'% cut-off.';
+  $('trackWhy').textContent=st.byMentor?'Set by your mentor.'+(st.avg!=null?' Your last '+(st.n>1?st.n+' batch tests average ':'batch test was ')+st.avg+'%.':''):!st.n?'Not rated yet. Your first batch test sets this.':'Your last '+(st.n>1?st.n+' batch tests average ':'batch test was ')+st.avg+'%, against the '+st.cut+'% cut-off.';
   $('trackNext').textContent=!st.n||st.byMentor?'':st.cat==='Underperforming'?'Reach '+st.cut+'% on average to be on track. You need '+r1(st.cut-st.avg)+' more points.':st.cat==='On track'?'Reach '+st.over+'% on average to be overperforming. You need '+r1(st.over-st.avg)+' more points.':'You are '+r1(st.avg-st.cut)+' points above the cut-off. Hold it.';}
  $('note').textContent=(lastM&&lastM.note)||'No note this week.';
  if(d.examDays!=null){$('cd').classList.remove('hide');$('cdN').textContent=d.examDays}else $('cd').classList.add('hide');
@@ -172,8 +172,8 @@ function show(d,roll){
  $('wkRows').innerHTML=[['Active days',a.days,b.days,''],['Classes attended',a.classes,b.classes,''],['Quizzes done',a.quizzes,b.quizzes,''],['Tests taken',a.tests,b.tests,''],['Average test score',a.acc,b.acc,'%',' pts'],['Hours studied',a.hours,b.hours,'',' h']].map(r=>'<tr><td>'+r[0]+'</td><td>'+val(r[1],r[3])+'</td><td>'+val(r[2],r[3])+'</td><td>'+chg(r[1],r[2],r[4])+'</td></tr>').join('');
  const sec=(d.sections||[]).map(x=>Object.assign({},x,{rc:x.recent!=null?x.recent:x.avg,rk:x.recent!=null?(x.rn||Math.min(3,x.n)):x.n}));if(sec.length){$('secCard').classList.remove('hide');const lo=Math.min(...sec.map(x=>x.rc));
   $('secRh').textContent=sec.some(x=>x.n>3)?'Last 3 tests':'Average';
-  $('secRows').innerHTML=sec.map(x=>'<tr><td>'+esc(x.name)+'</td><td>'+(x.last!=null?esc(x.last)+'%':'–')+'</td><td>'+esc(x.rc)+'%</td><td style="font-weight:400">'+esc(x.avg)+'% <span class="muted">· '+esc(x.n)+' test'+(x.n>1?'s':'')+'</span></td><td style="font-weight:400">'+'<span>'+(x.rc>=75?'Strong':x.rc>=50?'Building':'Needs work')+'</span>'+(sec.length>1&&x.rc===lo?' · '+(lo>=75?'<span>Your lowest</span>':'<span class="down">Revise first</span>'):'')+'</td></tr>').join('');
-  if(last&&!(lastM&&lastM.revise)&&sec.length>1){const w0=sec.find(x=>x.rc===lo),sp=w0.rk>1?' across your last '+w0.rk+' tests':' in your one test so far';$('nRev').innerHTML=lo>=75?'Every section is at 75% or above. '+esc(w0.name)+' is your lowest at '+esc(w0.rc)+'%.':'<b>Revise first:</b> '+esc(w0.name)+', your weakest section at '+esc(w0.rc)+'%'+sp+'.'}
+  $('secRows').innerHTML=sec.map(x=>'<tr><td>'+esc(x.name)+'</td><td>'+(x.last!=null?esc(x.last)+'%':'–')+'</td><td>'+esc(x.rc)+'%</td><td style="font-weight:400">'+esc(x.avg)+'% <span class="muted">· '+esc(x.n)+' test'+(x.n>1?'s':'')+'</span></td><td style="font-weight:400">'+'<span>'+(x.rc>=75?'Strong':x.rc>=50?'Building':'Needs work')+'</span>'+(sec.length>1&&x.rc===lo&&!sec.every(y=>y.rc===lo)?' · '+(lo>=75?'<span>Your lowest</span>':'<span class="down">Revise first</span>'):'')+'</td></tr>').join('');
+  if(last&&!(lastM&&lastM.revise)&&sec.length>1){const w0=sec.find(x=>x.rc===lo),sp=w0.rk>1?' across your last '+w0.rk+' tests':' in your one test so far';$('nRev').innerHTML=lo>=75?'Every section is at 75% or above.'+(sec.every(y=>y.rc===lo)?'':' '+esc(w0.name)+' is your lowest at '+esc(w0.rc)+'%.'):sec.every(y=>y.rc===lo)?'<b>Revise first:</b> every section is at '+esc(lo)+'%.':'<b>Revise first:</b> '+esc(w0.name)+', your weakest section at '+esc(w0.rc)+'%'+sp+'.'}
  }else $('secCard').classList.add('hide');
  $('kStreakD').textContent=!ds.total?'No check-ins yet. Do today’s to start your streak.':ds.best?('Best run '+ds.best+' day'+(ds.best>1?'s':'')+' · '+ds.total+' active day'+(ds.total>1?'s':'')+' in all'):'';
  const lb=d.board;if(lb&&lb.list&&lb.list.length){$('lbCard').classList.remove('hide');$('lbSub').textContent=lb.test+' · '+lb.size+' students in your batch took it';
@@ -181,7 +181,7 @@ function show(d,roll){
  drawRes(d.resources||[]);drawDoubts(d.doubts||[]);drawMocks(d.mocks||[],d.cutoff);CUT=d.cutoff;
  {const code=String(roll||'').toUpperCase().replace(/[^A-Z0-9]/g,''),lk='https://mentorship.abithsirenglish.com/?ref='+code,rf=d.refs;$('refLink').value=lk;$('refWa').href='https://wa.me/?text='+encodeURIComponent('I am in the Abith Sir English mentorship. Have a look: '+lk);const n=rf?(rf.enq+rf.wait+rf.test+rf.paid):0;$('refN').textContent=n?(n+' friend'+(n>1?'s have':' has')+' come through your link'+(rf.joined?' · '+rf.joined+' joined':'')+'.'):'No one has used your link yet.';}
  $('ff').classList.toggle('hide',!!d.fbDone);$('fMsg').className=d.fbDone?'ok':'';$('fMsg').textContent=d.fbDone?'Thank you. Your feedback for this month is in.':'';
- $('rows').innerHTML=w.map((x,i)=>Object.assign({ix:i},x)).reverse().map(x=>'<tr><td>'+esc(x.date)+'</td><td>'+esc(x.test)+(x.own?' <span class="own">· '+esc(x.src||'')+', entered by you</span>':'')+'</td><td>'+esc(x.score==null?'':x.score)+(x.max?' / '+esc(x.max):'')+'</td><td>'+(x.pct==null?'':esc(x.pct)+'%')+'</td><td>'+esc(x.rank)+(x.size?' / '+esc(x.size):'')+'</td><td>'+(x.pct!=null?'<button class="btn ghost sm" type="button" data-card="'+x.ix+'">Scorecard</button>':'')+'</td></tr>').join('')||'<tr><td colspan="6" class="muted">No tests yet.</td></tr>';
+ $('rows').innerHTML=w.map((x,i)=>Object.assign({ix:i},x)).reverse().map(x=>'<tr><td>'+esc(x.date)+'</td><td>'+esc(x.test)+(x.own?' <span class="own">· '+esc(x.src||'')+', entered by you</span>':'')+'</td><td>'+esc(x.score==null?'':x.score)+(x.max?' / '+esc(x.max):'')+'</td><td>'+(x.pct==null?'':esc(x.pct)+'%')+'</td><td>'+(x.rank?esc(x.rank)+(x.size?' / '+esc(x.size):''):(h=>h&&h.batch&&h.n>1?h.batch.pos+' of '+h.batch.n:'')(!x.own&&(d.tests||[]).find(t=>t.test===x.test&&t.date===x.date)))+'</td><td>'+(x.pct!=null?'<button class="btn ghost sm" type="button" data-card="'+x.ix+'">Scorecard</button>':'')+'</td></tr>').join('')||'<tr><td colspan="6" class="muted">No tests yet.</td></tr>';
  drawMore(d);
  chart(w.filter(x=>x.pct!=null),d.cutoff);
 }
@@ -201,7 +201,7 @@ function bars(el,T){const W=520,H=220,L=36,R=14,Tp=14,B=30,n=T.length,gw=(W-L-R)
  T.forEach((t,i)=>{const cx=L+gw*i+gw/2;C.forEach((c,k)=>{const v=t[c[2]];if(v==null)return;g+=`<rect x="${cx+(k-1.5)*bw+k*2}" y="${y(v)}" width="${bw}" height="${Math.max(0,y(0)-y(v))}" fill="${c[1]}"><title>${esc(t.test)}, ${c[0]}: ${v}%</title></rect>`});
   g+=`<text x="${cx}" y="${H-10}" text-anchor="middle" font-size="10.5" fill="currentColor" opacity=".65">${esc(String(t.test).slice(0,14))}</text>`});
  el.innerHTML=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Your score against the batch average and the batch topper">${g}</svg>`+key(C.map(c=>[c[0],c[1],'','bar']))}
-const pctl=k=>k&&k.n>1?Math.round(k.below/(k.n-1)*100):null,of=k=>k?k.pos+' of '+k.n:'–';
+const pctl=k=>k&&k.n>=5?Math.round(k.below/(k.n-1)*100):null,of=k=>k?k.pos+' of '+k.n:'–';
 function drawMore(d){const w=d.weeks||[],T=(d.tests||[]).filter(t=>t.batch&&t.n>1).slice(-6),rk=d.ranks||{};
  const ws=w.filter(x=>SEC.some(s=>x[s[0]]!=null)).slice(-10);
  if(ws.length)lines($('cSec'),ws.map(x=>(x.date||'').slice(0,5)),SEC.map(s=>({name:s[1],c:s[2],d:s[3],pts:ws.map((x,i)=>({i,y:x[s[0]],t:x[s[0]]+'%'}))})).filter(s=>s.pts.some(p=>p.y!=null)),{cut:d.cutoff,label:'Section scores by test'});else $('cSec').innerHTML='<p class="muted">Appears once a test has section marks. Add them when you enter a mock.</p>';
@@ -209,7 +209,7 @@ function drawMore(d){const w=d.weeks||[],T=(d.tests||[]).filter(t=>t.batch&&t.n>
  if(T.length){const mx=Math.max(...T.map(t=>Math.max(t.batch.n,t.overall?t.overall.n:0))),multi=T.some(t=>t.overall&&t.overall.n>t.batch.n),tk=[...new Set([1,Math.ceil(mx/2),mx])];
   lines($('cRank'),T.map(t=>String(t.test).slice(0,14)),[{name:'Rank in batch',c:'#0b2a5b',d:'',pts:T.map((t,i)=>({i,y:t.batch.pos,t:of(t.batch)}))}].concat(multi?[{name:'Overall rank',c:'#b38600',d:'7 4',pts:T.map((t,i)=>({i,y:t.overall?t.overall.pos:null,t:of(t.overall)}))}]:[]),{inv:true,lo:1,hi:Math.max(2,mx),ticks:tk,label:'Your rank test by test, rank 1 at the top'})}
  else $('cRank').innerHTML='<p class="muted">Appears after your batch takes a test together.</p>';
- const rows=[];if(rk.batch)rows.push(['Overall score <span class="muted" style="font-weight:400">· last 3 tests</span>',of(rk.batch),rk.batches>1?of(rk.overall):'–',pctl(rk.overall)]);
+ const rows=[];if(rk.batch)rows.push(['Overall score <span class="muted" style="font-weight:400">· last 3 batch tests</span>',of(rk.batch),rk.batches>1?of(rk.overall):'–',pctl(rk.overall)]);
  (rk.sections||[]).forEach(x=>rows.push([esc(x.name)+' <span class="muted" style="font-weight:400">· '+esc(x.avg)+'%</span>',of(x.batch),rk.batches>1?of(x.overall):'–',pctl(x.overall)]));
  if(rk.consistency&&rk.consistency.batch)rows.push(['Consistency <span class="muted" style="font-weight:400">· '+rk.consistency.days14+' check-in days in 14</span>',of(rk.consistency.batch),of(rk.consistency.overall),pctl(rk.consistency.overall)]);
  $('rkCard').classList.toggle('hide',!rows.length);$('rkRows').innerHTML=rows.map(r=>'<tr><td>'+r[0]+'</td><td>'+esc(r[1])+'</td><td>'+esc(r[2])+'</td><td style="font-weight:400">'+(r[3]==null?'–':'Ahead of '+r[3]+'%')+'</td></tr>').join('')}
