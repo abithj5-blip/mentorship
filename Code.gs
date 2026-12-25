@@ -45,11 +45,22 @@ function mentorOk(ss, pin) {
 }
 
 /* ---------- read ---------- */
+function monthSpan(v) {
+  const M = ['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec'];
+  const m = String(v || '').trim().match(/^([A-Za-z]{3,9})(?:\s*\/\s*([A-Za-z]{3,9}))?\s+(\d{4})$/);
+  if (!m) return null;
+  const a = M.indexOf(m[1].slice(0, 3).toLowerCase()), b = m[2] ? M.indexOf(m[2].slice(0, 3).toLowerCase()) : a;
+  if (a < 0 || b < 0 || b < a) return null;
+  return { start: Date.UTC(+m[3], a, 1), end: Date.UTC(+m[3], b + 1, 0) };
+}
 function exams(ss) {
   const t = today();
-  return body(ss.getSheetByName('Exams')).filter(function (r) { return r[0] && day(r[1]) && day(r[1]) >= t && String(r[3]).toLowerCase() !== 'no'; })
-    .map(function (r) { return { name: txt(r[0]), date: txt(r[1]), days: Math.round((day(r[1]) - t) / 86400000), note: txt(r[2]) }; })
-    .sort(function (a, b) { return a.days - b.days; }).slice(0, 12);
+  return body(ss.getSheetByName('Exams')).filter(function (r) { return r[0] && String(r[3]).toLowerCase() !== 'no'; }).map(function (r) {
+    const d = day(r[1]), ms = d ? null : monthSpan(r[1]);
+    if (d && d >= t) return { name: txt(r[0]), date: txt(r[1]), days: Math.round((d - t) / 86400000), note: txt(r[2]), k: d };
+    if (ms && ms.end >= t) return { name: txt(r[0]), date: txt(r[1]), days: null, month: true, note: txt(r[2]), k: ms.start + 1 };
+    return null;
+  }).filter(Boolean).sort(function (a, b) { return a.k - b.k; }).slice(0, 24).map(function (e) { delete e.k; return e; });
 }
 function doGet(e) {
   if (e && e.parameter && e.parameter.what === 'exams') return out(exams(book()));

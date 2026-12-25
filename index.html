@@ -209,13 +209,13 @@ details p{color:var(--mute);margin:0 0 12px;max-width:60em}
 .ex{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:14px}
 .ex div{background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:18px}
 .ex b{display:block;font:800 40px/1 Poppins,sans-serif;color:var(--acc)}.ex small{color:var(--mute);font-weight:600;text-transform:uppercase;letter-spacing:.06em;font-size:12px}
-.ex h3{font-size:18px;margin:10px 0 4px}.ex p{margin:0;color:var(--mute);font-size:14px}
+.ex b.mo{font-size:26px;line-height:40px;white-space:nowrap}.ex h3{font-size:18px;margin:10px 0 4px}.ex p{margin:0;color:var(--mute);font-size:14px}
 </style>
 <section class="sec soft" id="exams" hidden><div class="wrap">
 <h2 data-ta="தேர்வு நாட்காட்டி">Exam calendar</h2>
 <p class="lead" data-ta="அடுத்து வரும் வங்கித் தேர்வுகள், இன்னும் எத்தனை நாட்கள் உள்ளன.">Upcoming bank exams and the days left for each.</p>
 <div class="ex" id="exGrid"></div>
-<p class="priv" style="margin-top:14px" data-ta="தேதிகள் அதிகாரப்பூர்வ அறிவிப்பின்படி; மாற்றம் இருந்தால் அதிகாரப்பூர்வ இணையதளத்தைப் பாருங்கள்.">Dates follow the official notification. Check the official website for any change.</p>
+<p class="priv" style="margin-top:14px" data-ta="தற்காலிக மற்றும் எதிர்பார்க்கப்படும் தேதிகள், மாதங்கள் மாறலாம். உறுதியான தேதிக்கு அதிகாரப்பூர்வ இணையதளத்தைப் பாருங்கள்.">Tentative and expected dates and months can change. Check the official website for the final date.</p>
 </div></section>
 
 <style>
@@ -324,7 +324,8 @@ let P=[
 ];
 const M=[
  {i:'A',role:'English',roleTa:'English',name:'Abith Sir',txt:'Runs the English mentorship and the Beginners Guidance Programme. Mentors: Keerthana Mam, Abi Soundarya Mam and Sibi Sir.',txtTa:'English மென்டர்ஷிப் மற்றும் Beginners Guidance Programme-ஐ நடத்துகிறார். வழிகாட்டிகள்: Keerthana Mam, Abi Soundarya Mam, Sibi Sir.'},
- {i:'V',role:'Quants educator',roleTa:'Quants ஆசிரியர்',name:'Velu Sir',txt:'Cleared SBI Clerk 2024. Personal mentors: Yogalakshmi Mam and Malar Mam.',txtTa:'SBI Clerk 2024-இல் தேர்ச்சி பெற்றவர். தனிப்பட்ட வழிகாட்டிகள்: Yogalakshmi Mam, Malar Mam.'}
+ {i:'V',role:'Quants educator',roleTa:'Quants ஆசிரியர்',name:'Velu Sir',txt:'Cleared SBI Clerk 2024. Personal mentors: Yogalakshmi Mam and Malar Mam.',txtTa:'SBI Clerk 2024-இல் தேர்ச்சி பெற்றவர். தனிப்பட்ட வழிகாட்டிகள்: Yogalakshmi Mam, Malar Mam.'},
+ {i:'S',role:'Current Affairs educator',roleTa:'Current Affairs ஆசிரியர்',name:'Sriram Sir',txt:'Runs the Current Affairs mentorship and takes the viva classes.',txtTa:'Current Affairs மென்டர்ஷிப்பை நடத்துகிறார்; viva வகுப்புகளையும் எடுக்கிறார்.'}
 ];
 const F=[
  ['When do I get access after paying?','Instantly. The course opens as soon as your payment goes through. To join the student group, send your payment confirmation on Telegram to @Martinluther5. We then send you a roll number to see your progress on this site.'],
@@ -383,7 +384,7 @@ const opts=P.map(p=>`<option>${esc(p.name)}</option>`).join('');$('fProg').inner
 }
 render();
 fetch(API).then(r=>r.json()).then(d=>{if(Array.isArray(d)&&d.length){P=d.map(x=>({...x,open:x.status==='Open',soon:/soon/i.test(x.status||''),tags:x.tags||[],pts:x.pts||[]}));render();}}).catch(()=>{});
-let EX=[];function drawEx(){const s=$('exams');if(!EX.length){s.hidden=true;return}s.hidden=false;$('exGrid').innerHTML=EX.map(e=>`<div><b>${esc(e.days)}</b><small>${e.days===1?L('day left','நாள் உள்ளது'):e.days===0?L('today','இன்று'):L('days left','நாட்கள் உள்ளன')}</small><h3>${esc(e.name)}</h3><p>${esc(e.date)}${e.note?' · '+esc(e.note):''}</p></div>`).join('')}
+let EX=[];function drawEx(){const s=$('exams');if(!EX.length){s.hidden=true;return}s.hidden=false;$('exGrid').innerHTML=EX.map(e=>e.month||e.days==null?`<div><b class="mo">${esc(String(e.date).replace(/\s*\d{4}$/,''))}</b><small>${esc((String(e.date).match(/\d{4}$/)||[''])[0])} · ${L('month only','மாதம் மட்டும்')}</small><h3>${esc(e.name)}</h3><p>${esc(e.note||'')}</p></div>`:`<div><b>${esc(e.days)}</b><small>${e.days===1?L('day left','நாள் உள்ளது'):e.days===0?L('today','இன்று'):L('days left','நாட்கள் உள்ளன')}</small><h3>${esc(e.name)}</h3><p>${esc(e.date)}${e.note?' · '+esc(e.note):''}</p></div>`).join('')}
 fetch(API+'?what=exams').then(r=>r.json()).then(d=>{if(Array.isArray(d)){EX=d;drawEx()}}).catch(()=>{});
 function setLang(l){lang=l;try{localStorage.setItem('lang',l)}catch(e){}
  document.documentElement.lang=l;
