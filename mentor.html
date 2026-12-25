@@ -30,6 +30,7 @@
 .filters button[aria-pressed=true]{background:var(--gold);color:#0b2a5b;border-color:var(--gold)}
 .sum{display:flex;gap:10px;flex-wrap:wrap}
 details summary{cursor:pointer;font-weight:600;padding:10px 0}
+@media print{body.pbsc *{visibility:hidden}body.pbsc #t_bsc,body.pbsc #t_bsc *{visibility:visible}body.pbsc #t_bsc{position:absolute;left:0;top:0;width:100%}body.pbsc .noprint{display:none!important}body.pbsc .tw{overflow:visible}@page{margin:12mm}}
 </style>
 </head>
 <body>
@@ -59,6 +60,7 @@ details summary{cursor:pointer;font-weight:600;padding:10px 0}
 <button role="tab" data-t="diag" aria-selected="false">Free test leads<span class="n" id="nDiag"></span></button>
 <button role="tab" data-t="wait" aria-selected="false">Waitlist<span class="n" id="nWait"></span></button>
 <button role="tab" data-t="stu" aria-selected="false">Students<span class="n" id="nStu"></span></button>
+<button role="tab" data-t="bsc" aria-selected="false">Batch scorecard</button>
 <button role="tab" data-t="res" aria-selected="false">Resources<span class="n" id="nRes"></span></button>
 <button role="tab" data-t="pay" aria-selected="false">Payments<span class="n" id="nPay"></span></button>
 <button role="tab" data-t="ref" aria-selected="false">Referrals</button>
@@ -72,6 +74,12 @@ details summary{cursor:pointer;font-weight:600;padding:10px 0}
 <section id="t_diag" class="hide"></section>
 <section id="t_wait" class="hide"></section>
 <section id="t_wk" class="hide"></section>
+<section id="t_bsc" class="hide">
+<div class="noprint" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:10px;align-items:end;margin-bottom:12px">
+<label>Programme<select id="kProg"></select></label><label>Batch<select id="kBatch"></select></label>
+<div><button class="btn gold" type="button" id="kPrint">Download as PDF</button></div></div>
+<div id="kOut"></div>
+</section>
 <section id="t_res" class="hide">
 <form id="rf" class="card f"><h3 style="font-size:18px">Assign a resource</h3>
 <p class="muted" style="margin:0;font-size:14px">A link, a video, a PDF or a quiz. Students see it on their progress page and tap "Resource completed" when they finish.</p>
@@ -189,7 +197,7 @@ function draw(){
  $('t_diag').innerHTML=filters('diag',['New','Called','Interested','Joined','Not interested','All'])+(dg.map(x=>leadRow('Diagnostic',x,`Score ${esc(x.total)}/${x.max||15} (Eng ${esc(x.e)}, Quants ${esc(x.q)}, Reasoning ${esc(x.rs)}) · weak: ${esc(x.weak)}`,`${x.stage?x.stage+' · ':''}${x.exam?x.exam+' · ':''}Suggested: ${x.rec}`,['New','Called','Interested','Joined','Not interested'])).join('')||'<p class="muted">Nothing here.</p>');
  const W=D.wait,by={};W.forEach(x=>{(by[x.prog]=by[x.prog]||[]).push(x)});$('nWait').textContent=W.filter(x=>x.status==='Waiting').length;
  $('t_wait').innerHTML=Object.keys(by).map(p=>{const l=by[p],w=l.filter(x=>x.status==='Waiting');return `<div class="card" style="margin-bottom:14px"><h3 style="font-size:18px">${esc(p)}</h3><p class="muted" style="margin:4px 0 10px">${w.length} waiting · ${l.length} total</p><div class="acts"><button class="btn ghost sm" type="button" data-copy="${esc(w.map(x=>x.phone).join(', '))}">Copy waiting numbers</button>${w.length?`<button class="btn wa sm" type="button" data-wlnext="${esc(p)}">Message next waiting student (${w.length} left)</button>`:''}</div>${w.length?'<p class="muted" style="font-size:13.5px;margin:0 0 8px">Each press opens WhatsApp for the next student with the message ready, and marks them Informed. You still press send in WhatsApp.</p>':''}${l.map(x=>leadRow('Waitlist',x,'',x.exam,['Waiting','Informed','Joined'],`Hi ${first(x.name)}, good news! Admissions for the ${p} are open now. Reply here and we'll send you the joining link.`)).join('')}</div>`}).join('')||'<p class="muted">No one on the waitlist yet.</p>';
- drawStu();drawWeek();drawRes();
+ drawStu();drawWeek();drawRes();drawBsc();
  const PY=D.pay||[],py=PY.filter(x=>filt.pay==='All'||x.status===filt.pay);$('nPay').textContent=PY.filter(x=>x.status==='New').length;
  $('t_pay').innerHTML='<p class="muted" style="margin:0 0 10px">Check each payment reference against Orders in the website admin panel, then mark it Verified or Not found.</p>'+filters('pay',['All','New','Verified','Not found'])+(py.map(x=>leadRow('Payments',x,`${esc(x.prog)} · ₹${esc(x.amount)} · Ref: <b>${esc(x.ref)}</b>${x.paid?' · paid on '+esc(x.paid):''}`,[x.by&&('Referred by '+x.by),x.checker&&('Checked by '+x.checker)].filter(Boolean).join(' · '),['New','Verified','Not found'],`Hi ${first(x.name)}, this is ${ME} from Abith Sir English. We have verified your payment for the ${x.prog}. Welcome!`)).join('')||'<p class="muted">Nothing here.</p>');
  const RF=D.refs||[];$('t_ref').innerHTML=RF.length?`<p class="muted" style="margin:0 0 10px">Who brought whom. The code is the roll number of the student who shared the link.</p><div class="tw"><table><thead><tr><th>Code</th><th>Student</th><th>Enquiries</th><th>Waitlist</th><th>Free tests</th><th>Payments sent</th><th>Verified joins</th><th>Friends</th></tr></thead><tbody>${RF.map(r=>`<tr><td><b>${esc(r.code)}</b></td><td>${esc(r.name||'Not in Students tab')}</td><td>${esc(r.enq)}</td><td>${esc(r.wait)}</td><td>${esc(r.test)}</td><td>${esc(r.paid)}</td><td><b>${esc(r.joined)}</b></td><td style="font-weight:400">${esc(r.people.join(', '))}</td></tr>`).join('')}</tbody></table></div>`:'<p class="muted">No referrals yet. Each enrolled student has a share link on their progress page.</p>';
@@ -199,6 +207,13 @@ function draw(){
 }
 let PROGS=['Personal Mentorship Program for Quants','Personal Mentorship Program for English','Beginners Guidance Programme'];
 fetch(API).then(r=>r.json()).then(d=>{if(Array.isArray(d)&&d.length){PROGS=d.map(x=>x.name);if(D)drawStu()}}).catch(()=>{});
+function drawBsc(){const A=D.call,progs=[...new Set(A.map(s=>s.prog))],kp=$('kProg').value||progs[0]||'';$('kProg').innerHTML=progs.map(p=>`<option${p===kp?' selected':''}>${esc(p)}</option>`).join('');
+ const P=A.filter(s=>s.prog===kp),bs=[...new Set(P.map(s=>s.batch||''))].sort(),kb=bs.includes($('kBatch').value)?$('kBatch').value:'*';$('kBatch').innerHTML=`<option value="*">All batches</option>`+bs.map(b=>`<option value="${esc(b)}"${b===kb?' selected':''}>${esc(b||'No batch name')}</option>`).join('');
+ const all=kb==='*',S=P.filter(s=>all||(s.batch||'')===kb).sort((a,b)=>{const x=all?a.ro:a.rb,y=all?b.ro:b.rb;return (x?x.pos:1e9)-(y?y.pos:1e9)||a.roll.localeCompare(b.roll)}),n=c=>S.filter(s=>s.cat===c).length,of=k=>k?k.pos+' of '+k.n:'–';
+ $('kOut').innerHTML=S.length?`<h3 style="font-size:20px;margin:0">${esc(kp)}${all?'':' · '+esc(kb||'No batch name')}</h3><p class="muted" style="margin:4px 0 10px">Batch scorecard · ${S.length} student${S.length>1?'s':''} · Overperforming ${n('Overperforming')} · On track ${n('On track')} · Underperforming ${n('Underperforming')} · ranked on the last 3 tests · ${new Date().toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric'})}</p>
+ <div class="tw"><table><thead><tr><th>Rank in batch</th><th>Overall rank</th><th>Roll</th><th>Name</th>${all?'<th>Batch</th>':''}<th>Category</th><th>Last 3 tests</th><th>Latest test</th><th>Check-in days in 14</th><th>Resources pending</th></tr></thead><tbody>${S.map(s=>`<tr><td><b>${of(s.rb)}</b></td><td>${of(s.ro)}</td><td>${esc(s.roll)}</td><td>${esc(s.name)}</td>${all?`<td>${esc(s.batch||'')}</td>`:''}<td>${esc(s.cat||'')}</td><td>${s.avg==null?'–':esc(s.avg)+'%'}</td><td>${s.pct==null?'–':esc(s.pct)+'%'}</td><td>${esc(s.d14==null?'':s.d14)}</td><td>${esc(s.resPending||0)}</td></tr>`).join('')}</tbody></table></div>`:'<p class="muted">No students yet.</p>'}
+document.addEventListener('change',e=>{if((e.target.id==='kProg'||e.target.id==='kBatch')&&D)drawBsc()});
+$('kPrint').addEventListener('click',()=>{document.body.classList.add('pbsc');print();setTimeout(()=>document.body.classList.remove('pbsc'),500)});
 function drawRes(){const S=D.call.slice().sort((a,b)=>a.roll.localeCompare(b.roll,undefined,{numeric:true})),R=D.resources||[];
  const progs=[...new Set(S.map(s=>s.prog))],batches=[...new Set(S.filter(s=>s.batch).map(s=>s.prog+' | '+s.batch))],kp=$('rProg').value,kb=$('rBatch').value,ticked=new Set([...document.querySelectorAll('#rStu input:checked')].map(i=>i.value));
  $('rProg').innerHTML=progs.map(p=>`<option${p===kp?' selected':''}>${esc(p)}</option>`).join('');$('rBatch').innerHTML=batches.map(p=>`<option${p===kb?' selected':''}>${esc(p)}</option>`).join('');
