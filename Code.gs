@@ -129,11 +129,24 @@ function fbRows(ss) {
     return { when: when(x[0]), roll: roll(x[1]), prog: txt(x[3]), rating: num(x[4]), doubts: /^y/i.test(x[5]), hw: /^y/i.test(x[6]), comment: txt(x[7]), month: x[0] instanceof Date ? Utilities.formatDate(x[0], TZ, 'yyyy-MM') : txt(x[8]) };
   });
 }
-function mockRows(ss, r) {
-  return body(ss.getSheetByName('Mocks')).filter(function (x) { return roll(x[1]) === r; }).map(function (x) {
-    const sc = num(x[5]), mx = num(x[6]);
-    return { date: txt(x[7]) || when(x[0]).slice(0, 10), source: txt(x[3]), name: txt(x[4]), score: sc, max: mx, pct: (sc != null && mx) ? Math.round(sc / mx * 1000) / 10 : null };
-  }).slice(-30);
+function mockDay(v, ts) {
+  const d = day(v); if (d) return d;
+  const m = String(v || '').match(/(\d{4})-(\d{1,2})-(\d{1,2})/);
+  return m ? Date.UTC(+m[1], +m[2] - 1, +m[3]) : day(ts);
+}
+function mockAll(ss) {
+  return body(ss.getSheetByName('Mocks')).filter(function (x) { return x[1]; }).map(function (x) {
+    const sc = num(x[5]), mx = num(x[6]), d = mockDay(x[7], x[0]);
+    return { roll: roll(x[1]), d: d, date: d ? Utilities.formatDate(new Date(d), 'UTC', 'dd-MM-yyyy') : '', source: txt(x[3]), name: txt(x[4]), score: sc, max: mx,
+      pct: (sc != null && mx) ? Math.round(sc / mx * 1000) / 10 : null, e: num(x[8]), q: num(x[9]), rs: num(x[10]), ga: num(x[11]) };
+  });
+}
+function mockRows(ss, r) { return mockAll(ss).filter(function (x) { return x.roll === r; }); }
+function withMocks(rows, mocks) {
+  return rows.concat(mocks.filter(function (m) { return m.d && m.pct != null; }).map(function (m) {
+    return { roll: m.roll, d: m.d, rawd: m.d, date: m.date, test: m.name, score: m.score, max: m.max, pct: m.pct, rank: '', size: '', att: null, quiz: '', track: '', next: '', revise: '', note: '',
+      e: m.e, q: m.q, rs: m.rs, ga: m.ga, comp: null, own: true, src: m.source };
+  })).sort(function (a, b) { return (a.d - b.d) || ((a.own ? 1 : 0) - (b.own ? 1 : 0)) || ((a.i || 0) - (b.i || 0)); });
 }
 function payRows(ss) {
   return body(ss.getSheetByName('Payments')).map(function (p, i) {
@@ -178,8 +191,10 @@ function myProgress(ss, d) {
   if (a.err) return { ok: false, err: a.err };
   const s = a.s, r = a.r;
   const all = progressRows(ss);
-  const mine = all.filter(function (p) { return p.roll === r; });
-  const lb = board(ss, all, s, r, mine);
+  const mineM = all.filter(function (p) { return p.roll === r; });
+  const own = mockRows(ss, r);
+  const mine = withMocks(mineM, own);
+  const lb = board(ss, all, s, r, mineM);
   const cut = num(s[9]) || num(settings(ss)['Default cut-off %']) || 40;
   const week = weekStats(ss, r, s[2], mine);
   const sections = [['English', 'e'], ['Quants', 'q'], ['Reasoning', 'rs'], ['General Awareness', 'ga']].map(function (k) {
@@ -196,7 +211,8 @@ function myProgress(ss, d) {
   return { ok: true, name: txt(s[2]), prog: txt(s[3]), mentor: txt(s[4]), batch: txt(s[5]), exam: txt(s[6]),
     cutoff: cut, weeks: weeks, days: dayStats(set), week: week, sections: sections,
     completion: comps.length ? comps[comps.length - 1] : null, clear: clear,
-    examDays: ex && ex >= today() ? Math.round((ex - today()) / 86400000) : null, mains: txt(s[11]), board: lb, mocks: mockRows(ss, r),
+    examDays: ex && ex >= today() ? Math.round((ex - today()) / 86400000) : null, mains: txt(s[11]), board: lb,
+    mocks: own.slice(-30).map(function (m) { return { date: m.date, source: m.source, name: m.name, score: m.score, max: m.max, pct: m.pct }; }),
     fbDone: fbRows(ss).some(function (x) { return x.roll === r && x.month === Utilities.formatDate(new Date(), TZ, 'yyyy-MM'); }),
     refs: (refStats(ss).filter(function (x) { return x.code === refc(r); })[0] || null),
     doubts: doubtRows(ss).filter(function (x) { return x.roll === r; }).reverse().slice(0, 20).map(function (x) { return { when: x.when, subject: x.subject, text: x.text, photo: x.photo, status: x.status, answer: x.answer, by: x.by }; }) };
@@ -250,7 +266,7 @@ function mentorView(ss) {
   const st = settings(ss);
   const cutDef = num(st['Default cut-off %']) || 40, silent = num(st['Silent after (days)']) || 2,
     drop = num(st['Score drop flag (points)']) || 10, lowAtt = num(st['Low attendance %']) || 70;
-  const prog = progressRows(ss), ck = checkinDays(ss);
+  const prog = withMocks(progressRows(ss), mockAll(ss)), ck = checkinDays(ss);
   const students = body(ss.getSheetByName('Students')).filter(function (s) { return s[0] && String(s[8]).toLowerCase() !== 'no'; });
   const call = students.map(function (s) {
     const r = roll(s[0]);
@@ -264,7 +280,7 @@ function mentorView(ss) {
     if (ds.streak === 0 && ds.lastRun >= 3 && ds.lastDays != null && ds.lastDays >= 2) { why.unshift('Broke a ' + ds.lastRun + '-day streak'); u += 6 + Math.min(ds.lastRun, 10); }
     if (last && last.pct < cut) { why.push('Below cut-off: ' + last.pct + '% (cut-off ' + cut + '%)'); u += 4; }
     if (last && prev && prev.pct - last.pct >= drop) { why.push('Score fell ' + Math.round((prev.pct - last.pct) * 10) / 10 + ' points'); u += 3; }
-    const att = last ? last.att : null;
+    const attRow = mine.filter(function (p) { return p.att != null; }).pop(), att = attRow ? attRow.att : null;
     if (att != null && att < lowAtt) { why.push('Attendance ' + att + '%'); u += 2; }
     return { roll: r, name: txt(s[2]), prog: txt(s[3]), mentor: txt(s[4]), batch: txt(s[5]), phone: txt(s[7]),
       pct: last ? last.pct : null, test: last ? last.test : '', streak: ds.streak, lastDays: ds.lastDays, why: why, u: u };
@@ -387,7 +403,17 @@ function doPost(e) {
       if (d.type === 'mock') {
         const sc = num(d.score), mx = num(d.max);
         if (sc == null || !mx || mx <= 0 || sc > mx || sc < -mx || !String(d.name || '').trim()) return out({ ok: false, err: 'score' });
-        ss.getSheetByName('Mocks').appendRow([t, a.r, clean(a.s[2], 100), clean(d.source, 40), clean(d.name, 80), sc, mx, clean(d.date, 12)]);
+        const sec = d.sec || {}, sp = ['e', 'q', 'rs', 'ga'].map(function (k) {
+          const v = Array.isArray(sec[k]) ? sec[k] : [], a1 = num(v[0]), b1 = num(v[1]);
+          if (a1 == null && b1 == null) return '';
+          if (a1 == null || !b1 || b1 <= 0 || a1 > b1 || a1 < -b1) return null;
+          return Math.max(0, Math.round(a1 / b1 * 1000) / 10);
+        });
+        if (sp.indexOf(null) >= 0) return out({ ok: false, err: 'section' });
+        if (mockRows(ss, a.r).length >= 400) return out({ ok: false, err: 'limit' });
+        const dm = String(d.date || '').match(/^(\d{4})-(\d{2})-(\d{2})$/), td = Utilities.formatDate(t, TZ, 'dd-MM-yyyy');
+        const dt = dm && Date.UTC(+dm[1], +dm[2] - 1, +dm[3]) <= today() ? dm[3] + '-' + dm[2] + '-' + dm[1] : td;
+        ss.getSheetByName('Mocks').appendRow([t, a.r, clean(a.s[2], 100), clean(d.source, 40), clean(d.name, 80), sc, mx, dt].concat(sp));
       } else {
         const r1 = parseInt(d.rating, 10), month = Utilities.formatDate(t, TZ, 'yyyy-MM');
         if (!(r1 >= 1 && r1 <= 5)) return out({ ok: false, err: 'rating' });
