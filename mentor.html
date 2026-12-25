@@ -59,6 +59,7 @@ details summary{cursor:pointer;font-weight:600;padding:10px 0}
 <button role="tab" data-t="diag" aria-selected="false">Free test leads<span class="n" id="nDiag"></span></button>
 <button role="tab" data-t="wait" aria-selected="false">Waitlist<span class="n" id="nWait"></span></button>
 <button role="tab" data-t="stu" aria-selected="false">Students<span class="n" id="nStu"></span></button>
+<button role="tab" data-t="res" aria-selected="false">Resources<span class="n" id="nRes"></span></button>
 <button role="tab" data-t="pay" aria-selected="false">Payments<span class="n" id="nPay"></span></button>
 <button role="tab" data-t="ref" aria-selected="false">Referrals</button>
 <button role="tab" data-t="fb" aria-selected="false">Feedback</button>
@@ -71,6 +72,22 @@ details summary{cursor:pointer;font-weight:600;padding:10px 0}
 <section id="t_diag" class="hide"></section>
 <section id="t_wait" class="hide"></section>
 <section id="t_wk" class="hide"></section>
+<section id="t_res" class="hide">
+<form id="rf" class="card f"><h3 style="font-size:18px">Assign a resource</h3>
+<p class="muted" style="margin:0;font-size:14px">A link, a video, a PDF or a quiz. Students see it on their progress page and tap "Resource completed" when they finish.</p>
+<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:10px">
+<label>Title<input id="rTitle" required maxlength="120" placeholder="e.g. Ratio basics, class 3"></label>
+<label>Type<select id="rType"><option>Link</option><option>Video</option><option>PDF</option><option>Quiz</option></select></label>
+<label>Link<input id="rUrl" required type="url" maxlength="600" placeholder="https://"></label>
+<label>Finish by (optional)<input id="rDue" type="date"></label></div>
+<label>Note for the student (optional)<input id="rNote" maxlength="300"></label>
+<label>Assign to<select id="rKind"><option value="All">Every student</option><option value="Programme">One programme</option><option value="Batch">One batch</option><option value="Students">Selected students</option></select></label>
+<label id="rProgL" class="hide">Programme<select id="rProg"></select></label>
+<label id="rBatchL" class="hide">Batch<select id="rBatch"></select></label>
+<div id="rStuL" class="hide"><b style="font-size:14px">Tick the students</b><div id="rStu" style="max-height:240px;overflow:auto;border:1px solid var(--line);border-radius:8px;padding:8px 10px;margin-top:6px"></div></div>
+<button class="btn gold" id="rBtn" type="submit">Assign</button><p id="rMsg" role="status" style="margin:0"></p></form>
+<div id="resList" style="margin-top:16px"></div>
+</section>
 <section id="t_stu" class="hide">
 <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));align-items:start">
 <form id="ef" class="card f"><h3 style="font-size:18px">Add a student</h3>
@@ -155,6 +172,7 @@ function template(s){
  if(/streak/.test(w))return `Hi ${n}, ${ME} here from Abith Sir English. You had a ${s.why[0].match(/\d+/)[0]}-day streak going and it stopped. One check-in today starts it again. Send me today's update?`;
  if(/Never|Silent/.test(w))return `Hi ${n}, this is ${ME} from Abith Sir English. We haven't seen your check-in for a few days. Is everything okay? Send me today's update and let's get back on track.`;
  if(/Below cut-off|fell/.test(w))return `Hi ${n}, ${ME} here. Your last test (${s.test}) came in at ${s.pct}%. Let's fix the weak area this week. Can we talk for 10 minutes today?`;
+ if(/resource/i.test(w))return `Hi ${n}, ${ME} here from Abith Sir English. You have resources waiting on your progress page. Please finish them and tap "Resource completed". https://mentorship.abithsirenglish.com/progress.html`;
  if(/Attendance/.test(w))return `Hi ${n}, ${ME} here. You've missed a few classes. Recordings are on your course page. Please attend today's class and send your check-in.`;
  return `Hi ${n}, ${ME} here. Good work this week. Keep the streak going!`;
 }
@@ -171,7 +189,7 @@ function draw(){
  $('t_diag').innerHTML=filters('diag',['New','Called','Interested','Joined','Not interested','All'])+(dg.map(x=>leadRow('Diagnostic',x,`Score ${esc(x.total)}/${x.max||15} (Eng ${esc(x.e)}, Quants ${esc(x.q)}, Reasoning ${esc(x.rs)}) · weak: ${esc(x.weak)}`,`${x.stage?x.stage+' · ':''}${x.exam?x.exam+' · ':''}Suggested: ${x.rec}`,['New','Called','Interested','Joined','Not interested'])).join('')||'<p class="muted">Nothing here.</p>');
  const W=D.wait,by={};W.forEach(x=>{(by[x.prog]=by[x.prog]||[]).push(x)});$('nWait').textContent=W.filter(x=>x.status==='Waiting').length;
  $('t_wait').innerHTML=Object.keys(by).map(p=>{const l=by[p],w=l.filter(x=>x.status==='Waiting');return `<div class="card" style="margin-bottom:14px"><h3 style="font-size:18px">${esc(p)}</h3><p class="muted" style="margin:4px 0 10px">${w.length} waiting · ${l.length} total</p><div class="acts"><button class="btn ghost sm" type="button" data-copy="${esc(w.map(x=>x.phone).join(', '))}">Copy waiting numbers</button>${w.length?`<button class="btn wa sm" type="button" data-wlnext="${esc(p)}">Message next waiting student (${w.length} left)</button>`:''}</div>${w.length?'<p class="muted" style="font-size:13.5px;margin:0 0 8px">Each press opens WhatsApp for the next student with the message ready, and marks them Informed. You still press send in WhatsApp.</p>':''}${l.map(x=>leadRow('Waitlist',x,'',x.exam,['Waiting','Informed','Joined'],`Hi ${first(x.name)}, good news! Admissions for the ${p} are open now. Reply here and we'll send you the joining link.`)).join('')}</div>`}).join('')||'<p class="muted">No one on the waitlist yet.</p>';
- drawStu();drawWeek();
+ drawStu();drawWeek();drawRes();
  const PY=D.pay||[],py=PY.filter(x=>filt.pay==='All'||x.status===filt.pay);$('nPay').textContent=PY.filter(x=>x.status==='New').length;
  $('t_pay').innerHTML='<p class="muted" style="margin:0 0 10px">Check each payment reference against Orders in the website admin panel, then mark it Verified or Not found.</p>'+filters('pay',['All','New','Verified','Not found'])+(py.map(x=>leadRow('Payments',x,`${esc(x.prog)} · ₹${esc(x.amount)} · Ref: <b>${esc(x.ref)}</b>${x.paid?' · paid on '+esc(x.paid):''}`,[x.by&&('Referred by '+x.by),x.checker&&('Checked by '+x.checker)].filter(Boolean).join(' · '),['New','Verified','Not found'],`Hi ${first(x.name)}, this is ${ME} from Abith Sir English. We have verified your payment for the ${x.prog}. Welcome!`)).join('')||'<p class="muted">Nothing here.</p>');
  const RF=D.refs||[];$('t_ref').innerHTML=RF.length?`<p class="muted" style="margin:0 0 10px">Who brought whom. The code is the roll number of the student who shared the link.</p><div class="tw"><table><thead><tr><th>Code</th><th>Student</th><th>Enquiries</th><th>Waitlist</th><th>Free tests</th><th>Payments sent</th><th>Verified joins</th><th>Friends</th></tr></thead><tbody>${RF.map(r=>`<tr><td><b>${esc(r.code)}</b></td><td>${esc(r.name||'Not in Students tab')}</td><td>${esc(r.enq)}</td><td>${esc(r.wait)}</td><td>${esc(r.test)}</td><td>${esc(r.paid)}</td><td><b>${esc(r.joined)}</b></td><td style="font-weight:400">${esc(r.people.join(', '))}</td></tr>`).join('')}</tbody></table></div>`:'<p class="muted">No referrals yet. Each enrolled student has a share link on their progress page.</p>';
@@ -181,6 +199,21 @@ function draw(){
 }
 let PROGS=['Personal Mentorship Program for Quants','Personal Mentorship Program for English','Beginners Guidance Programme'];
 fetch(API).then(r=>r.json()).then(d=>{if(Array.isArray(d)&&d.length){PROGS=d.map(x=>x.name);if(D)drawStu()}}).catch(()=>{});
+function drawRes(){const S=D.call.slice().sort((a,b)=>a.roll.localeCompare(b.roll,undefined,{numeric:true})),R=D.resources||[];
+ const progs=[...new Set(S.map(s=>s.prog))],batches=[...new Set(S.filter(s=>s.batch).map(s=>s.prog+' | '+s.batch))],kp=$('rProg').value,kb=$('rBatch').value,ticked=new Set([...document.querySelectorAll('#rStu input:checked')].map(i=>i.value));
+ $('rProg').innerHTML=progs.map(p=>`<option${p===kp?' selected':''}>${esc(p)}</option>`).join('');$('rBatch').innerHTML=batches.map(p=>`<option${p===kb?' selected':''}>${esc(p)}</option>`).join('');
+ $('rStu').innerHTML=S.map(s=>`<label class="cb" style="display:flex;gap:8px;align-items:center;font-weight:400;margin:2px 0"><input type="checkbox" value="${esc(s.roll)}" style="width:auto;min-height:0"${ticked.has(s.roll)?' checked':''}> ${esc(s.roll)} · ${esc(s.name)} <span class="muted" style="font-size:13px">${esc(s.batch||'')}</span></label>`).join('')||'<span class="muted">No students yet.</span>';
+ const k=$('rKind').value;$('rProgL').classList.toggle('hide',k!=='Programme');$('rBatchL').classList.toggle('hide',k!=='Batch');$('rStuL').classList.toggle('hide',k!=='Students');
+ $('nRes').textContent=R.filter(x=>x.done<x.total).length||'';
+ $('resList').innerHTML=R.length?R.map(x=>`<div class="row"><h3>${esc(x.title)} <span class="chip">${esc(x.type)}</span> <span class="chip ${x.total&&x.done===x.total?'good':'warn'}">${x.done} of ${x.total} completed</span></h3><div class="muted" style="font-size:14px">${[x.who,x.due&&('Finish by '+x.due),'Assigned '+x.when,x.by&&('by '+x.by)].filter(Boolean).map(esc).join(' · ')}</div>${x.note?`<div>${esc(x.note)}</div>`:''}${x.pending.length?`<details><summary>Not completed (${x.total-x.done})</summary><div style="font-size:14px">${x.pending.map(p=>esc(p.roll)+' · '+esc(p.name)).join('<br>')}</div></details>`:''}<div class="acts"><a class="btn ghost sm" target="_blank" rel="noopener" href="${esc(x.url)}">Open</a><button class="btn ghost sm" type="button" data-roff="${esc(x.id)}">Remove</button></div></div>`).join(''):'<p class="muted">No resources assigned yet.</p>'}
+$('rKind').addEventListener('change',()=>{if(D)drawRes()});
+$('rf').addEventListener('submit',e=>{e.preventDefault();const b=$('rBtn'),m=$('rMsg'),k=$('rKind').value,rolls=[...document.querySelectorAll('#rStu input:checked')].map(i=>i.value);m.className='';m.textContent='';
+ if(k==='Students'&&!rolls.length){m.className='err';m.textContent='Tick at least one student.';return}
+ if((k==='Programme'&&!$('rProg').value)||(k==='Batch'&&!$('rBatch').value)){m.className='err';m.textContent=k==='Batch'?'No batch found. Give students a batch name when you add them.':'No programme found.';return}
+ b.disabled=true;call({type:'resource',title:$('rTitle').value.trim(),rtype:$('rType').value,url:$('rUrl').value.trim(),note:$('rNote').value.trim(),due:$('rDue').value,kind:k,val:k==='Programme'?$('rProg').value:k==='Batch'?$('rBatch').value:'',rolls,mentor:ME}).then(r=>{
+  if(!r.ok){m.className='err';m.textContent=r.err==='resource'?'Check the title and the link. The link must start with https://':r.err==='who'?'Choose who gets it.':'Not saved. Try again.';return}
+  m.className='ok';m.textContent='Assigned.';['rTitle','rUrl','rNote','rDue'].forEach(i=>{$(i).value=''});document.querySelectorAll('#rStu input:checked').forEach(i=>{i.checked=false});return load()}).catch(()=>{m.className='err';m.textContent='Could not connect. Try again.'}).finally(()=>{b.disabled=false})});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-roff]');if(!b)return;if(b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='Tap again to remove';return}b.disabled=true;call({type:'resourceOff',id:b.dataset.roff}).then(r=>{if(r.ok)load();else{b.disabled=false;b.textContent='Not removed'}}).catch(()=>{b.disabled=false})});
 function drawStu(){
  const keepP=$('eProg').value,keepR=$('sRoll').value,S=D.call.slice().sort((a,b)=>a.roll.localeCompare(b.roll,undefined,{numeric:true}));
  $('eProg').innerHTML=PROGS.map(p=>`<option${p===keepP?' selected':''}>${esc(p)}</option>`).join('');
@@ -210,7 +243,7 @@ $('bf').addEventListener('submit',e=>{e.preventDefault();const b=$('bBtn'),m=$('
   m.className='ok';m.textContent='Saved '+r.saved+' score'+(r.saved>1?'s':'')+' with ranks.';$('bTest').value='';load()}).catch(()=>{m.className='err';m.textContent='Could not connect. Try again.'}).finally(()=>{b.disabled=false})});
 function filters(k,list){return `<div class="filters" data-f="${k}">${list.map(s=>`<button type="button" aria-pressed="${filt[k]===s}" data-s="${s}">${s}</button>`).join('')}</div>`}
 function studentRow(s){
- const chips=s.why.map(w=>`<span class="chip ${/fell|Below|Never|streak/.test(w)?'bad':'warn'}">${esc(w)}</span>`).join('')||'<span class="chip good">No flags</span>';
+ const chips=s.why.map(w=>`<span class="chip ${/fell|Below|Never|streak|Overdue/.test(w)?'bad':'warn'}">${esc(w)}</span>`).join('')||'<span class="chip good">No flags</span>';
  const cat=s.cat?`<span class="chip ${s.cat==='Underperforming'?'bad':s.cat==='Overperforming'?'good':''}">${esc(s.cat)}</span>`:'';
  const meta=[s.roll,s.prog,s.batch,s.mentor&&('Mentor: '+s.mentor),s.pct!=null&&('Last: '+s.pct+'%'),'Streak: '+s.streak].filter(Boolean).map(esc).join(' · ');
  return `<div class="row"><h3>${esc(s.name)}</h3><div class="muted" style="font-size:14px">${meta}</div><div>${cat}${chips}</div>

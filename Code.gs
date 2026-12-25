@@ -186,6 +186,31 @@ function board(ss, all, s, r, mine) {
   if (me && top.indexOf(me) < 0) top.push(me);
   return { test: last.test, size: list.length, list: top };
 }
+function resRows(ss) {
+  const sh = ss.getSheetByName('Resources'); if (!sh) return [];
+  return body(sh).map(function (r, i) {
+    return { row: i + 2, when: when(r[0]), id: txt(r[1]), title: txt(r[2]), type: txt(r[3]) || 'Link', url: txt(r[4]), note: txt(r[5]), kind: txt(r[6]) || 'All', val: txt(r[7]),
+      due: txt(r[8]), dueD: day(r[8]), by: txt(r[9]), on: txt(r[10]) !== 'Removed' };
+  }).filter(function (x) { return x.id && x.on && /^https?:\/\//i.test(x.url); });
+}
+function resDone(ss) {
+  const sh = ss.getSheetByName('ResourceDone'), m = {}; if (!sh) return m;
+  body(sh).forEach(function (r) { const id = txt(r[1]), k = roll(r[2]); if (id && k) (m[id] = m[id] || {})[k] = when(r[0]); });
+  return m;
+}
+function resFor(x, prog, batch, r) {
+  if (x.kind === 'Programme') return x.val === prog;
+  if (x.kind === 'Batch') return x.val === prog + ' | ' + batch;
+  if (x.kind === 'Students') return x.val.split(',').map(function (k) { return roll(k); }).indexOf(r) >= 0;
+  return true;
+}
+function myResources(ss, s, r) {
+  const done = resDone(ss), t = today();
+  return resRows(ss).filter(function (x) { return resFor(x, txt(s[3]), txt(s[5]), r); }).reverse().map(function (x) {
+    const d = (done[x.id] || {})[r];
+    return { id: x.id, title: x.title, type: x.type, url: x.url, note: x.note, due: x.due, late: !d && !!x.dueD && x.dueD < t, done: !!d, doneAt: d || '' };
+  });
+}
 function standing(rows, cut, margin) {
   const v = rows.filter(function (p) { return p.pct != null; }).slice(-3).map(function (p) { return p.pct; });
   const fr = rows.filter(function (p) { return !p.own && /^(under|on ?track|over)/i.test(p.track || ''); }).pop();
@@ -240,7 +265,7 @@ function myProgress(ss, d) {
   const ck = checkinDays(ss);
   const set = Object.assign({}, ck.byName[String(s[2]).trim().toLowerCase()] || {}, ck.byRoll[r] || {});
   return { ok: true, name: txt(s[2]), prog: txt(s[3]), mentor: txt(s[4]), batch: txt(s[5]), exam: txt(s[6]),
-    cutoff: cut, standing: st, ranks: rk, weeks: weeks, days: dayStats(set), week: week, sections: sections,
+    cutoff: cut, standing: st, ranks: rk, resources: myResources(ss, s, r), weeks: weeks, days: dayStats(set), week: week, sections: sections,
     completion: comps.length ? comps[comps.length - 1] : null, clear: clear,
     examDays: ex && ex >= today() ? Math.round((ex - today()) / 86400000) : null, mains: txt(s[11]), board: lb,
     mocks: own.slice(-30).map(function (m) { return { date: m.date, source: m.source, name: m.name, score: m.score, max: m.max, pct: m.pct }; }),
@@ -299,6 +324,7 @@ function mentorView(ss) {
     drop = num(st['Score drop flag (points)']) || 10, lowAtt = num(st['Low attendance %']) || 70, margin = num(st['Overperforming margin (points)']) || 15;
   const prog = withMocks(progressRows(ss), mockAll(ss)), ck = checkinDays(ss);
   const students = body(ss.getSheetByName('Students')).filter(function (s) { return s[0] && String(s[8]).toLowerCase() !== 'no'; });
+  const RES = resRows(ss), RDONE = resDone(ss), tdy = today();
   const call = students.map(function (s) {
     const r = roll(s[0]);
     const mine = prog.filter(function (p) { return p.roll === r && p.pct != null; });
@@ -311,6 +337,9 @@ function mentorView(ss) {
     if (ds.streak === 0 && ds.lastRun >= 3 && ds.lastDays != null && ds.lastDays >= 2) { why.unshift('Broke a ' + ds.lastRun + '-day streak'); u += 6 + Math.min(ds.lastRun, 10); }
     if (last && last.pct < cut) { why.push('Below cut-off: ' + last.pct + '% (cut-off ' + cut + '%)'); u += 4; }
     if (last && prev && prev.pct - last.pct >= drop) { why.push('Score fell ' + Math.round((prev.pct - last.pct) * 10) / 10 + ' points'); u += 3; }
+    const myRes = RES.filter(function (x) { return resFor(x, txt(s[3]), txt(s[5]), r) && !(RDONE[x.id] || {})[r]; }), lateRes = myRes.filter(function (x) { return x.dueD && x.dueD < tdy; }).length;
+    if (lateRes) { why.push('Overdue resources: ' + lateRes); u += 3; }
+    if (myRes.length - lateRes) { why.push('Resources pending: ' + (myRes.length - lateRes)); u += 1; }
     const attRow = mine.filter(function (p) { return p.att != null; }).pop(), att = attRow ? attRow.att : null;
     if (att != null && att < lowAtt) { why.push('Attendance ' + att + '%'); u += 2; }
     return { roll: r, name: txt(s[2]), prog: txt(s[3]), mentor: txt(s[4]), batch: txt(s[5]), phone: txt(s[7]),
@@ -337,7 +366,14 @@ function mentorView(ss) {
   const pr = payRows(ss).reverse();
   const pay = pr.filter(function (x) { return x.status === 'New'; }).concat(pr.filter(function (x) { return x.status !== 'New'; }).slice(0, 200));
   const inactive = body(ss.getSheetByName('Students')).filter(function (s) { return s[0] && String(s[8]).toLowerCase() === 'no'; }).map(function (s) { return { roll: roll(s[0]), name: txt(s[2]), prog: txt(s[3]) }; });
-  return { ok: true, call: call, enq: enq, wait: wait, diag: diag, calls: calls, doubts: doubts, feedback: feedback, pay: pay, refs: refStats(ss), inactive: inactive, week: summary(ss, call), counts: { students: students.length } };
+  const resources = RES.slice().reverse().slice(0, 100).map(function (x) {
+    const who = students.filter(function (s) { return resFor(x, txt(s[3]), txt(s[5]), roll(s[0])); }), dn = RDONE[x.id] || {};
+    const pending = who.filter(function (s) { return !dn[roll(s[0])]; });
+    return { id: x.id, when: x.when, title: x.title, type: x.type, url: x.url, note: x.note, due: x.due, by: x.by,
+      who: x.kind === 'All' ? 'Everyone' : x.kind === 'Students' ? 'Selected students' : x.val, total: who.length, done: who.length - pending.length,
+      pending: pending.slice(0, 120).map(function (s) { return { roll: roll(s[0]), name: txt(s[2]) }; }) };
+  });
+  return { ok: true, resources: resources, call: call, enq: enq, wait: wait, diag: diag, calls: calls, doubts: doubts, feedback: feedback, pay: pay, refs: refStats(ss), inactive: inactive, week: summary(ss, call), counts: { students: students.length } };
 }
 
 /* ---------- scorecard analysis: level and rank ---------- */
@@ -427,6 +463,15 @@ function doPost(e) {
       }
       return out({ ok: true });
     }
+    if (d.type === 'resdone') {
+      const a = studentAuth(ss, d);
+      if (a.err) return out({ ok: false, err: a.err });
+      const x = resRows(ss).filter(function (q) { return q.id === String(d.id) && resFor(q, txt(a.s[3]), txt(a.s[5]), a.r); })[0];
+      if (!x) return out({ ok: false, err: 'none' });
+      lock.waitLock(10000);
+      if (!(resDone(ss)[x.id] || {})[a.r]) ss.getSheetByName('ResourceDone').appendRow([t, x.id, a.r, clean(a.s[2], 100), clean(x.title, 120)]);
+      return out({ ok: true });
+    }
     if (d.type === 'mock' || d.type === 'feedback') {
       const a = studentAuth(ss, d);
       if (a.err) return out({ ok: false, err: a.err });
@@ -453,7 +498,7 @@ function doPost(e) {
       }
       return out({ ok: true });
     }
-    if (d.type === 'mentor' || d.type === 'lead' || d.type === 'call' || d.type === 'answer' || d.type === 'doubtPhoto' || d.type === 'enrol' || d.type === 'score' || d.type === 'scores' || d.type === 'studentEdit') {
+    if (d.type === 'mentor' || d.type === 'lead' || d.type === 'call' || d.type === 'answer' || d.type === 'doubtPhoto' || d.type === 'enrol' || d.type === 'score' || d.type === 'scores' || d.type === 'studentEdit' || d.type === 'resource' || d.type === 'resourceOff') {
       const m = mentorOk(ss, d.pin);
       if (m !== 'ok') return out({ ok: false, err: m });
       if (d.type === 'mentor') return out(mentorView(ss));
@@ -462,6 +507,26 @@ function doPost(e) {
         return out(p ? { ok: true, photo: 'data:image/jpeg;base64,' + p.slice(1).map(function (c) { return String(c).replace(/^b:/, ''); }).join('') } : { ok: false, err: 'none' });
       }
       lock.waitLock(10000);
+      if (d.type === 'resource') {
+        const title = String(d.title || '').trim(), url = String(d.url || '').trim(), kind = ['All', 'Programme', 'Batch', 'Students'].indexOf(d.kind) >= 0 ? d.kind : '';
+        const type = ['Link', 'Video', 'PDF', 'Quiz'].indexOf(d.rtype) >= 0 ? d.rtype : 'Link';
+        if (!title || !kind || !/^https?:\/\/[^\s"'<>]+$/i.test(url) || url.length > 600) return out({ ok: false, err: 'resource' });
+        let val = '';
+        if (kind === 'Students') {
+          const known = {}; body(ss.getSheetByName('Students')).forEach(function (x) { if (x[0]) known[roll(x[0])] = 1; });
+          val = (Array.isArray(d.rolls) ? d.rolls : []).map(function (k) { return roll(k); }).filter(function (k, i, a2) { return known[k] && a2.indexOf(k) === i; }).slice(0, 400).join(', ');
+        } else if (kind !== 'All') val = clean(String(d.val || '').trim(), 200);
+        if (kind !== 'All' && !val) return out({ ok: false, err: 'who' });
+        const dm = String(d.due || '').match(/^(\d{4})-(\d{2})-(\d{2})$/);
+        ss.getSheetByName('Resources').appendRow([t, 'r' + Utilities.getUuid().slice(0, 7), clean(title, 120), type, url, clean(d.note, 300), kind, val, dm ? dm[3] + '-' + dm[2] + '-' + dm[1] : '', clean(d.mentor, 60), 'Active']);
+        return out({ ok: true });
+      }
+      if (d.type === 'resourceOff') {
+        const x = resRows(ss).filter(function (q) { return q.id === String(d.id); })[0];
+        if (!x) return out({ ok: false, err: 'none' });
+        ss.getSheetByName('Resources').getRange(x.row, 11).setValue('Removed');
+        return out({ ok: true });
+      }
       if (d.type === 'enrol') {
         const name = String(d.name || '').trim(), prog = String(d.prog || '').trim(), phone = String(d.phone || '').replace(/[^0-9+ ]/g, '').slice(0, 20);
         if (!name || !prog) return out({ ok: false, err: 'missing' });
