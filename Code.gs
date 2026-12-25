@@ -173,7 +173,8 @@ function myProgress(ss, d) {
   const week = weekStats(ss, r, s[2], mine);
   const sections = [['English', 'e'], ['Quants', 'q'], ['Reasoning', 'rs'], ['General Awareness', 'ga']].map(function (k) {
     const v = mine.map(function (p) { return p[k[1]]; }).filter(function (x) { return x != null; });
-    return v.length ? { name: k[0], avg: Math.round(v.reduce(function (a, b) { return a + b; }, 0) / v.length * 10) / 10, n: v.length } : null;
+    const mean = function (x) { return Math.round(x.reduce(function (a, b) { return a + b; }, 0) / x.length * 10) / 10; };
+    return v.length ? { name: k[0], avg: mean(v), n: v.length, last: v[v.length - 1], recent: mean(v.slice(-3)), rn: Math.min(3, v.length) } : null;
   }).filter(Boolean);
   const comps = mine.map(function (p) { return p.comp; }).filter(function (x) { return x != null; });
   const clear = mine.filter(function (p) { return p.pct != null; }).slice(-10).map(function (p) { return p.pct >= cut; });
@@ -198,8 +199,9 @@ function weekStats(ss, r, name, mine) {
     const d = day(c[0]); if (!d) return;
     if (!(roll(c[8]) === r || String(c[1] || '').trim().toLowerCase() === n)) return;
     const x = slot(d); if (!x) return;
-    x.days[d] = 1; if (/^y/i.test(c[3])) x.classes++; if (/^y/i.test(c[4])) x.quizzes++; x.hours += num(c[6]) || 0;
+    x.days[d] = { cls: /^y/i.test(c[3]) || !!(x.days[d] && x.days[d].cls), quiz: /^y/i.test(c[4]) || !!(x.days[d] && x.days[d].quiz), hours: Math.max(num(c[6]) || 0, (x.days[d] && x.days[d].hours) || 0) };
   });
+  w.forEach(function (x) { Object.keys(x.days).forEach(function (k) { const o = x.days[k]; if (o.cls) x.classes++; if (o.quiz) x.quizzes++; x.hours += o.hours; }); });
   mine.forEach(function (p) { if (!p.rawd || p.pct == null) return; const x = slot(p.rawd); if (x) { x.tests++; x.sum += p.pct; } });
   return w.map(function (x) {
     return { days: Object.keys(x.days).length, classes: x.classes, quizzes: x.quizzes, hours: Math.round(x.hours * 10) / 10,
