@@ -186,17 +186,48 @@ function board(ss, all, s, r, mine) {
   if (me && top.indexOf(me) < 0) top.push(me);
   return { test: last.test, size: list.length, list: top };
 }
+function standing(rows, cut, margin) {
+  const v = rows.filter(function (p) { return p.pct != null; }).slice(-3).map(function (p) { return p.pct; });
+  const fr = rows.filter(function (p) { return !p.own && /^(under|on ?track|over)/i.test(p.track || ''); }).pop();
+  const forced = fr ? (/^under/i.test(fr.track) ? 'Underperforming' : /^over/i.test(fr.track) ? 'Overperforming' : 'On track') : '';
+  const last = rows.filter(function (p) { return !p.own; }).pop(), useForced = forced && last === fr;
+  const avg = v.length ? Math.round(v.reduce(function (a, b) { return a + b; }, 0) / v.length * 10) / 10 : null;
+  const auto = avg == null ? 'On track' : avg < cut ? 'Underperforming' : avg >= cut + margin ? 'Overperforming' : 'On track';
+  return { cat: useForced ? forced : auto, byMentor: !!useForced, n: v.length, avg: avg, cut: cut, over: cut + margin };
+}
+function rankIn(list, r) {
+  const l = list.slice().sort(function (a, b) { return b.avg - a.avg; });
+  l.forEach(function (x, i) { x.pos = (i && l[i - 1].avg === x.avg) ? l[i - 1].pos : i + 1; });
+  const me = l.filter(function (x) { return x.roll === r; })[0];
+  return me ? { pos: me.pos, n: l.length } : null;
+}
+function ranks(ss, allX, s, r) {
+  const by = {};
+  allX.forEach(function (p) { if (p.pct != null) (by[p.roll] = by[p.roll] || []).push(p.pct); });
+  const list = [];
+  body(ss.getSheetByName('Students')).forEach(function (x) {
+    const k = roll(x[0]), v = (by[k] || []).slice(-3);
+    if (!x[0] || String(x[8]).toLowerCase() === 'no' || txt(x[3]) !== txt(s[3]) || !v.length) return;
+    list.push({ roll: k, batch: txt(x[5]), avg: Math.round(v.reduce(function (a, b) { return a + b; }, 0) / v.length * 10) / 10 });
+  });
+  const overall = rankIn(list, r);
+  if (!overall) return null;
+  const batches = {}; list.forEach(function (x) { batches[x.batch] = 1; });
+  return { overall: overall, batch: rankIn(list.filter(function (x) { return x.batch === txt(s[5]); }), r), batches: Object.keys(batches).length };
+}
 function myProgress(ss, d) {
   const a = studentAuth(ss, d);
   if (a.err) return { ok: false, err: a.err };
   const s = a.s, r = a.r;
   const all = progressRows(ss);
   const mineM = all.filter(function (p) { return p.roll === r; });
-  const own = mockRows(ss, r);
+  const mAll = mockAll(ss), own = mAll.filter(function (x) { return x.roll === r; });
   const mine = withMocks(mineM, own);
+  const rk = ranks(ss, withMocks(all, mAll), s, r);
   const lb = board(ss, all, s, r, mineM);
   const cut = num(s[9]) || num(settings(ss)['Default cut-off %']) || 40;
   const week = weekStats(ss, r, s[2], mine);
+  const st = standing(mine, cut, num(settings(ss)['Overperforming margin (points)']) || 15);
   const sections = [['English', 'e'], ['Quants', 'q'], ['Reasoning', 'rs'], ['General Awareness', 'ga']].map(function (k) {
     const v = mine.map(function (p) { return p[k[1]]; }).filter(function (x) { return x != null; });
     const mean = function (x) { return Math.round(x.reduce(function (a, b) { return a + b; }, 0) / x.length * 10) / 10; };
@@ -209,7 +240,7 @@ function myProgress(ss, d) {
   const ck = checkinDays(ss);
   const set = Object.assign({}, ck.byName[String(s[2]).trim().toLowerCase()] || {}, ck.byRoll[r] || {});
   return { ok: true, name: txt(s[2]), prog: txt(s[3]), mentor: txt(s[4]), batch: txt(s[5]), exam: txt(s[6]),
-    cutoff: cut, weeks: weeks, days: dayStats(set), week: week, sections: sections,
+    cutoff: cut, standing: st, ranks: rk, weeks: weeks, days: dayStats(set), week: week, sections: sections,
     completion: comps.length ? comps[comps.length - 1] : null, clear: clear,
     examDays: ex && ex >= today() ? Math.round((ex - today()) / 86400000) : null, mains: txt(s[11]), board: lb,
     mocks: own.slice(-30).map(function (m) { return { date: m.date, source: m.source, name: m.name, score: m.score, max: m.max, pct: m.pct }; }),
@@ -265,7 +296,7 @@ function summary(ss, call) {
 function mentorView(ss) {
   const st = settings(ss);
   const cutDef = num(st['Default cut-off %']) || 40, silent = num(st['Silent after (days)']) || 2,
-    drop = num(st['Score drop flag (points)']) || 10, lowAtt = num(st['Low attendance %']) || 70;
+    drop = num(st['Score drop flag (points)']) || 10, lowAtt = num(st['Low attendance %']) || 70, margin = num(st['Overperforming margin (points)']) || 15;
   const prog = withMocks(progressRows(ss), mockAll(ss)), ck = checkinDays(ss);
   const students = body(ss.getSheetByName('Students')).filter(function (s) { return s[0] && String(s[8]).toLowerCase() !== 'no'; });
   const call = students.map(function (s) {
@@ -283,7 +314,7 @@ function mentorView(ss) {
     const attRow = mine.filter(function (p) { return p.att != null; }).pop(), att = attRow ? attRow.att : null;
     if (att != null && att < lowAtt) { why.push('Attendance ' + att + '%'); u += 2; }
     return { roll: r, name: txt(s[2]), prog: txt(s[3]), mentor: txt(s[4]), batch: txt(s[5]), phone: txt(s[7]),
-      pct: last ? last.pct : null, test: last ? last.test : '', streak: ds.streak, lastDays: ds.lastDays, why: why, u: u };
+      pct: last ? last.pct : null, test: last ? last.test : '', cat: standing(mine, cut, margin).cat, streak: ds.streak, lastDays: ds.lastDays, why: why, u: u };
   }).sort(function (a, b) { return b.u - a.u; });
   const enq = body(ss.getSheetByName('Enquiries')).map(function (r, i) {
     return { row: i + 2, when: when(r[0]), name: txt(r[1]), phone: txt(r[2]), prog: txt(r[3]), kind: txt(r[4]), exam: txt(r[5]), msg: txt(r[6]), status: txt(r[7]) || 'New', notes: txt(r[9]), by: refc(r[10]) };

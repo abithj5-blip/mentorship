@@ -96,7 +96,7 @@ details summary{cursor:pointer;font-weight:600;padding:10px 0}
 <details><summary>Section scores and notes (optional)</summary><div class="f" style="margin-top:8px">
 <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px"><label>English %<input id="sE" type="number" min="0" max="100"></label><label>Quants %<input id="sQ" type="number" min="0" max="100"></label><label>Reasoning %<input id="sR" type="number" min="0" max="100"></label><label>GA %<input id="sG" type="number" min="0" max="100"></label></div>
 <label>Course completion %<input id="sComp" type="number" min="0" max="100"></label>
-<label>Remedial track<input id="sTrack" maxlength="60"></label>
+<label>Category<select id="sTrack"><option value="">Decide from scores</option><option>Underperforming</option><option>On track</option><option>Overperforming</option></select></label>
 <label>Next test<input id="sNext" maxlength="80"></label>
 <label>Revise before it<input id="sRev" maxlength="120"></label>
 <label>Mentor note for the student<textarea id="sNote" rows="2" maxlength="500"></textarea></label></div></details>
@@ -210,9 +210,10 @@ $('bf').addEventListener('submit',e=>{e.preventDefault();const b=$('bBtn'),m=$('
   m.className='ok';m.textContent='Saved '+r.saved+' score'+(r.saved>1?'s':'')+' with ranks.';$('bTest').value='';load()}).catch(()=>{m.className='err';m.textContent='Could not connect. Try again.'}).finally(()=>{b.disabled=false})});
 function filters(k,list){return `<div class="filters" data-f="${k}">${list.map(s=>`<button type="button" aria-pressed="${filt[k]===s}" data-s="${s}">${s}</button>`).join('')}</div>`}
 function studentRow(s){
- const chips=s.why.map(w=>`<span class="chip ${/fell|Below|Never|streak/.test(w)?'bad':'warn'}">${esc(w)}</span>`).join('')||'<span class="chip good">On track</span>';
+ const chips=s.why.map(w=>`<span class="chip ${/fell|Below|Never|streak/.test(w)?'bad':'warn'}">${esc(w)}</span>`).join('')||'<span class="chip good">No flags</span>';
+ const cat=s.cat?`<span class="chip ${s.cat==='Underperforming'?'bad':s.cat==='Overperforming'?'good':''}">${esc(s.cat)}</span>`:'';
  const meta=[s.roll,s.prog,s.batch,s.mentor&&('Mentor: '+s.mentor),s.pct!=null&&('Last: '+s.pct+'%'),'Streak: '+s.streak].filter(Boolean).map(esc).join(' · ');
- return `<div class="row"><h3>${esc(s.name)}</h3><div class="muted" style="font-size:14px">${meta}</div><div>${chips}</div>
+ return `<div class="row"><h3>${esc(s.name)}</h3><div class="muted" style="font-size:14px">${meta}</div><div>${cat}${chips}</div>
  <div class="acts">${s.phone?`<a class="btn ghost sm" href="tel:${esc(ph(s.phone))}">Call</a><a class="btn wa sm" target="_blank" rel="noopener" href="${esc(waTo(s.phone,template(s)))}">WhatsApp</a>`:'<span class="muted">No phone in sheet</span>'}<button class="btn ghost sm" type="button" data-log="${esc(s.roll)}" data-name="${esc(s.name)}">Log call</button></div>
  <form class="lg" data-who="${esc(s.roll)}" data-name="${esc(s.name)}"><select name="o"><option>Spoke</option><option>No answer</option><option>Call back later</option><option>Doubt cleared</option><option>Messaged on WhatsApp</option></select><input name="n" placeholder="Note (optional)"><button class="btn gold sm" type="submit">Save</button></form></div>`}
 function doubtRow(x){return `<div class="row"><h3>${esc(x.name)} <span class="muted" style="font:400 14px Inter">${esc(x.roll)} · ${esc(x.subject)} · ${esc(x.when)}</span></h3><div style="white-space:pre-wrap">${esc(x.text||'(photo only)')}</div>${x.photo?`<div><button class="btn ghost sm" type="button" data-pic="${esc(x.id)}">View photo</button></div>`:''}${x.status==='Answered'?`<div class="muted" style="font-size:14px"><b>${esc(x.by)}</b> answered${x.at?' on '+esc(x.at):''}: ${esc(x.answer)}</div>`:`<form class="ans f" data-id="${esc(x.id)}" style="gap:8px"><textarea name="a" rows="2" required maxlength="2000" placeholder="Type the answer. The student sees it on their progress page."></textarea><div><button class="btn gold sm" type="submit">Send answer</button></div></form>`}</div>`}
