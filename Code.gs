@@ -525,7 +525,7 @@ function doPost(e) {
       }
       return out({ ok: true });
     }
-    if (d.type === 'mentor' || d.type === 'lead' || d.type === 'call' || d.type === 'answer' || d.type === 'doubtPhoto' || d.type === 'enrol' || d.type === 'score' || d.type === 'scores' || d.type === 'studentEdit' || d.type === 'resource' || d.type === 'resourceOff') {
+    if (d.type === 'mentor' || d.type === 'lead' || d.type === 'call' || d.type === 'answer' || d.type === 'doubtPhoto' || d.type === 'enrol' || d.type === 'enrolMany' || d.type === 'score' || d.type === 'scores' || d.type === 'studentEdit' || d.type === 'resource' || d.type === 'resourceOff') {
       const m = mentorOk(ss, d.pin);
       if (m !== 'ok') return out({ ok: false, err: m });
       if (d.type === 'mentor') return out(mentorView(ss));
@@ -569,6 +569,26 @@ function doPost(e) {
         const prow = parseInt(d.payRow, 10), ps = ss.getSheetByName('Payments');
         if (prow >= 2 && prow <= ps.getLastRow()) ps.getRange(prow, 12).setValue('Enrolled as ' + id);
         return out({ ok: true, roll: id });
+      }
+      if (d.type === 'enrolMany') {
+        const prog = String(d.prog || '').trim(), list = (Array.isArray(d.rows) ? d.rows : []).slice(0, 200);
+        const pr = ss.getSheetByName('Programmes').getDataRange().getDisplayValues().filter(function (x) { return x[0] === prog; })[0];
+        if (!pr || !list.length) return out({ ok: false, err: 'missing' });
+        const sh = ss.getSheetByName('Students'), rows = body(sh).filter(function (x) { return x[0]; });
+        const pre = (/^[A-Za-z]/.test(pr[1]) ? pr[1] : 'S').charAt(0).toUpperCase(), used = {}, byPhone = {};
+        rows.forEach(function (x) { used[roll(x[0])] = 1; const g = String(x[7]).replace(/\D/g, '').slice(-10); if (g && txt(x[3]) === prog && String(x[8]).toLowerCase() !== 'no') byPhone[g] = roll(x[0]); });
+        const added = [], skipped = [], vals = [];
+        list.forEach(function (x) {
+          const name = clean(String((x && x.name) || '').trim(), 100), phone = String((x && x.phone) || '').replace(/[^0-9+ ]/g, '').slice(0, 20), g = phone.replace(/\D/g, '').slice(-10);
+          if (!name) return;
+          if (g && byPhone[g]) { skipped.push({ name: name, phone: phone, roll: byPhone[g] }); return; }
+          let id = ''; do { id = pre + String(Math.floor(10000 + Math.random() * 90000)); } while (used[id]);
+          used[id] = 1; if (g) byPhone[g] = id;
+          vals.push([id, '', name, clean(prog, 100), clean(d.mentor, 60), clean((x && x.batch) || d.batch, 60), clean(d.exam, 100), phone, 'Yes', '', '', '', t]);
+          added.push({ name: name, phone: phone, roll: id, batch: clean((x && x.batch) || d.batch, 60) });
+        });
+        if (vals.length) sh.getRange(sh.getLastRow() + 1, 1, vals.length, 13).setValues(vals);
+        return out({ ok: true, added: added, skipped: skipped });
       }
       if (d.type === 'score') {
         const r = roll(d.roll), sc = num(d.score), mx = num(d.max), test = String(d.test || '').trim();
