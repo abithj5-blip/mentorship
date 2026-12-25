@@ -379,7 +379,7 @@ $('people').innerHTML=M.map(m=>`<div class="pc"><div class="av">${m.i}</div><sma
 $('feeRows').innerHTML=P.map(p=>`<tr><td data-l="${H[0]}"><b>${PG[p.short]?`<a href="${PG[p.short]}">${esc(p.short)}</a>`:esc(p.short)}</b></td><td data-l="${H[1]}">${p.fee?esc(p.fee):dash}</td><td data-l="${H[2]}">${p.dur?esc(D(p.dur)):dash}</td><td data-l="${H[3]}">${esc(p.forW||'')||dash}</td><td data-l="${H[4]}">${(p.tags||[]).map(esc).join(' · ')||dash}</td><td data-l="${H[5]}">${p.open?L('Open','திறந்துள்ளது'):p.soon?L('Starting soon','விரைவில் தொடங்குகிறது'):L('Closed','முடிந்தது')}</td></tr>`).join('');}
 $('faqList').innerHTML=(lang==='ta'?FT:F).map(([q,a])=>`<details><summary>${esc(q)}</summary><p>${esc(a)}</p></details>`).join('');
 $('courseLinks').innerHTML=P.map(p=>`<a href="${p.course}" target="_blank" rel="noopener"><small>${esc(p.short)}</small><b>${esc(p.name)}</b><span>${L('Open my course →','என் கோர்ஸைத் திற →')}</span></a>`).join('');
-const opts=P.map(p=>`<option>${esc(p.name)}</option>`).join('');$('fProg').innerHTML=opts;$('ciProg').innerHTML=opts;
+const opts=P.map(p=>`<option>${esc(p.name)}</option>`).join('');$('fProg').innerHTML=opts;$('ciProg').innerHTML=opts;try{const sv=localStorage.getItem('ciProg'),rl=(new URLSearchParams(location.search).get('roll')||localStorage.getItem('roll')||'').charAt(0).toUpperCase(),hit=P.find(p=>p.name===sv)||(rl&&P.filter(p=>String(p.short||'').charAt(0).toUpperCase()===rl).length===1&&P.find(p=>String(p.short||'').charAt(0).toUpperCase()===rl));if(hit)$('ciProg').value=hit.name}catch(e){}
 }
 render();
 fetch(API).then(r=>r.json()).then(d=>{if(Array.isArray(d)&&d.length){P=d.map(x=>({...x,open:x.status==='Open',soon:/soon/i.test(x.status||''),tags:x.tags||[],pts:x.pts||[]}));render();}}).catch(()=>{});
@@ -392,6 +392,7 @@ function setLang(l){lang=l;try{localStorage.setItem('lang',l)}catch(e){}
 $('langBtn').addEventListener('click',()=>setLang(lang==='ta'?'en':'ta'));
 if(lang==='ta')setLang('ta');
 try{const q=new URLSearchParams(location.search).get('roll')||localStorage.getItem('roll');if(q)$('ciRoll').value=q}catch(e){}
+try{const n=localStorage.getItem('ciName');if(n)$('ciName').value=n}catch(e){}
 $('waFloat').href=wa('Hi Sir, I want to know about your mentorship programmes.');
 const save=o=>fetch(API,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(Object.assign({ref:window.REF||''},o))}).catch(()=>{});
 const v=id=>$(id).value.trim();
@@ -408,7 +409,7 @@ $('enqForm').addEventListener('submit',e=>{e.preventDefault();
 $('ciForm').addEventListener('submit',e=>{e.preventDefault();
  const d=new Date().toLocaleDateString('en-IN',{day:'numeric',month:'short'});
  const t=`Daily check-in, ${d}\nName: ${v('ciName')}\nProgramme: ${v('ciProg')}\nClass: ${$('ciClass').checked?'Attended':'Missed'}\nQuiz: ${$('ciQuiz').checked?'Done':'Not done'}`+(v('ciScore')?`\nScore: ${v('ciScore')}`:'')+(v('ciHours')?`\nHours studied: ${v('ciHours')}`:'')+(v('ciDoubt')?`\nDoubts: ${v('ciDoubt')}`:'');
- try{localStorage.setItem('roll',v('ciRoll').toUpperCase())}catch(e){}
+ try{if(v('ciRoll'))localStorage.setItem('roll',v('ciRoll').toUpperCase());localStorage.setItem('ciName',v('ciName'));localStorage.setItem('ciProg',v('ciProg'))}catch(e){}
  save({type:'checkin',roll:v('ciRoll'),name:v('ciName'),prog:v('ciProg'),cls:$('ciClass').checked?'Yes':'No',quiz:$('ciQuiz').checked?'Yes':'No',score:v('ciScore'),hours:v('ciHours'),doubt:v('ciDoubt')});
  $('ciNote').textContent=L('Check-in saved. Send it to your mentor on WhatsApp too.','Check-in பதிவானது. வழிகாட்டிக்கு வாட்ஸ்அப்பிலும் அனுப்புங்கள்.');
  const o=$('ciOut');o.href=wa(t);o.style.display='inline-flex';o.focus();});
