@@ -186,8 +186,8 @@ const ph=p=>{p=String(p||'').replace(/\D/g,'');if(p.length===10)p='91'+p;return 
 const waTo=(p,t)=>'https://wa.me/'+ph(p)+'?text='+encodeURIComponent(t);
 const first=n=>String(n||'').trim().split(/\s+/)[0]||'';
 try{ME=localStorage.getItem('mentorName')||'';$('mn').value=ME}catch(e){}
-$('lf').addEventListener('submit',e=>{e.preventDefault();PIN=$('mp').value.trim();ME=$('mn').value.trim();$('lb').disabled=true;$('le').textContent='';
- load().then(ok=>{if(ok){try{localStorage.setItem('mentorName',ME)}catch(e){}$('loginBox').classList.add('hide');$('desk').classList.remove('hide');$('hello').textContent='Hello, '+ME}}).finally(()=>{$('lb').disabled=false;$('mp').value=''})});
+$('lf').addEventListener('submit',e=>{e.preventDefault();PIN=$('mp').value.trim();ME=$('mn').value.trim();$('lb').disabled=true;$('lb').textContent='Opening the desk…';$('le').textContent='';
+ load().then(ok=>{if(ok){try{localStorage.setItem('mentorName',ME)}catch(e){}$('loginBox').classList.add('hide');$('desk').classList.remove('hide');$('hello').textContent='Hello, '+ME}}).finally(()=>{$('lb').disabled=false;$('lb').textContent='Open the desk';$('mp').value=''})});
 $('out').addEventListener('click',()=>{PIN='';D=null;$('desk').classList.add('hide');$('loginBox').classList.remove('hide')});
 $('refresh').addEventListener('click',()=>load());
 document.querySelector('.tabs').addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(!b)return;

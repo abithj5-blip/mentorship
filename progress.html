@@ -158,7 +158,7 @@ const typed=()=>[...document.querySelectorAll('#dash input:not([readonly]):not([
 function note(t,btn,fn){const n=$('fresh');n.textContent=t||'';n.classList.toggle('hide',!t);if(t&&btn){const b=document.createElement('button');b.type='button';b.className='btn ghost sm';b.style.marginLeft='10px';b.textContent=btn;b.addEventListener('click',fn);n.appendChild(b)}}
 $('lf').addEventListener('submit',e=>{e.preventDefault();
  const roll=$('lr').value.trim().toUpperCase(),pin='',c=getC(roll),raw=c?JSON.stringify(c.d):'';
- $('lb').disabled=true;$('le').textContent='';
+ $('lb').disabled=true;$('le').textContent='';$('lb').textContent='Opening your report…';
  if(c){AUTH={roll,pin};show(c.d,roll);note('Showing your report as of '+asOf(c.t)+'. Checking for new marks…')}
  call({type:'progress',roll,pin}).then(d=>{
   if(!d.ok){if(c){dropC(roll);AUTH=null;note('');$('dash').classList.add('hide');$('loginBox').classList.remove('hide')}
@@ -169,7 +169,7 @@ $('lf').addEventListener('submit',e=>{e.preventDefault();
   if(JSON.stringify(d)===raw){note('');return}
   const fresh=()=>{const y=scrollY;show(d,roll);scrollTo(0,y);note('')};
   if(typed())note('New marks or updates have come in.','Show the update',fresh);else fresh();
- }).catch(()=>{if(c)note('You are offline. This is your report as of '+asOf(c.t)+'.');else $('le').textContent='Could not connect. Check your internet and try again.'}).finally(()=>{$('lb').disabled=false});
+ }).catch(()=>{if(c)note('You are offline. This is your report as of '+asOf(c.t)+'.');else $('le').textContent='Could not connect. Check your internet and try again.'}).finally(()=>{$('lb').disabled=false;$('lb').textContent='Show my progress'});
 });
 if(MV)setTimeout(()=>$('lf').requestSubmit?$('lf').requestSubmit():$('lb').click(),0);
 try{const r0=localStorage.getItem('roll');if(!MV&&r0&&getC(r0.toUpperCase()))setTimeout(()=>$('lf').requestSubmit?$('lf').requestSubmit():$('lb').click(),0)}catch(e){}
