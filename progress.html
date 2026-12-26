@@ -10,6 +10,10 @@
 <meta name="theme-color" content="#0b2a5b">
 <link rel="apple-touch-icon" href="icon-192.png">
 <meta name="apple-mobile-web-app-title" content="ASE Mentorship">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preconnect" href="https://script.google.com">
+<link rel="preconnect" href="https://script.googleusercontent.com">
 <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@600;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="app.css">
 <style>
@@ -77,6 +81,7 @@ td:first-child{white-space:nowrap}
 <div style="flex:1 1 300px"><div class="rc"><span>ASE</span> Weekly report card</div><h1 id="dName"></h1><div id="dMeta" style="margin-top:8px"></div></div>
 <div style="display:flex;gap:16px;align-items:flex-end"><div id="cd" class="cd hide"><b id="cdN"></b><span>days to your exam</span></div><button class="btn ghost sm" id="out" type="button">Log out</button></div>
 </div>
+<p id="fresh" class="muted hide" role="status" style="font-size:13.5px;margin:0"></p>
 <section class="card next" id="nextCard"><div class="bar">Next up</div><div class="b"><h2 id="nTest"></h2><p id="nRev" class="muted" style="margin:0"></p></div></section>
 <section class="card hide" id="resCard"><h3 class="sh">Your resources</h3><p id="resWarn" style="margin:0 0 6px;font-weight:700"></p><div id="resList"></div><details id="resDoneBox" class="hide" style="margin-top:10px"><summary id="resDoneSum"></summary><div id="resDone"></div></details></section>
 <section class="grid k4">
@@ -140,21 +145,35 @@ td:first-child{white-space:nowrap}
 const API='https://script.google.com/macros/s/AKfycbywKxmRZRDqnDciVl8X_gBXql0ngT0cAuBTuKYckuMNcGLroB_e4l1WZ_RcuIUkFTzB2Q/exec';
 const $=i=>document.getElementById(i);
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
-const call=o=>fetch(API,{method:'POST',body:JSON.stringify(o)}).then(r=>r.json());
+const call=o=>fetch(API,{method:'POST',body:JSON.stringify(o)}).then(r=>r.json()).then(d=>{if(o.type==='progress'&&d&&d.ok&&o.roll)putC(String(o.roll).toUpperCase(),d);return d});
 let AUTH=null,CUT=40,DATA=null,ROLL='';
 try{const r=localStorage.getItem('roll');if(r)$('lr').value=r}catch(e){}
+/* The last report is kept on this device, so a returning student sees it at once while the fresh one loads. */
+const CK=r=>'pc_'+r,getC=r=>{try{const o=JSON.parse(localStorage.getItem(CK(r))||'null');return o&&o.d&&o.d.ok?o:null}catch(e){return null}},putC=(r,d)=>{try{localStorage.setItem(CK(r),JSON.stringify({t:Date.now(),d}))}catch(e){}},dropC=r=>{try{localStorage.removeItem(CK(r))}catch(e){}};
+const asOf=t=>new Date(t).toLocaleString('en-IN',{day:'numeric',month:'short',hour:'numeric',minute:'2-digit'});
+const typed=()=>[...document.querySelectorAll('#dash input:not([readonly]):not([type=file]):not([type=date]),#dash textarea')].some(i=>i.value&&i.value.trim());
+function note(t,btn,fn){const n=$('fresh');n.textContent=t||'';n.classList.toggle('hide',!t);if(t&&btn){const b=document.createElement('button');b.type='button';b.className='btn ghost sm';b.style.marginLeft='10px';b.textContent=btn;b.addEventListener('click',fn);n.appendChild(b)}}
 $('lf').addEventListener('submit',e=>{e.preventDefault();
- const roll=$('lr').value.trim().toUpperCase(),pin='';
+ const roll=$('lr').value.trim().toUpperCase(),pin='',c=getC(roll),raw=c?JSON.stringify(c.d):'';
  $('lb').disabled=true;$('le').textContent='';
+ if(c){AUTH={roll,pin};show(c.d,roll);note('Showing your report as of '+asOf(c.t)+'. Checking for new marks…')}
  call({type:'progress',roll,pin}).then(d=>{
-  if(!d.ok){$('le').textContent=d.err==='locked'?'Too many wrong tries. Wait 15 minutes and try again.':'This roll number is not found. Check the message we sent you.';return}
+  if(!d.ok){if(c){dropC(roll);AUTH=null;note('');$('dash').classList.add('hide');$('loginBox').classList.remove('hide')}
+   $('le').textContent=d.err==='locked'?'Too many wrong tries. Wait 15 minutes and try again.':'This roll number is not found. Check the message we sent you.';return}
   try{localStorage.setItem('roll',roll)}catch(e){}
-  AUTH={roll,pin};show(d,roll);
- }).catch(()=>{$('le').textContent='Could not connect. Check your internet and try again.'}).finally(()=>{$('lb').disabled=false});
+  if(!c){AUTH={roll,pin};show(d,roll);note('');return}
+  if(!AUTH||AUTH.roll!==roll)return;
+  if(JSON.stringify(d)===raw){note('');return}
+  const fresh=()=>{const y=scrollY;show(d,roll);scrollTo(0,y);note('')};
+  if(typed())note('New marks or updates have come in.','Show the update',fresh);else fresh();
+ }).catch(()=>{if(c)note('You are offline. This is your report as of '+asOf(c.t)+'.');else $('le').textContent='Could not connect. Check your internet and try again.'}).finally(()=>{$('lb').disabled=false});
 });
+try{const r0=localStorage.getItem('roll');if(r0&&getC(r0.toUpperCase()))setTimeout(()=>$('lf').requestSubmit?$('lf').requestSubmit():$('lb').click(),0)}catch(e){}
 $('refCopy').addEventListener('click',()=>{const i=$('refLink');i.select();(navigator.clipboard?navigator.clipboard.writeText(i.value):Promise.reject()).then(()=>{$('refCopy').textContent='Copied'}).catch(()=>{try{document.execCommand('copy');$('refCopy').textContent='Copied'}catch(e){}})});
-$('out').addEventListener('click',()=>{AUTH=null;try{localStorage.removeItem('roll')}catch(e){}$('lr').value='';$('dash').classList.add('hide');$('loginBox').classList.remove('hide');$('lr').focus()});
+$('out').addEventListener('click',()=>{if(AUTH)dropC(AUTH.roll);AUTH=null;note('');try{localStorage.removeItem('roll')}catch(e){}$('lr').value='';$('dash').classList.add('hide');$('loginBox').classList.remove('hide');$('lr').focus()});
 function show(d,roll){
+ /* older saved reports may lack the newer batch figures: fill them so every table still draws */
+ (d.tests||[]).forEach(t=>{if(!t.spread)t.spread=[0,0,0,0,0];if(t.bucket==null)t.bucket=-1;if(!t.sec)t.sec={};if(t.low==null)t.low=t.avg;if(t.med==null)t.med=t.avg});if(!d.more)d.more={};
  DATA=d;ROLL=roll;$('loginBox').classList.add('hide');$('dash').classList.remove('hide');
  $('dName').textContent=d.name;
  $('dMeta').innerHTML=[roll,d.prog,d.batch,d.mentor&&('Mentor: '+d.mentor),d.exam&&('Target: '+d.exam),d.mains&&('Mains written: '+d.mains)].filter(Boolean).map(x=>'<span class="chip">'+esc(x)+'</span>').join('');
