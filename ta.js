@@ -8,6 +8,8 @@ var T={
 'Talk to us on WhatsApp':'வாட்ஸ்அப்பில் பேசுங்கள்','English':'English','Quants':'Quants','Reasoning':'Reasoning','General Awareness':'General Awareness','Other':'மற்றவை','Yes':'ஆம்','No':'இல்லை',
 'Prelims':'Prelims','Mains':'Mains','Score':'மதிப்பெண்','Rank':'தரவரிசை','Test':'டெஸ்ட்','Week':'வாரம்','Time':'நேரம்','What':'என்ன',
 // scorecard analysis
+'Above it':'அதற்கு மேல்','Short of it':'அதற்குக் கீழ்','From accuracy':'துல்லியத்தால்','From more attempts':'கூடுதல் முயற்சிகளால்','Steady':'சீரானது','Too many wrong answers':'தவறான பதில்கள் அதிகம்','Slow, with some wrong answers':'மெதுவாக, சில தவறுகளுடன்','Borderline miss':'சிறு வித்தியாசத்தில் தவறியது','Safe':'பாதுகாப்பானது','Accurate but slow':'துல்லியம் உண்டு, வேகம் குறைவு','Basics need work':'அடிப்படை வலுப்பட வேண்டும்','Cleared, but borderline':'தாண்டியது, ஆனால் விளிம்பில்','Below the cut-off':'கட்-ஆஃபுக்குக் கீழ்','Well below the cut-off':'கட்-ஆஃபுக்கு மிகக் கீழ்','Sectional cut-off missed':'பகுதி கட்-ஆஃப் தவறியது','Your cut-off':'உங்கள் கட்-ஆஃப்',
+'Marks lost to wrong answers':'தவறான பதில்களால் இழந்த மதிப்பெண்கள்','The penalty in each section, largest first. These marks come back the day you stop guessing.':'ஒவ்வொரு பகுதியிலும் கழிக்கப்பட்ட மதிப்பெண், அதிகமானது முதலில். யூகித்துப் பதில் சொல்வதை நிறுத்தினால் இந்த மதிப்பெண்கள் திரும்பக் கிடைக்கும்.','Where the marks of each paper went':'ஒவ்வொரு தாளின் மதிப்பெண்கள் எங்கே போயின','Each bar is one full paper. The figure on the right is the share you scored.':'ஒவ்வொரு பட்டையும் ஒரு முழுத் தாள். வலதுபுறம் உள்ள எண் நீங்கள் பெற்ற பங்கு.','Subject by subject':'பாடம் வாரியாக','Each subject added up across every exam with marks.':'மதிப்பெண் உள்ள எல்லாத் தேர்வுகளிலும் ஒவ்வொரு பாடத்தின் மொத்தம்.','Every section in one table':'எல்லாப் பகுதிகளும் ஒரே அட்டவணையில்','Swipe the table sideways to see every column.':'எல்லா நெடுவரிசைகளையும் பார்க்க அட்டவணையைப் பக்கவாட்டில் தள்ளுங்கள்.','Marks':'மதிப்பெண்கள்','Share of marks':'மதிப்பெண் பங்கு','Attempted':'முயன்றவை','Correct':'சரி','Wrong':'தவறு','Reading':'நிலை','Whole paper':'முழுத் தாள்','Exams':'தேர்வுகள்','Where it stands':'எந்த நிலை','Weak':'பலவீனம்','Scored':'பெற்றது','Cut as penalty':'அபராதமாகக் கழிந்தது','Wrong questions':'தவறான கேள்விகள்','Not attempted':'முயலாதவை','Paper':'தாள்','Marks of the questions you got wrong':'தவறாகப் பதிலளித்த கேள்விகளின் மதிப்பெண்',
 'Which stage was it?':'இது எந்தக் கட்டம்?',
 'Exam':'தேர்வு','Total':'மொத்தம்','Your total':'உங்கள் மொத்தம்',
 'Scorecard analysis':'ஸ்கோர்கார்டு பகுப்பாய்வு','Analyse every exam you wrote in 2026':'2026-இல் நீங்கள் எழுதிய ஒவ்வொரு தேர்வையும் பகுப்பாய்வு செய்யுங்கள்',
@@ -122,6 +124,9 @@ var PH={'10-digit mobile number':'10 இலக்க மொபைல் எண�
 var ADM={'open':'நடைபெறுகிறது','closed':'முடிந்தது','starting soon':'விரைவில் தொடங்குகிறது','coming soon':'விரைவில்'};
 var t1=function(s){return T[s]||s};
 var RX=[
+[/^Short by ([\d.]+)$/,function(m){return m[1]+' குறைவு'}],
+[/^Cleared by ([\d.]+)$/,function(m){return m[1]+' கூடுதலாகத் தாண்டியது'}],
+[/^about (\d+) wrong$/,function(m){return 'சுமார் '+m[1]+' தவறு'}],
 [/^(\d+) batch · (\d+) entered by you$/,function(m){return m[1]+' பேட்ச் · '+m[2]+' நீங்கள் பதிந்தவை'}],
 [/^([\d.]+) points$/,function(m){return m[1]+' புள்ளிகள்'}],
 [/^\+([\d.]+) points$/,function(m){return '+'+m[1]+' புள்ளிகள்'}],
