@@ -366,6 +366,28 @@ function summary(ss, call) {
     newLeads: { enq: body(ss.getSheetByName('Enquiries')).filter(function (r) { return (r[1] || r[2]) && (txt(r[7]) || 'New') === 'New'; }).length,
       pay: payRows(ss).filter(function (x) { return x.status === 'New'; }).length } };
 }
+/* Batch scorecard figures for the mentor desk: one entry per programme and batch, and one per programme with batch '*'. */
+function batchCards(rows, C, cut) {
+  const r1 = function (v) { return Math.round(v * 10) / 10; }, mean = function (v) { return v.length ? r1(v.reduce(function (a, b) { return a + b; }, 0) / v.length) : null; };
+  const med = function (v) { if (!v.length) return null; const s = v.slice().sort(function (a, b) { return a - b; }), h = s.length >> 1; return r1(s.length % 2 ? s[h] : (s[h - 1] + s[h]) / 2); };
+  const groups = {};
+  C.forEach(function (x) { [x.batch, '*'].forEach(function (b) { const k = x.prog + '\u0001' + b; (groups[k] = groups[k] || { prog: x.prog, batch: b, m: [] }).m.push(x); }); });
+  return Object.keys(groups).map(function (k) {
+    const g = groups[k], inG = {}, tests = {}, order = [];
+    g.m.forEach(function (x) { inG[x.roll] = 1; });
+    rows.forEach(function (p) { if (!inG[p.roll] || p.pct == null || !p.test) return; if (!tests[p.test]) { tests[p.test] = { test: p.test, date: p.date, d: p.d, by: {} }; order.push(p.test); } const t = tests[p.test]; t.by[p.roll] = p.pct; if (p.d >= t.d) { t.d = p.d; t.date = p.date; } });
+    const T = order.map(function (n) { return tests[n]; }).sort(function (a, b) { return a.d - b.d; }).slice(-8).map(function (t) {
+      const v = Object.keys(t.by).map(function (q) { return t.by[q]; }), sp = [0, 0, 0, 0, 0];
+      v.forEach(function (x) { sp[Math.max(0, Math.min(4, Math.floor(x / 20)))]++; });
+      return { test: t.test, date: t.date, n: v.length, avg: mean(v), med: med(v), top: Math.max.apply(null, v), low: Math.min.apply(null, v), clr: v.filter(function (x) { return x >= cut; }).length, spread: sp };
+    });
+    const sec = [['English', 'e'], ['Quants', 'q'], ['Reasoning', 'rs'], ['General Awareness', 'ga']].map(function (s) {
+      const v = g.m.map(function (x) { return x.sec[s[1]]; }).filter(function (x) { return x != null; });
+      return v.length ? { name: s[0], key: s[1], n: v.length, avg: mean(v), top: Math.max.apply(null, v), low: Math.min.apply(null, v), below: v.filter(function (x) { return x < cut; }).length } : null;
+    }).filter(Boolean);
+    return { prog: g.prog, batch: g.batch, tests: T, sec: sec };
+  });
+}
 function mentorView(ss) {
   const st = settings(ss);
   const cutDef = num(st['Default cut-off %']) || 40, silent = num(st['Silent after (days)']) || 2,
@@ -393,7 +415,8 @@ function mentorView(ss) {
     return { roll: r, name: txt(s[2]), prog: txt(s[3]), mentor: txt(s[4]), batch: txt(s[5]), phone: txt(s[7]),
       pct: last ? last.pct : null, test: last ? last.test : '', cat: standing(mine.filter(function (p) { return !p.own; }), cut, margin).cat, avg: (function () { const c = COH.filter(function (x) { return x.roll === r; })[0]; return c ? c.avg : null; })(),
       rb: rk(COH.filter(function (x) { return x.prog === txt(s[3]) && x.batch === txt(s[5]); }), function (x) { return x.avg; }, r), ro: rk(COH.filter(function (x) { return x.prog === txt(s[3]); }), function (x) { return x.avg; }, r),
-      d14: (function () { const c = COH.filter(function (x) { return x.roll === r; })[0]; return c ? c.d14 : 0; })(), resPending: myRes.length, streak: ds.streak, lastDays: ds.lastDays, why: why, u: u };
+      d14: (function () { const c = COH.filter(function (x) { return x.roll === r; })[0]; return c ? c.d14 : 0; })(), resPending: myRes.length,
+      sec: (function () { const c = COH.filter(function (x) { return x.roll === r; })[0]; return c ? c.sec : {}; })(), t5: baseRows.filter(function (p) { return p.roll === r && p.pct != null; }).slice(-5).map(function (p) { return p.pct; }), cut: cut, streak: ds.streak, lastDays: ds.lastDays, why: why, u: u };
   }).sort(function (a, b) { return b.u - a.u; });
   const enq = body(ss.getSheetByName('Enquiries')).map(function (r, i) {
     return { row: i + 2, when: when(r[0]), name: txt(r[1]), phone: txt(r[2]), prog: txt(r[3]), kind: txt(r[4]), exam: txt(r[5]), msg: txt(r[6]), status: txt(r[7]) || 'New', notes: txt(r[9]), by: refc(r[10]) };
@@ -423,7 +446,7 @@ function mentorView(ss) {
       who: x.kind === 'All' ? 'Everyone' : x.kind === 'Students' ? 'Selected students' : x.val, total: who.length, done: who.length - pending.length,
       pending: pending.slice(0, 120).map(function (s) { return { roll: roll(s[0]), name: txt(s[2]) }; }) };
   });
-  return { ok: true, resources: resources, call: call, enq: enq, wait: wait, diag: diag, calls: calls, doubts: doubts, feedback: feedback, pay: pay, refs: refStats(ss), inactive: inactive, week: summary(ss, call), counts: { students: students.length } };
+  return { ok: true, cutDef: cutDef, bsc: batchCards(baseRows, COH, cutDef), resources: resources, call: call, enq: enq, wait: wait, diag: diag, calls: calls, doubts: doubts, feedback: feedback, pay: pay, refs: refStats(ss), inactive: inactive, week: summary(ss, call), counts: { students: students.length } };
 }
 
 /* ---------- scorecard analysis: level and rank ---------- */
