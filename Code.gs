@@ -262,11 +262,15 @@ function testHistory(all, C, s, r, mineM) {
   const same = {}, bat = {};
   C.forEach(function (x) { if (x.prog === txt(s[3])) { same[x.roll] = 1; if (x.batch === txt(s[5])) bat[x.roll] = 1; } });
   return mineM.filter(function (p) { return p.pct != null && p.test; }).slice(-8).map(function (m) {
-    const rows = all.filter(function (p) { return p.test === m.test && p.pct != null && same[p.roll]; }), best = {};
-    rows.forEach(function (p) { best[p.roll] = p.pct; });
+    const rows = all.filter(function (p) { return p.test === m.test && p.pct != null && same[p.roll]; }), best = {}, row = {};
+    rows.forEach(function (p) { best[p.roll] = p.pct; row[p.roll] = p; });
     const list = Object.keys(best).map(function (k) { return { roll: k, v: best[k] }; }), bl = list.filter(function (x) { return bat[x.roll]; }), f = function (x) { return x.v; };
-    const bv = bl.map(f);
-    return { test: m.test, date: m.date, me: m.pct, n: bl.length, avg: bv.length ? Math.round(bv.reduce(function (a, b) { return a + b; }, 0) / bv.length * 10) / 10 : null, top: bv.length ? Math.max.apply(null, bv) : null,
+    const bv = bl.map(f), r1 = function (v) { return Math.round(v * 10) / 10; }, mean = function (v) { return v.length ? r1(v.reduce(function (a, b) { return a + b; }, 0) / v.length) : null; };
+    const sorted = bv.slice().sort(function (a, b) { return a - b; }), h = sorted.length >> 1, spread = [0, 0, 0, 0, 0], bk = function (v) { return Math.max(0, Math.min(4, Math.floor(v / 20))); }, sec = {};
+    bv.forEach(function (v) { spread[bk(v)]++; });
+    ['e', 'q', 'rs', 'ga'].forEach(function (c) { const v = bl.map(function (x) { return row[x.roll][c]; }).filter(function (x) { return x != null; }); if (v.length > 1) sec[c] = { avg: mean(v), top: Math.max.apply(null, v) }; });
+    return { test: m.test, date: m.date, me: m.pct, n: bl.length, avg: mean(bv), top: bv.length ? Math.max.apply(null, bv) : null,
+      low: bv.length ? sorted[0] : null, med: bv.length ? r1(sorted.length % 2 ? sorted[h] : (sorted[h - 1] + sorted[h]) / 2) : null, spread: spread, bucket: bk(m.pct), sec: sec, all: mean(list.map(f)), allN: list.length,
       batch: rk(bl, f, r), overall: rk(list, f, r) };
   });
 }
@@ -282,7 +286,7 @@ function myProgress(ss, d) {
   const rks = ranksFor(C, s, r), hist = testHistory(all, C, s, r, mineM);
   const lb = board(ss, all, s, r, mineM);
   const cut = num(s[9]) || num(settings(ss)['Default cut-off %']) || 40;
-  const week = weekStats(ss, r, s[2], mine);
+  const weeks8 = weekStats(ss, r, s[2], mine, 8), week = weeks8.slice(0, 2);
   const st = standing(mineM, cut, num(settings(ss)['Overperforming margin (points)']) || 15);
   const sections = [['English', 'e'], ['Quants', 'q'], ['Reasoning', 'rs'], ['General Awareness', 'ga']].map(function (k) {
     const v = mine.map(function (p) { return p[k[1]]; }).filter(function (x) { return x != null; });
@@ -295,9 +299,19 @@ function myProgress(ss, d) {
   const weeks = mine.map(function (p) { ['d', 'i', 'roll', 'rawd', 'comp'].forEach(function (k) { delete p[k]; }); return p; });
   const set = ckFor(ck, s[2], r);
   const ym = Utilities.formatDate(new Date(), TZ, 'yyyy-MM');
-  const monthDays = Object.keys(set).filter(function (k) { return Utilities.formatDate(new Date(Number(k)), 'UTC', 'yyyy-MM') === ym; }).length;
+  const monthCk = {}; Object.keys(set).forEach(function (k) { const m = Utilities.formatDate(new Date(Number(k)), 'UTC', 'yyyy-MM'); monthCk[m] = (monthCk[m] || 0) + 1; });
+  const monthDays = monthCk[ym] || 0, t0 = today(), cal = [];
+  for (let i = 34; i >= 0; i--) cal.push(set[t0 - i * 86400000] ? 1 : 0);
+  const bat = C.filter(function (x) { return x.prog === txt(s[3]) && x.batch === txt(s[5]); }), meC = bat.filter(function (x) { return x.roll === r; })[0];
+  const mean1 = function (v) { return v.length ? Math.round(v.reduce(function (a, b) { return a + b; }, 0) / v.length * 10) / 10 : null; };
+  const secBatch = [['English', 'e'], ['Quants', 'q'], ['Reasoning', 'rs'], ['General Awareness', 'ga']].map(function (k) {
+    const v = bat.map(function (x) { return x.sec[k[1]]; }).filter(function (x) { return x != null; });
+    return (meC && meC.sec[k[1]] != null && v.length > 1) ? { name: k[0], key: k[1], me: meC.sec[k[1]], avg: mean1(v), top: Math.max.apply(null, v), n: v.length } : null;
+  }).filter(Boolean);
+  const more = { weeks8: weeks8, cal: cal, calEnd: Utilities.formatDate(new Date(t0), 'UTC', 'dd-MM-yyyy'), monthCk: monthCk, secBatch: secBatch, batchSize: bat.length,
+    batchD14: mean1(bat.map(function (x) { return x.d14; })), batchAvg: mean1(bat.map(function (x) { return x.avg; }).filter(function (x) { return x != null; })) };
   return { ok: true, name: txt(s[2]), prog: txt(s[3]), mentor: txt(s[4]), batch: txt(s[5]), exam: txt(s[6]),
-    cutoff: cut, standing: st, ranks: rks, tests: hist, monthDays: monthDays, resources: myResources(ss, s, r), weeks: weeks, days: dayStats(set), week: week, sections: sections,
+    cutoff: cut, standing: st, ranks: rks, tests: hist, more: more, monthDays: monthDays, resources: myResources(ss, s, r), weeks: weeks, days: dayStats(set), week: week, sections: sections,
     completion: comps.length ? comps[comps.length - 1] : null, clear: clear,
     examDays: ex && ex >= today() ? Math.round((ex - today()) / 86400000) : null, mains: txt(s[11]), board: lb,
     mocks: own.slice(-30).map(function (m) { return { date: m.date, source: m.source, name: m.name, score: m.score, max: m.max, pct: m.pct }; }),
@@ -305,12 +319,13 @@ function myProgress(ss, d) {
     refs: (refStats(ss).filter(function (x) { return x.code === refc(r); })[0] || null),
     doubts: doubtRows(ss).filter(function (x) { return x.roll === r; }).reverse().slice(0, 20).map(function (x) { return { when: x.when, subject: x.subject, text: x.text, photo: x.photo, status: x.status, answer: x.answer, by: x.by }; }) };
 }
-function weekStats(ss, r, name, mine) {
+function weekStats(ss, r, name, mine, nW) {
+  nW = nW || 2;
   const t = today(), D = 86400000, n = String(name).trim().toLowerCase();
   const mk = function () { return { days: {}, classes: 0, quizzes: 0, hours: 0, tests: 0, sum: 0 }; };
-  const w = [mk(), mk()];
+  const w = []; for (let i = 0; i < nW; i++) w.push(mk());
   const uniq = body(ss.getSheetByName('Students')).filter(function (s) { return s[0] && String(s[8]).toLowerCase() !== 'no' && String(s[2] || '').trim().toLowerCase() === n; }).length === 1;
-  const slot = function (d) { const k = Math.floor((t - d) / (7 * D)); return (d <= t && k >= 0 && k < 2) ? w[k] : null; };
+  const slot = function (d) { const k = Math.floor((t - d) / (7 * D)); return (d <= t && k >= 0 && k < nW) ? w[k] : null; };
   body(ss.getSheetByName('Checkins')).forEach(function (c) {
     const d = day(c[0]); if (!d) return;
     if (!(roll(c[8]) === r || (!roll(c[8]) && uniq && String(c[1] || '').trim().toLowerCase() === n))) return;
@@ -319,8 +334,8 @@ function weekStats(ss, r, name, mine) {
   });
   w.forEach(function (x) { Object.keys(x.days).forEach(function (k) { const o = x.days[k]; if (o.cls) x.classes++; if (o.quiz) x.quizzes++; x.hours += o.hours; }); });
   mine.forEach(function (p) { if (!p.rawd || p.pct == null) return; const x = slot(p.rawd); if (x) { x.tests++; x.sum += p.pct; } });
-  return w.map(function (x) {
-    return { days: Object.keys(x.days).length, classes: x.classes, quizzes: x.quizzes, hours: Math.round(x.hours * 10) / 10,
+  return w.map(function (x, i) {
+    return { from: Utilities.formatDate(new Date(t - (i * 7 + 6) * D), 'UTC', 'dd-MM'), to: Utilities.formatDate(new Date(t - i * 7 * D), 'UTC', 'dd-MM'), days: Object.keys(x.days).length, classes: x.classes, quizzes: x.quizzes, hours: Math.round(x.hours * 10) / 10,
       tests: x.tests, acc: x.tests ? Math.round(x.sum / x.tests * 10) / 10 : null };
   });
 }
