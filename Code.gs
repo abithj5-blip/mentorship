@@ -19,9 +19,12 @@ function txt(v) { return v instanceof Date ? Utilities.formatDate(v, TZ, 'dd-MM-
 function when(v) { return v instanceof Date ? Utilities.formatDate(v, TZ, 'dd-MM-yyyy hh:mm a') : String(v || ''); }
 function day(v) {
   if (v instanceof Date) { const k = Utilities.formatDate(v, TZ, 'yyyy-MM-dd').split('-'); return Date.UTC(+k[0], +k[1] - 1, +k[2]); }
-  const m = String(v || '').match(/(\d{1,2})[-\/.](\d{1,2})[-\/.](\d{4})/);
-  return m ? Date.UTC(+m[3], +m[2] - 1, +m[1]) : null;
+  const t = String(v || ''), m = t.match(/(\d{1,2})[-\/.](\d{1,2})[-\/.](\d{4})/), iso = m ? null : t.match(/(\d{4})[-\/.](\d{1,2})[-\/.](\d{1,2})/);
+  if (iso) return (+iso[2] >= 1 && +iso[2] <= 12 && +iso[3] >= 1 && +iso[3] <= 31) ? Date.UTC(+iso[1], +iso[2] - 1, +iso[3]) : null;
+  return (m && +m[2] >= 1 && +m[2] <= 12 && +m[1] >= 1 && +m[1] <= 31) ? Date.UTC(+m[3], +m[2] - 1, +m[1]) : null;
 }
+/* a section or attendance percentage typed in the sheet: anything above 100 is a typing slip and is left out */
+function pct100(v) { const n = num(v); return n == null || n > 100 ? null : n; }
 function num(v) { const n = parseFloat(String(v).replace(/[^0-9.\-]/g, '')); return isNaN(n) ? null : n; }
 function refc(v) { return String(v || '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 20); }
 function roll(v) { return String(v || '').trim().toUpperCase(); }
@@ -87,10 +90,10 @@ function doGet(e) {
 function progressRows(ss) {
   const rows = tab(ss, 'Progress').filter(function (r) { return r[0]; }).map(function (r) {
     const s = num(r[3]), mx = num(r[4]);
-    return { roll: roll(r[0]), d: day(r[1]), date: txt(r[1]), test: txt(r[2]), score: s, max: mx,
-      pct: (s != null && mx) ? Math.round(s / mx * 1000) / 10 : null, rank: txt(r[5]), size: txt(r[6]),
-      att: num(r[7]), quiz: fracRead(r[8]), track: txt(r[9]), next: txt(r[10]), revise: txt(r[11]), note: txt(r[12]),
-      e: num(r[13]), q: num(r[14]), rs: num(r[15]), ga: num(r[16]), comp: num(r[17]) };
+    return { roll: roll(r[0]), d: day(r[1]), date: txt(r[1]), test: txt(r[2]).replace(/\s+/g, ' '), tk: txt(r[2]).replace(/\s+/g, ' ').toLowerCase(), score: s, max: mx,
+      pct: (s != null && mx > 0 && s <= mx) ? Math.round(s / mx * 1000) / 10 : null, rank: txt(r[5]), size: txt(r[6]),
+      att: pct100(r[7]), quiz: fracRead(r[8]), track: txt(r[9]), next: txt(r[10]), revise: txt(r[11]), note: txt(r[12]),
+      e: pct100(r[13]), q: pct100(r[14]), rs: pct100(r[15]), ga: pct100(r[16]), comp: pct100(r[17]) };
   });
   const seen = {};
   rows.forEach(function (p) { p.rawd = p.d; if (p.d) seen[p.roll] = p.d; else p.d = seen[p.roll] || 0; });
@@ -159,7 +162,7 @@ function mockAll(ss) {
 function mockRows(ss, r) { return mockAll(ss).filter(function (x) { return x.roll === r; }); }
 function withMocks(rows, mocks) {
   return rows.concat(mocks.filter(function (m) { return m.d && m.pct != null; }).map(function (m) {
-    return { roll: m.roll, d: m.d, rawd: m.d, date: m.date, test: m.name, score: m.score, max: m.max, pct: m.pct, rank: '', size: '', att: null, quiz: '', track: '', next: '', revise: '', note: '',
+    return { roll: m.roll, d: m.d, rawd: m.d, date: m.date, test: m.name, tk: 'mock ' + String(m.name).toLowerCase(), score: m.score, max: m.max, pct: m.pct, rank: '', size: '', att: null, quiz: '', track: '', next: '', revise: '', note: '',
       e: m.e, q: m.q, rs: m.rs, ga: m.ga, comp: null, own: true, src: m.source };
   })).sort(function (a, b) { return (a.d - b.d) || ((a.own ? 1 : 0) - (b.own ? 1 : 0)) || ((a.i || 0) - (b.i || 0)); });
 }
@@ -201,7 +204,7 @@ function board(ss, all, s, r, mine) {
     if (x[0] && String(x[8]).toLowerCase() !== 'no' && txt(x[3]) === txt(s[3]) && txt(x[5]) === txt(s[5])) peers[roll(x[0])] = 1;
   });
   const best = {};
-  all.forEach(function (p) { if (peers[p.roll] && p.test === last.test && p.pct != null) best[p.roll] = p.pct; });
+  all.forEach(function (p) { if (peers[p.roll] && p.tk === last.tk && p.pct != null) best[p.roll] = p.pct; });
   const list = Object.keys(best).map(function (k) { return { roll: k, pct: best[k], me: k === r }; }).sort(function (a, b) { return b.pct - a.pct; });
   if (list.length < 3) return null;
   list.forEach(function (x, i) { x.pos = (i && list[i - 1].pct === x.pct) ? list[i - 1].pos : i + 1; });
@@ -277,7 +280,7 @@ function testHistory(all, C, s, r, mineM) {
   const same = {}, bat = {};
   C.forEach(function (x) { if (x.prog === txt(s[3])) { same[x.roll] = 1; if (x.batch === txt(s[5])) bat[x.roll] = 1; } });
   return mineM.filter(function (p) { return p.pct != null && p.test; }).slice(-8).map(function (m) {
-    const rows = all.filter(function (p) { return p.test === m.test && p.pct != null && same[p.roll]; }), best = {}, row = {};
+    const rows = all.filter(function (p) { return p.tk === m.tk && p.pct != null && same[p.roll]; }), best = {}, row = {};
     rows.forEach(function (p) { best[p.roll] = p.pct; row[p.roll] = p; });
     const list = Object.keys(best).map(function (k) { return { roll: k, v: best[k] }; }), bl = list.filter(function (x) { return bat[x.roll]; }), f = function (x) { return x.v; };
     const bv = bl.map(f), r1 = function (v) { return Math.round(v * 10) / 10; }, mean = function (v) { return v.length ? r1(v.reduce(function (a, b) { return a + b; }, 0) / v.length) : null; };
@@ -311,7 +314,7 @@ function myProgress(ss, d) {
   const comps = mine.map(function (p) { return p.comp; }).filter(function (x) { return x != null; });
   const clear = mine.filter(function (p) { return p.pct != null; }).slice(-10).map(function (p) { return p.pct >= cut; });
   const ex = day(s[10]);
-  const weeks = mine.map(function (p) { ['d', 'i', 'roll', 'rawd', 'comp'].forEach(function (k) { delete p[k]; }); return p; });
+  const weeks = mine.map(function (p) { ['d', 'i', 'roll', 'rawd', 'comp', 'tk'].forEach(function (k) { delete p[k]; }); return p; });
   const set = ckFor(ck, s[2], r);
   const ym = Utilities.formatDate(new Date(), TZ, 'yyyy-MM');
   const monthCk = {}; Object.keys(set).forEach(function (k) { const m = Utilities.formatDate(new Date(Number(k)), 'UTC', 'yyyy-MM'); monthCk[m] = (monthCk[m] || 0) + 1; });
@@ -390,7 +393,7 @@ function batchCards(rows, C, cut) {
   return Object.keys(groups).map(function (k) {
     const g = groups[k], inG = {}, tests = {}, order = [];
     g.m.forEach(function (x) { inG[x.roll] = 1; });
-    rows.forEach(function (p) { if (!inG[p.roll] || p.pct == null || !p.test) return; if (!tests[p.test]) { tests[p.test] = { test: p.test, date: p.date, d: p.d, by: {} }; order.push(p.test); } const t = tests[p.test]; t.by[p.roll] = p.pct; if (p.d >= t.d) { t.d = p.d; t.date = p.date; } });
+    rows.forEach(function (p) { if (!inG[p.roll] || p.pct == null || !p.test) return; if (!tests[p.tk]) { tests[p.tk] = { test: p.test, date: p.date, d: p.d, by: {} }; order.push(p.tk); } const t = tests[p.tk]; t.by[p.roll] = p.pct; if (p.d >= t.d) { t.d = p.d; t.date = p.date; } });
     const TT = order.map(function (n) { return tests[n]; }).sort(function (a, b) { return a.d - b.d; }).slice(-8), grid = {};
     g.m.forEach(function (x) { grid[x.roll] = TT.map(function (t) { return t.by[x.roll] == null ? null : t.by[x.roll]; }); });
     const T = TT.map(function (t) {
