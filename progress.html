@@ -39,6 +39,7 @@
 td:first-child{white-space:nowrap}
 .rc{font:700 12px Poppins,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:var(--mute);margin-bottom:6px}.rc span{background:var(--gold);color:#0b2a5b;border-radius:5px;padding:3px 7px;margin-right:6px}
 .cd{text-align:right}.cd b{display:block;font:800 38px/1 Poppins,sans-serif}.cd span{font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:var(--mute);font-weight:600}
+#dash.nw .an{display:none}.st{list-style:none;margin:0;padding:0;border-top:1px solid var(--line)}.st li{display:grid;grid-template-columns:28px minmax(0,1fr) auto;gap:4px 10px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}.st li>i{width:22px;height:22px;border:2px solid var(--line);border-radius:50%;display:grid;place-items:center;font-style:normal;font-size:13px;font-weight:700;color:transparent}.st li.ok>i{background:#1f8a55;border-color:#1f8a55;color:#fff}.st li b{display:block}.st li span{display:block;font-size:13.5px;color:var(--mute)}.st li.ok b{color:var(--mute)}@media(max-width:480px){.st li{grid-template-columns:28px minmax(0,1fr)}.st li .btn{grid-column:2;justify-self:start}}
 .sh{font:700 12.5px Poppins,sans-serif;letter-spacing:.1em;text-transform:uppercase;color:var(--warn);margin-bottom:8px}
 .wk td:not(:first-child),.wk th:not(:first-child){text-align:right}.wk td:nth-child(2){font-weight:700}.wk td:first-child{white-space:normal}
 .pip.miss{background:#d65151;opacity:.6}
@@ -83,8 +84,9 @@ td:first-child{white-space:nowrap}
 </div>
 <p id="fresh" class="muted hide" role="status" style="font-size:13.5px;margin:0"></p>
 <section class="card next" id="nextCard"><div class="bar">Next up</div><div class="b"><h2 id="nTest"></h2><p id="nRev" class="muted" style="margin:0"></p></div></section>
+<section class="card hide" id="startCard"><h3 class="sh">Start here</h3><p style="margin:0 0 10px">Your first week has a few small jobs. Each one gets a tick when it is done.</p><ol id="stList" class="st"></ol><p class="muted" style="font-size:14px;margin:10px 0 0">Your score charts, section tables, ranks and scorecards open on this page after your first test.</p></section>
 <section class="card hide" id="resCard"><h3 class="sh">Your resources</h3><p id="resWarn" style="margin:0 0 6px;font-weight:700"></p><div id="resList"></div><details id="resDoneBox" class="hide" style="margin-top:10px"><summary id="resDoneSum"></summary><div id="resDone"></div></details></section>
-<section class="grid k4">
+<section class="grid k4 an">
 <div class="card kpi"><div class="k">Latest score</div><div class="v" id="kScore">–</div><div class="d" id="kScoreD"></div></div>
 <div class="card kpi"><div class="k">Rank in batch</div><div class="v" id="kRank">–</div><div class="d" id="kRankD"></div></div>
 <div class="card kpi"><div class="k">Attendance</div><div class="v" id="kAtt">–</div><div class="d" id="kAttD"></div></div>
@@ -92,23 +94,23 @@ td:first-child{white-space:nowrap}
 <div class="card kpi"><div class="k">Cut-off clearance</div><div class="v" id="kClear">–</div><div class="d" id="kClearD"></div><div class="pips" id="cpips" aria-label="Which of your recent tests cleared the cut-off"></div></div>
 <div class="card kpi hide" id="compCard"><div class="k">Course completion</div><div class="v" id="kComp">–</div><div class="pbar"><i id="compBar"></i></div></div>
 </section>
-<section class="card"><h3 class="sh">This week against last week</h3><div class="tw"><table class="wk"><thead><tr><th></th><th>Last 7 days</th><th>7 days before</th><th>Change</th></tr></thead><tbody id="wkRows"></tbody></table></div><p class="muted" style="font-size:13px;margin:10px 0 0">Counted from your daily check-ins and dated tests.</p></section>
+<section class="card an"><h3 class="sh">This week against last week</h3><div class="tw"><table class="wk"><thead><tr><th></th><th>Last 7 days</th><th>7 days before</th><th>Change</th></tr></thead><tbody id="wkRows"></tbody></table></div><p class="muted" style="font-size:13px;margin:10px 0 0">Counted from your daily check-ins and dated tests.</p></section>
 <section class="card hide" id="secCard"><h3 class="sh">Sections</h3><div class="tw"><table class="wk"><thead><tr><th>Section</th><th>Latest test</th><th id="secRh">Last 3 tests</th><th>All tests</th><th>Where you stand</th></tr></thead><tbody id="secRows"></tbody></table></div></section>
 <section class="grid two">
-<div class="card chart"><h3 style="font-size:17px">Your scores, test by test</h3><p class="muted" style="margin:2px 0 10px;font-size:14px">Dashed line: your cut-off target.</p><div id="chart"></div></div>
+<div class="card chart an"><h3 style="font-size:17px">Your scores, test by test</h3><p class="muted" style="margin:2px 0 10px;font-size:14px">Dashed line: your cut-off target.</p><div id="chart"></div></div>
 <div class="card"><h3 style="font-size:17px">Where you stand</h3><p id="track" style="font:700 22px Poppins,sans-serif;margin:8px 0 4px"></p><p id="trackWhy" class="muted" style="margin:0 0 4px;font-size:14.5px"></p><p id="trackNext" style="margin:0;font-size:14.5px"></p><h3 style="font-size:17px;margin-top:16px">Note from your mentor</h3><p id="note" class="muted" style="margin:6px 0 0"></p></div>
 </section>
-<section class="grid g3">
+<section class="grid g3 an">
 <div class="card chart"><h3 style="font-size:17px">Section scores, test by test</h3><p class="muted" style="margin:2px 0 10px;font-size:14px">Dashed red line: your cut-off.</p><div id="cSec"></div></div>
 <div class="card chart"><h3 style="font-size:17px">You, the batch average and the topper</h3><p class="muted" style="margin:2px 0 10px;font-size:14px">Score % in each batch test.</p><div id="cCmp"></div></div>
 <div class="card chart"><h3 style="font-size:17px">Your rank, test by test</h3><p class="muted" style="margin:2px 0 10px;font-size:14px">Rank 1 is at the top.</p><div id="cRank"></div></div>
 </section>
-<section class="card hide" id="rkCard"><h3 class="sh">Your ranks</h3><div class="tw"><table class="wk"><thead><tr><th>Ranked on</th><th>In your batch</th><th>Overall</th><th>Percentile</th></tr></thead><tbody id="rkRows"></tbody></table></div><p class="muted" style="font-size:13px;margin:10px 0 0">Overall counts every batch of your programme.</p></section>
-<section class="card" id="deep"><h3 class="sh">Detailed analysis</h3><p class="muted" style="margin:0 0 12px;font-size:14px">Every table and chart here is worked out from your tests, mocks and daily check-ins.</p>
+<section class="card hide an" id="rkCard"><h3 class="sh">Your ranks</h3><div class="tw"><table class="wk"><thead><tr><th>Ranked on</th><th>In your batch</th><th>Overall</th><th>Percentile</th></tr></thead><tbody id="rkRows"></tbody></table></div><p class="muted" style="font-size:13px;margin:10px 0 0">Overall counts every batch of your programme.</p></section>
+<section class="card an" id="deep"><h3 class="sh">Detailed analysis</h3><p class="muted" style="margin:0 0 12px;font-size:14px">Every table and chart here is worked out from your tests, mocks and daily check-ins.</p>
 <div class="tabs" id="dtabs" role="tablist" aria-label="Detailed analysis"><button role="tab" id="dx_scores" aria-controls="dp_scores" aria-selected="true">Scores</button><button role="tab" id="dx_sections" aria-controls="dp_sections" aria-selected="false" tabindex="-1">Sections</button><button role="tab" id="dx_batch" aria-controls="dp_batch" aria-selected="false" tabindex="-1">Batch</button><button role="tab" id="dx_activity" aria-controls="dp_activity" aria-selected="false" tabindex="-1">Activity</button><button role="tab" id="dx_mocks" aria-controls="dp_mocks" aria-selected="false" tabindex="-1">Mocks</button></div>
 <div id="dp_scores" role="tabpanel" aria-labelledby="dx_scores"></div><div id="dp_sections" role="tabpanel" aria-labelledby="dx_sections" class="hide"></div><div id="dp_batch" role="tabpanel" aria-labelledby="dx_batch" class="hide"></div><div id="dp_activity" role="tabpanel" aria-labelledby="dx_activity" class="hide"></div><div id="dp_mocks" role="tabpanel" aria-labelledby="dx_mocks" class="hide"></div>
 </section>
-<section class="card" id="scCard"><h3 class="sh">Scorecards</h3><p style="margin:0 0 10px">Open a scorecard and save it as a PDF. The full analysis report carries every table and chart. For one test, use the Scorecard button beside it in All your tests.</p><div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn gold" type="button" data-card="week">Weekly scorecard</button><button class="btn ghost" type="button" data-card="month">Monthly scorecard</button><button class="btn ghost" type="button" data-card="full">Full analysis report</button></div></section>
+<section class="card an" id="scCard"><h3 class="sh">Scorecards</h3><p style="margin:0 0 10px">Open a scorecard and save it as a PDF. The full analysis report carries every table and chart. For one test, use the Scorecard button beside it in All your tests.</p><div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn gold" type="button" data-card="week">Weekly scorecard</button><button class="btn ghost" type="button" data-card="month">Monthly scorecard</button><button class="btn ghost" type="button" data-card="full">Full analysis report</button></div></section>
 <section class="card hide" id="lbCard"><h3 class="sh">Batch leaderboard</h3><p class="muted" id="lbSub" style="margin:0 0 8px;font-size:14px"></p><div class="tw"><table class="wk lb"><thead><tr><th>Rank</th><th>Roll no</th><th>Score</th></tr></thead><tbody id="lbRows"></tbody></table></div><p class="muted" style="font-size:13px;margin:10px 0 0">Shown by roll number only. Names are never displayed.</p></section>
 <section class="grid two" id="doubts">
 <form class="card f" id="df"><h3 class="sh" style="margin:0">Ask a doubt</h3>
@@ -136,7 +138,7 @@ td:first-child{white-space:nowrap}
 <label>Anything we should change? (optional)<textarea id="fTxt" rows="2" maxlength="1000"></textarea></label>
 <div><button class="btn gold" id="fBtn" type="submit">Send feedback</button></div></form><p id="fMsg" role="status" style="margin:8px 0 0"></p></section>
 <section class="card" id="refCard"><h3 class="sh">Refer a friend</h3><p style="margin:0 0 10px">Share your link. When a friend enquires or joins through it, your roll number is recorded with us.</p><div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><input id="refLink" readonly style="flex:1;min-width:220px" aria-label="Your referral link"><button class="btn ghost" type="button" id="refCopy">Copy link</button><a class="btn wa" id="refWa" target="_blank" rel="noopener">Share on WhatsApp</a></div><p id="refN" class="muted" style="margin:10px 0 0"></p></section>
-<section class="card"><h3 style="font-size:17px;margin-bottom:8px">All your tests</h3><div class="tw"><table><thead><tr><th>Date</th><th>Test</th><th>Score</th><th>%</th><th>Rank</th><th></th></tr></thead><tbody id="rows"></tbody></table></div></section>
+<section class="card an"><h3 style="font-size:17px;margin-bottom:8px">All your tests</h3><div class="tw"><table><thead><tr><th>Date</th><th>Test</th><th>Score</th><th>%</th><th>Rank</th><th></th></tr></thead><tbody id="rows"></tbody></table></div></section>
 <p style="display:flex;gap:10px;flex-wrap:wrap"><a class="btn gold" id="ciLink" href="./#students">Do today's check-in</a><a class="btn ghost" href="#doubts">Ask a doubt</a><a class="btn ghost" href="#mocks">Enter a mock</a><a class="btn ghost" href="plan.html">My study plan</a><a class="btn wa" href="https://wa.me/916384053889?text=Hi%20Sir%2C%20I%20have%20a%20doubt.">Message my mentor</a></p>
 </div>
 </main>
@@ -175,6 +177,13 @@ function show(d,roll){
  /* older saved reports may lack the newer batch figures: fill them so every table still draws */
  (d.tests||[]).forEach(t=>{if(!t.spread)t.spread=[0,0,0,0,0];if(t.bucket==null)t.bucket=-1;if(!t.sec)t.sec={};if(t.low==null)t.low=t.avg;if(t.med==null)t.med=t.avg});if(!d.more)d.more={};
  DATA=d;ROLL=roll;$('loginBox').classList.add('hide');$('dash').classList.remove('hide');
+ {const nw=!(d.weeks||[]).length,R=d.resources||[],rd=R.filter(x=>x.done).length,ci=!!(d.days&&d.days.total);$('dash').classList.toggle('nw',nw);$('startCard').classList.toggle('hide',!nw);
+  if(nw){const li=(ok,t,x,h,l)=>'<li class="'+(ok?'ok':'')+'"><i aria-hidden="true">✓</i><div><b>'+esc(t)+'</b><span>'+esc(ok&&x[1]?x[1]:x[0])+'</span></div>'+(ok||!h?'':'<a class="btn ghost sm" href="'+h+'">'+esc(l)+'</a>')+'</li>';
+   $('stList').innerHTML=li(ci,'Do your daily check-in',['One minute a day: class attended, quiz done, hours studied. It builds your streak.','Done. Come back and check in every day.'],'./?roll='+encodeURIComponent(roll)+'#students','Check in')
+   +li((()=>{try{return !!localStorage.getItem('st_plan_'+roll)}catch(e){return false}})(),'Open your study plan',['Your day-by-day plan for the weeks ahead.','Opened. Follow it one day at a time.'],'plan.html','Open plan')
+   +(R.length?li(rd===R.length,'Finish the resources your mentor gave you',[rd+' of '+R.length+' done. They are listed just below.','All '+R.length+' done.'],'#resCard','See them'):'')
+   +li(false,'Enter your first mock score',['Any mock from any platform counts. Your batch tests are added by your mentor.'],'#mocks','Enter a mock')
+   ;const pl=$('stList').querySelector('a[href="plan.html"]');if(pl)pl.addEventListener('click',()=>{try{localStorage.setItem('st_plan_'+roll,'1')}catch(e){}})}}
  $('dName').textContent=d.name;
  $('dMeta').innerHTML=[roll,d.prog,d.batch,d.mentor&&('Mentor: '+d.mentor),d.exam&&('Target: '+d.exam),d.mains&&('Mains written: '+d.mains)].filter(Boolean).map(x=>'<span class="chip">'+esc(x)+'</span>').join('');
  $('ciLink').href='./?roll='+encodeURIComponent(roll)+'#students';
