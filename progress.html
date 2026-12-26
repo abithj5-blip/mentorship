@@ -84,7 +84,7 @@ td:first-child{white-space:nowrap}
 </div>
 <p id="fresh" class="muted hide" role="status" style="font-size:13.5px;margin:0"></p>
 <section class="card next" id="nextCard"><div class="bar">Next up</div><div class="b"><h2 id="nTest"></h2><p id="nRev" class="muted" style="margin:0"></p></div></section>
-<section class="card hide" id="startCard"><h3 class="sh">Start here</h3><p style="margin:0 0 10px">Your first week has a few small jobs. Each one gets a tick when it is done.</p><ol id="stList" class="st"></ol><p class="muted" style="font-size:14px;margin:10px 0 0">Your score charts, section tables, ranks and scorecards open on this page after your first test.</p></section>
+<section class="card hide" id="startCard"><h3 class="sh">Start here</h3><p style="margin:0 0 10px">Your first week has a few small jobs. Each one gets a tick when it is done.</p><ol id="stList" class="st"></ol><p class="muted" id="stNote" style="font-size:14px;margin:10px 0 0">Your score charts, section tables, ranks and scorecards open on this page after your first test.</p></section>
 <section class="card hide" id="resCard"><h3 class="sh">Your resources</h3><p id="resWarn" style="margin:0 0 6px;font-weight:700"></p><div id="resList"></div><details id="resDoneBox" class="hide" style="margin-top:10px"><summary id="resDoneSum"></summary><div id="resDone"></div></details></section>
 <section class="grid k4 an">
 <div class="card kpi"><div class="k">Latest score</div><div class="v" id="kScore">–</div><div class="d" id="kScoreD"></div></div>
@@ -180,12 +180,12 @@ function show(d,roll){
  (d.tests||[]).forEach(t=>{if(!t.spread)t.spread=[0,0,0,0,0];if(t.bucket==null)t.bucket=-1;if(!t.sec)t.sec={};if(t.low==null)t.low=t.avg;if(t.med==null)t.med=t.avg});if(!d.more)d.more={};
  DATA=d;ROLL=roll;$('loginBox').classList.add('hide');$('dash').classList.remove('hide');
  if(MV){note('Mentor view of this student\'s page. Nothing is saved on this device, and the forms are switched off.');$('out').textContent='Close';$('dash').classList.add('mv')}
- {const nw=!(d.weeks||[]).length,R=d.resources||[],rd=R.filter(x=>x.done).length,ci=!!(d.days&&d.days.total);$('dash').classList.toggle('nw',nw);$('startCard').classList.toggle('hide',!nw);
-  if(nw){const li=(ok,t,x,h,l)=>'<li class="'+(ok?'ok':'')+'"><i aria-hidden="true">✓</i><div><b>'+esc(t)+'</b><span>'+esc(ok&&x[1]?x[1]:x[0])+'</span></div>'+(ok||!h?'':'<a class="btn ghost sm" href="'+h+'">'+esc(l)+'</a>')+'</li>';
+ {const nw=!(d.weeks||[]).length,R=d.resources||[],rd=R.filter(x=>x.done).length,ci=!!(d.days&&d.days.total);$('dash').classList.toggle('nw',nw);$('startCard').classList.toggle('hide',!(nw||!ci));$('stNote').classList.toggle('hide',!nw);
+  if(nw||!ci){const li=(ok,t,x,h,l)=>'<li class="'+(ok?'ok':'')+'"><i aria-hidden="true">✓</i><div><b>'+esc(t)+'</b><span>'+esc(ok&&x[1]?x[1]:x[0])+'</span></div>'+(ok||!h?'':'<a class="btn ghost sm" href="'+h+'">'+esc(l)+'</a>')+'</li>';
    $('stList').innerHTML=li(ci,'Do your daily check-in',['One minute a day: class attended, quiz done, hours studied. It builds your streak.','Done. Come back and check in every day.'],'./?roll='+encodeURIComponent(roll)+'#students','Check in')
    +li((()=>{try{return !!localStorage.getItem('st_plan_'+roll)}catch(e){return false}})(),'Open your study plan',['Your day-by-day plan for the weeks ahead.','Opened. Follow it one day at a time.'],'plan.html','Open plan')
    +(R.length?li(rd===R.length,'Finish the resources your mentor gave you',[rd+' of '+R.length+' done. They are listed just below.','All '+R.length+' done.'],'#resCard','See them'):'')
-   +li(false,'Enter your first mock score',['Any mock from any platform counts. Your batch tests are added by your mentor.'],'#mocks','Enter a mock')
+   +li(!nw,'Enter your first mock score',['Any mock from any platform counts. Your batch tests are added by your mentor.','Done. Your first score is in.'],'#mocks','Enter a mock')
    ;const pl=$('stList').querySelector('a[href="plan.html"]');if(pl)pl.addEventListener('click',()=>{try{if(!MV)localStorage.setItem('st_plan_'+roll,'1')}catch(e){}})}}
  $('dName').textContent=d.name;
  $('dMeta').innerHTML=[roll,d.prog,d.batch,d.mentor&&('Mentor: '+d.mentor),d.exam&&('Target: '+d.exam),d.mains&&('Mains written: '+d.mains)].filter(Boolean).map(x=>'<span class="chip">'+esc(x)+'</span>').join('');
