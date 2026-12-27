@@ -153,9 +153,9 @@ function mockDay(v, ts) {
   return m ? Date.UTC(+m[1], +m[2] - 1, +m[3]) : day(ts);
 }
 function mockAll(ss) {
-  return tab(ss, 'Mocks').filter(function (x) { return x[1]; }).map(function (x) {
+  return tab(ss, 'Mocks').map(function (x, i) { x.__row = i + 2; return x; }).filter(function (x) { return x[1]; }).map(function (x) {
     const sc = num(x[5]), mx = num(x[6]), d = mockDay(x[7], x[0]);
-    return { roll: roll(x[1]), d: d, date: d ? Utilities.formatDate(new Date(d), 'UTC', 'dd-MM-yyyy') : '', source: txt(x[3]), name: txt(x[4]), score: sc, max: mx,
+    return { row: x.__row, roll: roll(x[1]), d: d, date: d ? Utilities.formatDate(new Date(d), 'UTC', 'dd-MM-yyyy') : '', source: txt(x[3]), name: txt(x[4]), score: sc, max: mx,
       pct: (sc != null && mx) ? Math.round(sc / mx * 1000) / 10 : null, e: num(x[8]), q: num(x[9]), rs: num(x[10]), ga: num(x[11]) };
   });
 }
@@ -332,7 +332,7 @@ function myProgress(ss, d) {
     cutoff: cut, standing: st, ranks: rks, tests: hist, more: more, monthDays: monthDays, resources: myResources(ss, s, r), weeks: weeks, days: dayStats(set), week: week, sections: sections,
     completion: comps.length ? comps[comps.length - 1] : null, clear: clear,
     examDays: ex && ex >= today() ? Math.round((ex - today()) / 86400000) : null, mains: txt(s[11]), board: lb,
-    mocks: own.slice(-30).map(function (m) { return { date: m.date, source: m.source, name: m.name, score: m.score, max: m.max, pct: m.pct }; }),
+    mocks: own.slice(-30).map(function (m) { return { row: m.row, date: m.date, source: m.source, name: m.name, score: m.score, max: m.max, pct: m.pct }; }),
     fbDone: fbRows(ss).some(function (x) { return x.roll === r && x.month === Utilities.formatDate(new Date(), TZ, 'yyyy-MM'); }),
     refs: myRefs(ss, r),
     doubts: doubtRows(ss).filter(function (x) { return x.roll === r; }).reverse().slice(0, 20).map(function (x) { return { when: x.when, subject: x.subject, text: x.text, photo: x.photo, status: x.status, answer: x.answer, by: x.by }; }) };
@@ -566,6 +566,18 @@ function doPost(e) {
       if (!(resDone(ss)[x.id] || {})[a.r]) ss.getSheetByName('ResourceDone').appendRow([t, x.id, a.r, clean(a.s[2], 100), clean(x.title, 120)]);
       return out({ ok: true });
     }
+    if (d.type === 'mockdel') {
+      /* A student removes a mock they entered by mistake. The row must be theirs and must still hold the same mock. */
+      const a0 = studentAuth(ss, d);
+      if (a0.err) return out({ ok: false, err: a0.err });
+      lock.waitLock(10000);
+      const shM = ss.getSheetByName('Mocks'), rw = parseInt(d.row, 10);
+      if (!(rw >= 2 && rw <= shM.getLastRow())) return out({ ok: false, err: 'gone' });
+      const cur = shM.getRange(rw, 1, 1, 8).getValues()[0];
+      if (roll(cur[1]) !== a0.r || txt(cur[4]) !== txt(d.name) || num(cur[5]) !== num(d.score)) return out({ ok: false, err: 'gone' });
+      shM.deleteRow(rw);
+      return out({ ok: true });
+    }
     if (d.type === 'mock' || d.type === 'feedback') {
       const a = studentAuth(ss, d);
       if (a.err) return out({ ok: false, err: a.err });
@@ -583,6 +595,7 @@ function doPost(e) {
         if (mockRows(ss, a.r).length >= 400) return out({ ok: false, err: 'limit' });
         const dm = String(d.date || '').match(/^(\d{4})-(\d{2})-(\d{2})$/), td = Utilities.formatDate(t, TZ, 'dd-MM-yyyy');
         const dt = dm && Date.UTC(+dm[1], +dm[2] - 1, +dm[3]) <= today() ? dm[3] + '-' + dm[2] + '-' + dm[1] : td;
+        if (mockRows(ss, a.r).some(function (m) { return m.name === clean(d.name, 80) && m.score === sc && m.max === mx && m.date === dt; })) return out({ ok: false, err: 'dup' });
         ss.getSheetByName('Mocks').appendRow([t, a.r, clean(a.s[2], 100), clean(d.source, 40), clean(d.name, 80), sc, mx, dt].concat(sp));
       } else {
         const r1 = parseInt(d.rating, 10), month = Utilities.formatDate(t, TZ, 'yyyy-MM');
