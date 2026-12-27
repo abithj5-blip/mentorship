@@ -198,7 +198,7 @@ main{max-width:1040px}
 <div class="card">
 <h2>Your 2026 exams</h2>
 <p class="hint" style="margin:0 0 4px">Tick every exam of the 2026 cycle that you wrote or will write. For each one, choose where it stands:</p>
-<ul class="pts muted" style="font-size:14px;margin-bottom:6px"><li>Marks are out: enter marks and attempts.</li><li>Written, but marks are not released: enter your attempts now and add the marks later.</li><li>Yet to write: register it now and come back after the exam.</li></ul>
+<ul class="pts muted" style="font-size:14px;margin-bottom:6px"><li>Marks are out: enter marks and attempts.</li><li>Written, but marks are not released: enter your attempts now and add the marks later.</li><li>Yet to write: register it now and come back after the exam.</li></ul><p style="margin:8px 0 10px;padding:10px 14px;border-left:4px solid #f5b800;background:light-dark(#fff8e1,#3a3320);border-radius:6px;font-size:14px"><b>Attempts means the number of questions, not marks.</b> <span>In every section, type how many questions you answered. A question that carries more than one mark still counts as one question. Example: IBPS PO Mains Reasoning has 40 questions for 60 marks. If you answered 28 of them, type 28.</span></p>
 <div id="exs" data-keep></div>
 </div>
 
@@ -499,11 +499,11 @@ function examBlock(e){
  <div class="g">
  <label>Questions<input class="q" type="number" inputmode="numeric" min="1" max="200" value="${s[1]||''}"></label>
  <label class="mo">Maximum marks<input class="mx" type="number" inputmode="decimal" min="1" max="200" step="0.5" value="${s[2]||''}"></label>
- <label>Questions you attempted<input class="at" type="number" inputmode="numeric" min="0" max="200" placeholder="Optional"></label>
+ <label>Number of questions you attempted<input class="at" type="number" inputmode="numeric" min="0" max="200" placeholder="Optional"></label>
  <label class="mo">Marks on your scorecard<input class="mk" type="number" inputmode="decimal" step="0.01" min="-50" max="200"></label>
  ${e.sectional?`<label class="mo">Sectional cut-off<input class="ct" type="number" inputmode="decimal" step="0.01" min="0" max="200" placeholder="If printed"></label>`:''}
  </div></div>`).join('')}
- <p class="hint" style="margin:0">${e.custom?'Fill one box for each section of your exam and leave the others empty. ':'<span class="mo">The questions and maximum marks are filled in for you. Change them if your scorecard shows different figures. </span><span class="aw">The number of questions is filled in for you. </span>'}<span class="mo">If you do not remember your attempts, leave that box empty.</span></p></div>
+ <p class="hint" style="margin:0">${e.custom?'Fill one box for each section of your exam and leave the others empty. ':'<span class="mo">The questions and maximum marks are filled in for you. Change them if your scorecard shows different figures. </span><span class="aw">The number of questions is filled in for you. </span>'}Attempts are counted in questions, not in marks. <span class="mo">If you do not remember your attempts, leave that box empty.</span></p></div>
  <label class="mo">Overall cut-off for your category<input class="cut" type="number" inputmode="decimal" step="0.01" min="0" placeholder="Printed on your scorecard"></label>
  <div class="tot mo"><span>Your total</span><span class="tv">0 out of 0</span></div>
  </div></div>`;
@@ -543,7 +543,7 @@ function readExam(b){
   const lab=name+', '+(nm||('section '+(i+1)));
   if(!nm)err=err||`${name}: type a name for section ${i+1}.`;
   else if(!(q>=1)||q%1)err=err||`${lab}: enter the number of questions.`;
-  else if(att!=null&&(isNaN(att)||att<0||att>q||att%1))err=err||`${lab}: attempts must be a whole number from 0 to ${q}.`;
+  else if(att!=null&&(isNaN(att)||att<0||att>q||att%1))err=err||`${lab}: attempts must be a whole number from 0 to ${q}. Count the questions you answered, not the marks.`;
   else if(m){
    if(!(max>=1))err=err||`${lab}: enter the maximum marks.`;
    else if(marks==null||isNaN(marks))err=err||`${lab}: enter the marks on your scorecard.`;
