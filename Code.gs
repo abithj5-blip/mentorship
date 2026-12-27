@@ -783,8 +783,7 @@ function doPost(e) {
         });
         if (secRows.length) { const s2 = scoreSecSheet(ss); s2.getRange(s2.getLastRow() + 1, 1, secRows.length, 13).setValues(secRows); }
       } catch (x) {}
-      alertEmail(ss, 'scorecards entered by ' + clean(name, 60), ['Name: ' + clean(name, 100), 'Phone: ' + clean(phone, 20), 'Mains written before 2026: ' + mains + ' (' + scoreLevel(mains) + ' level)']
-        .concat(rows.map(function (r) { return r[3] + ': ' + (r[10] === '' ? r[7] + (r[15] === '' ? '' : ', ' + r[15] + ' attempts') : r[10] + ' out of ' + r[11] + ' (' + r[7] + ')'); })).concat(d.rec ? ['Suggested: ' + clean(d.rec, 100)] : []));
+      /* No alert email for scorecard entries: every entry is in the Scorecards and Scorecard marks tabs. */
       if (!scoreOpen(ss)) return out({ ok: true, open: false });
       const all = body(sh);
       return out({ ok: true, open: true, ranks: rows.map(function (r) { return scoreRank(all, r[3], year, phone, mains); }) });
