@@ -478,6 +478,11 @@ function scoreSheet(ss) {
   if (!sh) { sh = ss.insertSheet('Scorecards'); sh.appendRow(SCORE_HEAD); sh.setFrozenRows(1); }
   return sh;
 }
+function scoreSecSheet(ss) {
+  let sh = ss.getSheetByName('Scorecard marks');
+  if (!sh) { sh = ss.insertSheet('Scorecard marks'); sh.appendRow(['Time', 'Name', 'Phone', 'Exam', 'Stage', 'Result', 'Section', 'Marks', 'Out of', 'Attempts', 'Questions', 'Section cut-off', 'Overall cut-off']); sh.setFrozenRows(1); }
+  return sh;
+}
 const SCORE_STATUS = ['Cleared', 'Did not clear', 'Marks not released', 'Yet to write'];
 /* Where one student stands in one exam, among everyone who entered that exam and year. One entry a phone number: the latest row counts.
    marks: rank by percentage, only when marks are in. att: standing by total attempts, for students whose marks are awaited. */
@@ -766,6 +771,18 @@ function doPost(e) {
       }
       const sh = scoreSheet(ss);
       rows.forEach(function (r) { sh.appendRow(r); });
+      /* Section-wise copy of the same entry, one row a section, for reading the marks in the sheet. Never blocks the save. */
+      try {
+        const secRows = [];
+        cards.forEach(function (c, i) {
+          const r = rows[i]; let e = null;
+          try { e = r[23] ? JSON.parse(r[23]) : null; } catch (x) { e = null; }
+          const secs = e && Array.isArray(e.secs) ? e.secs.slice(0, 8) : [], stage = e && e.stage === 'Mains' ? 'Mains' : 'Prelims', oc = e ? f(e.cut, 0, 400) : '';
+          if (!secs.length) secRows.push([t, r[1], r[2], r[3], stage, r[7], '', '', '', '', '', '', oc]);
+          secs.forEach(function (x) { x = x || {}; secRows.push([t, r[1], r[2], r[3], stage, r[7], clean(x.name, 60), f(x.marks, -100, 400), f(x.max, 0, 400), f(x.att, 0, 400), f(x.q, 0, 400), f(x.cut, 0, 400), oc]); });
+        });
+        if (secRows.length) { const s2 = scoreSecSheet(ss); s2.getRange(s2.getLastRow() + 1, 1, secRows.length, 13).setValues(secRows); }
+      } catch (x) {}
       alertEmail(ss, 'scorecards entered by ' + clean(name, 60), ['Name: ' + clean(name, 100), 'Phone: ' + clean(phone, 20), 'Mains written before 2026: ' + mains + ' (' + scoreLevel(mains) + ' level)']
         .concat(rows.map(function (r) { return r[3] + ': ' + (r[10] === '' ? r[7] + (r[15] === '' ? '' : ', ' + r[15] + ' attempts') : r[10] + ' out of ' + r[11] + ' (' + r[7] + ')'); })).concat(d.rec ? ['Suggested: ' + clean(d.rec, 100)] : []));
       if (!scoreOpen(ss)) return out({ ok: true, open: false });
