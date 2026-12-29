@@ -227,8 +227,8 @@ const EX=[
 {id:'ibps-clerk-pre',name:'IBPS Clerk Prelims',stage:'Prelims',sec:[['English Language',30,30],['Numerical Ability',35,35],['Reasoning Ability',35,35]],sectional:true},
 {id:'rrb-po-pre',name:'IBPS RRB PO Prelims',stage:'Prelims',sec:[['Reasoning',40,40],['Quantitative Aptitude',40,40]],sectional:true},
 {id:'rrb-clerk-pre',name:'IBPS RRB Clerk Prelims',stage:'Prelims',sec:[['Reasoning',40,40],['Numerical Ability',40,40]],sectional:true},
-{id:'sbi-po-mains',name:'SBI PO Mains',stage:'Mains',sec:[['Reasoning & Computer Aptitude',40,60],['Data Analysis & Interpretation',30,60],['General/Economy/Banking Awareness',60,60],['English Language',40,20]],sectional:true},
-{id:'ibps-po-mains',name:'IBPS PO Mains',stage:'Mains',sec:[['Reasoning',40,60],['General/Economy/Banking Awareness',50,60],['English Language',40,20],['Data Analysis & Interpretation',40,60]],sectional:true},
+{id:'sbi-po-mains',name:'SBI PO Mains',stage:'Mains',sec:[['Reasoning & Computer Aptitude',40,60],['Data Analysis & Interpretation',30,60],['General/Economy/Banking Awareness',60,60],['English Language',40,20],['Descriptive Paper',null,30,'desc']],sectional:true},
+{id:'ibps-po-mains',name:'IBPS PO Mains',stage:'Mains',sec:[['Reasoning',40,60],['General/Economy/Banking Awareness',50,60],['English Language',40,20],['Data Analysis & Interpretation',40,60],['Descriptive Paper',null,25,'desc']],sectional:true},
 {id:'sbi-clerk-mains',name:'SBI Clerk Mains',stage:'Mains',sec:[['General/Financial Awareness',50,50],['General English',40,40],['Quantitative Aptitude',50,50],['Reasoning Ability & Computer Aptitude',50,60]],sectional:false},
 {id:'ibps-clerk-mains',name:'IBPS Clerk Mains',stage:'Mains',sec:[['General/Financial Awareness',40,50],['General English',40,40],['Reasoning Ability',40,60],['Quantitative Aptitude',40,50]],sectional:true},
 {id:'rrb-po-mains',name:'IBPS RRB PO Mains',stage:'Mains',sec:[['Reasoning',40,50],['Computer Knowledge',40,20],['General Awareness',40,40],['English / Hindi Language',40,40],['Quantitative Aptitude',40,50]],sectional:true},
@@ -280,7 +280,7 @@ function analyse(d){
  const secs=d.secs.map(section),sum=(k)=>secs.reduce((a,s)=>a+(s[k]||0),0);
  const A={secs,total:r2(sum('marks')),max:sum('max'),cut:d.cut,mains:d.mains,level:level(d.mains),stage:d.stage,result:d.result};
  A.pct=A.total/A.max;
- A.hasAtt=secs.every(s=>s.att!=null);A.someAtt=secs.some(s=>s.att!=null);
+ A.hasAtt=secs.filter(s=>!s.desc).every(s=>s.att!=null);A.someAtt=secs.some(s=>s.att!=null);
  const at=secs.filter(s=>s.att!=null);
  A.att=at.reduce((a,s)=>a+s.att,0);A.q=at.reduce((a,s)=>a+s.q,0);A.correct=at.reduce((a,s)=>a+s.c,0);A.wrong=at.reduce((a,s)=>a+s.w,0);A.lost=r2(at.reduce((a,s)=>a+s.lost,0));
  A.acc=A.att?A.correct/A.att:null;
@@ -330,7 +330,7 @@ function verdict(A,noLevel){
    Strong: 85% accuracy on 70% of the questions, or 65% of the section's marks. Everything else is in between. */
 function areas(A){
  const strong=[],weak=[],mid=[];
- A.secs.forEach(s=>{const t=tag(s),a=s.acc!=null?Math.round(s.acc*100):null;
+ A.secs.forEach(s=>{if(s.whole||s.desc)return;const t=tag(s),a=s.acc!=null?Math.round(s.acc*100):null;
   const isWeak=s.short>0||(t&&t.k!=='good')||s.pct<.45,isStrong=!isWeak&&((s.acc!=null&&s.acc>=.85&&s.rate>=.7)||s.pct>=.65);
   const fig=`${s.marks} of ${s.max}`+(a!=null?`, ${a}% accuracy on ${s.att} attempts`:'');
   if(isWeak)weak.push({s,why:s.short>0?`${fig}. Below the sectional cut-off by ${s.short}.`:t&&t.k!=='good'?`${fig}. ${t.t}.`:`${fig}. Under 45% of the section's marks.`});
@@ -380,7 +380,7 @@ function year(list,mains){
  Y.pre=cnt('Prelims');Y.mn=cnt('Mains');Y.preC=cnt('Prelims','Cleared');Y.preF=cnt('Prelims','Did not clear');Y.mnC=cnt('Mains','Cleared');Y.mnF=cnt('Mains','Did not clear');
  Y.wait=list.filter(x=>x.status==='Marks not released');Y.next=list.filter(x=>x.status==='Yet to write');Y.marked=m;
  Y.kinds=[];
- Object.keys(KLABEL).forEach(k=>{const it=[];m.forEach(x=>{const ar=areas(x.A);x.A.secs.forEach(s=>{if(s.kind===k)it.push({exam:x.exam,s,st:ar.weak.some(a=>a.s===s)?'weak':ar.strong.some(a=>a.s===s)?'strong':'mid'})})});
+ Object.keys(KLABEL).forEach(k=>{const it=[];m.forEach(x=>{const ar=areas(x.A);x.A.secs.forEach(s=>{if(s.kind===k&&!s.whole&&!s.desc)it.push({exam:x.exam,s,st:ar.weak.some(a=>a.s===s)?'weak':ar.strong.some(a=>a.s===s)?'strong':'mid'})})});
   if(!it.length)return;
   const w=it.filter(i=>i.st==='weak').length,g=it.filter(i=>i.st==='strong').length,at=it.filter(i=>i.s.att),att=at.reduce((a,i)=>a+i.s.att,0);
   Y.kinds.push({k,label:KLABEL[k],it,n:it.length,w,g,pct:it.reduce((a,i)=>a+i.s.marks,0)/it.reduce((a,i)=>a+i.s.max,0),acc:att?at.reduce((a,i)=>a+i.s.c,0)/att:null,
@@ -441,8 +441,8 @@ const yieldAt=(s,att,acc)=>s.m*(att*acc-0.25*att*(1-acc));
 /* Where the paper's marks went: scored, cut as penalty, carried by the questions answered wrong, and left unattempted. Adds up to the maximum. */
 function went(A){
  if(!A.hasAtt)return null;
- const scored=Math.max(0,A.total),pen=A.lost,left=Math.min(A.max-scored-pen,A.secs.reduce((a,s)=>a+s.m*(s.q-s.att),0));
- return{scored:r2(scored),pen:r2(pen),wrong:r2(Math.max(0,A.max-scored-pen-left)),left:r2(Math.max(0,left))};
+ const O=A.secs.filter(s=>!s.desc),omax=O.reduce((a,s)=>a+s.max,0),scored=Math.max(0,O.reduce((a,s)=>a+s.marks,0)),pen=A.lost,left=Math.min(omax-scored-pen,O.reduce((a,s)=>a+s.m*(s.q-s.att),0));
+ return{scored:r2(scored),pen:r2(pen),wrong:r2(Math.max(0,omax-scored-pen-left)),left:r2(Math.max(0,left))};
 }
 /* Three what-if totals, each worked from the student's own attempts and accuracy:
    the same attempts at 90% accuracy, five more attempts a section at the present accuracy, and both together. */
@@ -505,7 +505,18 @@ function examBlock(e){
  ${e.custom&&!e.fixed?'<label>Name of the exam<input class="xn" maxlength="50" placeholder="e.g. LIC AAO Prelims"></label><label>Which stage was it?<select class="stg"><option>Prelims</option><option>Mains</option></select></label>':''}
  ${e.fixed?'<p class="hint" style="margin:0">Type each section from your scorecard: its name, the number of questions and the maximum marks.</p>':''}
  <p class="hint nx hide" style="margin:0">Registered. Come back after the exam and enter your attempts the same day.</p>
- <div class="secs">${e.sec.map((s,i)=>`<div class="sec" data-i="${i}">
+ <label class="mo" style="display:flex;gap:10px;align-items:center;font-weight:600;cursor:pointer"><input type="checkbox" class="tonly" style="width:20px;height:20px;min-height:0;flex:none;margin:0"><span>I know only my total marks, not the section-wise marks</span></label>
+ <div class="tbox hide"><div class="sec"><div class="g">
+ <label>Your total marks<input class="tm" type="number" inputmode="decimal" step="0.01" min="-100" max="400"></label>
+ <label>Out of<input class="tx" type="number" inputmode="decimal" step="0.5" min="1" max="400" value="${e.custom?'':e.sec.filter(s=>s[3]!=='desc').reduce((a,s)=>a+s[2],0)}"></label>
+ <label>Total questions in the paper<input class="tq" type="number" inputmode="numeric" min="1" max="400" value="${e.custom?'':e.sec.filter(s=>s[3]!=='desc').reduce((a,s)=>a+s[1],0)}"></label>
+ <label>Number of questions you attempted<input class="ta" type="number" inputmode="numeric" min="0" max="400" placeholder="Optional"></label>
+ </div></div>
+ <p class="hint" style="margin:0">Use this when your scorecard shows only a total, or when you remember only your total. In "Out of", type the maximum your scorecard shows. Example: if your scorecard gives your marks out of 100, type 100. If you do not remember the exact total, type your closest figure. You get your gap from the cut-off and your rank. Strong and weak areas need section-wise marks.</p></div>
+ <div class="secs">${e.sec.map((s,i)=>s[3]==='desc'?`<div class="sec dsc mo" data-i="${i}"><h3>${esc(s[0])}</h3><div class="g">
+ <label>Maximum marks<input class="mx" type="number" inputmode="decimal" min="1" max="200" step="0.5" value="${s[2]}"></label>
+ <label>Descriptive marks on your scorecard<input class="mk" type="number" inputmode="decimal" step="0.01" min="0" max="200" placeholder="Optional"></label>
+ </div><p class="hint" style="margin:6px 0 0">Optional. Fill this only if your scorecard shows descriptive marks. They are added to your total. If you add them, type the overall cut-off that includes the descriptive paper.</p></div>`:`<div class="sec" data-i="${i}">
  ${e.custom?`<label style="margin-bottom:10px">Section ${i+1} name<input class="nm" placeholder="e.g. Reasoning"></label>`:`<h3>${esc(s[0])}</h3>`}
  <div class="g">
  <label>Questions<input class="q" type="number" inputmode="numeric" min="1" max="200" value="${s[1]||''}"></label>
@@ -525,20 +536,23 @@ function sync(b){
  const on=b.querySelector('.on').checked,st=b.querySelector('.stt').value,m=st==='Cleared'||st==='Did not clear';
  b.classList.toggle('on',on);b.querySelector('.body').classList.toggle('hide',!on);
  b.querySelectorAll('.mo').forEach(x=>x.classList.toggle('hide',!m));b.querySelectorAll('.aw').forEach(x=>x.classList.toggle('hide',m));
- b.querySelector('.secs').classList.toggle('hide',st==='Yet to write');b.querySelector('.nx').classList.toggle('hide',st!=='Yet to write');
- let t=0,mx=0;b.querySelectorAll('.sec').forEach(r=>{t+=Number(r.querySelector('.mk').value)||0;if(r.querySelector('.mk').value!=='')mx+=Number(r.querySelector('.mx').value)||0});
- if(!EX.find(e=>e.id===b.dataset.id).custom){mx=0;b.querySelectorAll('.mx').forEach(i=>mx+=Number(i.value)||0)}
+ const only=m&&b.querySelector('.tonly').checked;
+ b.querySelector('.secs').classList.toggle('hide',st==='Yet to write'||only);b.querySelector('.tbox').classList.toggle('hide',!only);b.querySelector('.nx').classList.toggle('hide',st!=='Yet to write');
+ let t=0,mx=0;const rows=Array.from(b.querySelectorAll('.secs .sec'));rows.forEach(r=>{t+=Number(r.querySelector('.mk').value)||0;if(r.querySelector('.mk').value!=='')mx+=Number(r.querySelector('.mx').value)||0});
+ if(!EX.find(e=>e.id===b.dataset.id).custom){mx=0;rows.forEach(r=>{if(!r.classList.contains('dsc')||r.querySelector('.mk').value!=='')mx+=Number(r.querySelector('.mx').value)||0})}
+ if(only){t=Number(b.querySelector('.tm').value)||0;mx=Number(b.querySelector('.tx').value)||0}
  b.querySelector('.tv').textContent=`${Math.round(t*100)/100} out of ${mx}`;
 }
 const blocks=()=>Array.from(document.querySelectorAll('#exs .exm'));
 $('exs').addEventListener('input',ev=>sync(ev.target.closest('.exm')));$('exs').addEventListener('change',ev=>sync(ev.target.closest('.exm')));
 
 /* what was typed is kept on this device, so a student can return and add marks */
-function snapshot(){return{st:$('st').value,cat:$('cat').value,mn:$('mn').value,sn:$('sn').value,sp:$('sp').value,ex:blocks().filter(b=>b.querySelector('.on').checked).map(b=>({id:b.dataset.id,stt:b.querySelector('.stt').value,stg:b.querySelector('.stg')?b.querySelector('.stg').value:'',xn:b.querySelector('.xn')?b.querySelector('.xn').value:'',cut:b.querySelector('.cut').value,rows:Array.from(b.querySelectorAll('.sec')).map(r=>['nm','q','mx','at','mk','ct'].map(c=>{const i=r.querySelector('.'+c);return i?i.value:''}))}))}}
+function snapshot(){return{st:$('st').value,cat:$('cat').value,mn:$('mn').value,sn:$('sn').value,sp:$('sp').value,ex:blocks().filter(b=>b.querySelector('.on').checked).map(b=>({id:b.dataset.id,stt:b.querySelector('.stt').value,stg:b.querySelector('.stg')?b.querySelector('.stg').value:'',xn:b.querySelector('.xn')?b.querySelector('.xn').value:'',cut:b.querySelector('.cut').value,t:[b.querySelector('.tonly').checked?1:0,b.querySelector('.tm').value,b.querySelector('.tx').value,b.querySelector('.tq').value,b.querySelector('.ta').value],rows:Array.from(b.querySelectorAll('.secs .sec')).map(r=>['nm','q','mx','at','mk','ct'].map(c=>{const i=r.querySelector('.'+c);return i?i.value:''}))}))}}
 function restore(){let d;try{d=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){}if(!d)return;
  ['st','cat','mn','sn','sp'].forEach(k=>{if(d[k]!=null&&d[k]!=='')$(k).value=d[k]});
  (d.ex||[]).forEach(x=>{const b=document.querySelector(`.exm[data-id="${x.id}"]`);if(!b)return;b.querySelector('.on').checked=true;b.querySelector('.stt').value=x.stt;if(x.stg&&b.querySelector('.stg'))b.querySelector('.stg').value=x.stg;if(x.xn&&b.querySelector('.xn'))b.querySelector('.xn').value=x.xn;b.querySelector('.cut').value=x.cut||'';
-  b.querySelectorAll('.sec').forEach((r,i)=>['nm','q','mx','at','mk','ct'].forEach((c,j)=>{const el=r.querySelector('.'+c);if(el&&x.rows[i]&&x.rows[i][j]!=='')el.value=x.rows[i][j]}))});
+  if(Array.isArray(x.t)){b.querySelector('.tonly').checked=!!x.t[0];['tm','tx','tq','ta'].forEach((c,j)=>{if(x.t[j+1]!=null&&x.t[j+1]!=='')b.querySelector('.'+c).value=x.t[j+1]})}
+  b.querySelectorAll('.secs .sec').forEach((r,i)=>['nm','q','mx','at','mk','ct'].forEach((c,j)=>{const el=r.querySelector('.'+c);if(el&&x.rows&&x.rows[i]&&x.rows[i][j]!=='')el.value=x.rows[i][j]}))});
 }
 restore();blocks().forEach(sync);
 
@@ -550,7 +564,21 @@ function readExam(b){
  if(e.custom&&!e.fixed){const fx=EX.find(x=>x.fixed&&x.name.toLowerCase()===name.toLowerCase());if(fx)return{err:`${fx.name} has its own box under Insurance and other exams. Tick it there and untick this one.`}}
  if(e.custom){const same=EX.find(x=>!x.custom&&x.name.toLowerCase()===name.toLowerCase());if(same)return{err:`${same.name} is in the list above. Tick it there and untick the other exam.`}}
  if(status==='Yet to write')return{entry:{id:e.id,exam:name,stage,status,secs:[]}};
- b.querySelectorAll('.sec').forEach((r,i)=>{
+ if(m&&b.querySelector('.tonly').checked){
+  const tm=num(b.querySelector('.tm')),tx=num(b.querySelector('.tx')),tq=num(b.querySelector('.tq')),ta=num(b.querySelector('.ta')),cut=num(b.querySelector('.cut'));
+  if(!(tx>=1)||tx>400)return{err:`${name}: in "Out of", enter the maximum marks your scorecard shows.`};
+  if(tm==null||isNaN(tm))return{err:`${name}: enter your total marks.`};
+  if(tm>tx)return{err:`${name}: your total cannot be more than ${tx}.`};
+  if(tm<-0.25*tx)return{err:`${name}: the total cannot be that far below zero.`};
+  if(tq!=null&&(!(tq>=1)||tq%1||tq>400))return{err:`${name}: enter the total number of questions in the paper.`};
+  if(ta!=null){if(tq==null)return{err:`${name}: enter the total number of questions in the paper, or leave your attempts empty.`};if(isNaN(ta)||ta<0||ta>tq||ta%1)return{err:`${name}: attempts must be a whole number from 0 to ${tq}. Count the questions you answered, not the marks.`}}
+  if(cut!=null&&(isNaN(cut)||cut<0||cut>tx))return{err:`${name}: the overall cut-off must be between 0 and ${tx}.`};
+  return{entry:{id:e.id,exam:name,stage,status,secs:[{name:'Whole paper',q:tq!=null?tq:Math.max(1,Math.round(tx)),max:tx,att:ta,marks:tm,cut:null,whole:true}],cut}};
+ }
+ b.querySelectorAll('.secs .sec').forEach((r,i)=>{
+  if(r.classList.contains('dsc')){const max=num(r.querySelector('.mx')),marks=num(r.querySelector('.mk'));if(!m||marks==null)return;
+   if(!(max>=1))err=err||`${name}, Descriptive Paper: enter the maximum marks.`;else if(isNaN(marks)||marks<0||marks>max)err=err||`${name}, Descriptive Paper: the marks must be between 0 and ${max}.`;
+   secs.push({name:e.sec[i][0],q:Math.max(1,Math.round(max)),max,att:null,marks,cut:null,desc:true});return}
   const nm=e.custom?r.querySelector('.nm').value.trim():e.sec[i][0],q=num(r.querySelector('.q')),max=num(r.querySelector('.mx')),att=num(r.querySelector('.at')),marks=num(r.querySelector('.mk')),cut=num(r.querySelector('.ct'));
   if(e.custom&&!nm&&marks==null&&att==null)return;
   const lab=name+', '+(nm||('section '+(i+1)));
@@ -568,6 +596,7 @@ function readExam(b){
  });
  if(err)return{err};
  if(!secs.length)return{err:`${name}: fill at least one section.`};
+ if(!secs.some(s=>!s.desc))return{err:`${name}: enter your section-wise marks too, or tick "I know only my total marks".`};
  if(!m&&secs.every(s=>s.att==null))return{err:`${name}: enter the questions you attempted in at least one section, or change it to "Yet to write".`};
  let cut=null;
  if(m){cut=num(b.querySelector('.cut'));const max=secs.reduce((a,s)=>a+s.max,0);if(cut!=null&&(isNaN(cut)||cut<0||cut>max))return{err:`${name}: the overall cut-off must be between 0 and ${max}.`}}
@@ -590,7 +619,7 @@ $('sf').addEventListener('submit',ev=>{ev.preventDefault();
  try{localStorage.setItem(KEY,JSON.stringify(snapshot()))}catch(e){}
  const Y=build(list,+mains),who={name,phone,state:$('st').value,cat:$('cat').value};
  const cards=list.map(x=>{const A=x.A,c={exam:x.exam,result:x.status,entry:JSON.stringify({id:x.id,stage:x.stage,secs:x.secs,cut:x.cut==null?null:x.cut})};
-  if(marked(x))Object.assign(c,{total:A.total,max:A.max,cut:A.cut,gap:A.gap,att:A.hasAtt?A.att:'',acc:A.acc!=null?Math.round(A.acc*1000)/10:'',lost:A.someAtt?A.lost:'',weak:A.weak.name,
+  if(marked(x))Object.assign(c,{total:A.total,max:A.max,cut:A.cut,gap:A.gap,att:A.hasAtt?A.att:'',acc:A.acc!=null?Math.round(A.acc*1000)/10:'',lost:A.someAtt?A.lost:'',weak:A.weak.whole?'':A.weak.name,
    detail:A.secs.map(s=>`${s.name}: ${s.marks}/${s.max}`+(s.att!=null?`, attempts ${s.att}/${s.q}, correct ~${s.c}, wrong ~${s.w}`:'')+(s.cut!=null?`, cut-off ${s.cut}`:'')).join(' | ')});
   else if(A)Object.assign(c,{att:A.hasAtt?A.att:'',max:'',detail:A.secs.map(s=>`${s.name}: attempts ${s.att==null?'not entered':s.att+'/'+s.q}`).join(' | ')});
   return c});
@@ -629,7 +658,7 @@ $('lb').addEventListener('click',()=>{
   if(!d.open)return say('Results are not published yet. They open for everyone together on results day. If you have entered, your scorecards are safe.');
   if(!d.found||!d.entries.length)return say('No scorecards were found for this number. Use the number you entered with, or enter your scorecards below.');
   const ok=['Cleared','Did not clear','Marks not released','Yet to write'];
-  const list=d.entries.filter(e=>e&&ok.includes(e.status)&&Array.isArray(e.secs)).map(e=>({id:String(e.id||'other'),exam:String(e.exam),stage:e.stage==='Mains'?'Mains':'Prelims',status:e.status,secs:e.secs.map(s=>({name:String(s.name||''),q:+s.q,max:s.max==null?undefined:+s.max,att:s.att==null?null:+s.att,marks:s.marks==null?undefined:+s.marks,cut:s.cut==null?null:+s.cut})),cut:e.cut==null?null:+e.cut}))
+  const list=d.entries.filter(e=>e&&ok.includes(e.status)&&Array.isArray(e.secs)).map(e=>({id:String(e.id||'other'),exam:String(e.exam),stage:e.stage==='Mains'?'Mains':'Prelims',status:e.status,secs:e.secs.map(s=>({name:String(s.name||''),q:+s.q,max:s.max==null?undefined:+s.max,att:s.att==null?null:+s.att,marks:s.marks==null?undefined:+s.marks,cut:s.cut==null?null:+s.cut,whole:!!s.whole,desc:!!s.desc})),cut:e.cut==null?null:+e.cut}))
    .sort((a,b)=>EX.findIndex(e=>e.id===a.id)-EX.findIndex(e=>e.id===b.id));
   if(!list.length)return say('No scorecards were found for this number.');
   say('');const mains=+d.mains||0,Y=build(list,mains);show(Y,{name:d.name,phone,state:d.state,cat:d.cat});
@@ -663,7 +692,7 @@ const KCOL={English:'#1d6fd8',Quants:'#e07b00',Reasoning:'#0e9488','General Awar
 /* every section of every exam with marks, in one table */
 function secTable(Y){
  const dn=v=>`<span class="${v?'down':''}">${v}</span>`,rows=Y.marked.map(x=>{const A=x.A;
-  return `<tr class="gh"><th colspan="10">${esc(x.exam)}</th></tr>`+A.secs.map(s=>{const t=tag(s);
+  return `<tr class="gh"><th colspan="10">${esc(x.exam)}</th></tr>`+A.secs.filter(s=>!s.whole).map(s=>{const t=tag(s);
    return `<tr><td>${nm(s.name)}</td><td>${s.marks} / ${s.max}</td><td>${pc(s.pct)}</td><td>${s.att==null?'–':`${s.att} of ${s.q}`}</td><td>${s.att?s.c:'–'}</td><td>${s.att?s.w:'–'}</td><td>${s.acc!=null?pc(s.acc):'–'}</td><td>${s.att?dn(s.lost):'–'}</td><td>${s.cut!=null?(s.short?`<span class="down">Short by ${s.short}</span>`:`<span class="up">Cleared by ${r2(s.marks-s.cut)}</span>`):'–'}</td><td>${t?esc(t.t):'–'}</td></tr>`}).join('')+
   `<tr class="tt"><td>Whole paper</td><td>${A.total} / ${A.max}</td><td>${pc(A.pct)}</td><td>${A.someAtt?`${A.att} of ${A.q}`:'–'}</td><td>${A.someAtt?A.correct:'–'}</td><td>${A.someAtt?A.wrong:'–'}</td><td>${A.acc!=null?pc(A.acc):'–'}</td><td>${A.someAtt?dn(A.lost):'–'}</td><td>${A.gap!=null?(A.gap<0?`<span class="down">Short by ${r2(-A.gap)}</span>`:`<span class="up">Cleared by ${A.gap}</span>`):'–'}</td><td>${A.zone?esc(A.zone.t):'–'}</td></tr>`}).join('');
  return `<div class="tw"><table class="big"><thead><tr><th>Section</th><th>Marks</th><th>Share of marks</th><th>Attempted</th><th>Correct</th><th>Wrong</th><th>Accuracy</th><th>Lost to wrong answers</th><th>Against the cut-off</th><th>Reading</th></tr></thead><tbody>${rows}</tbody></table></div>
@@ -732,7 +761,7 @@ function secHtml(s){const t=tag(s);
  ${s.att!=null&&s.att>0?`<div class="bar" role="img" aria-label="${s.c} correct, ${s.w} wrong, ${s.left} not attempted"><i class="c" style="width:${s.c/s.q*100}%"></i><i class="w" style="width:${s.w/s.q*100}%"></i></div>
  <div class="leg"><span><i class="dot" style="background:#1f8a55"></i>Correct <b>about ${s.c}</b></span><span><i class="dot" style="background:#c8352c"></i>Wrong <b>about ${s.w}</b></span><span><i class="dot" style="background:var(--line)"></i>Left <b>${s.left}</b></span><span>Accuracy <b>${pc(s.acc)}</b></span><span>Lost to wrong answers <b>${s.lost}</b></span></div>`:''}
  <div style="margin-top:10px">${t?`<span class="chip ${t.k}">${esc(t.t)}</span>`:''}${s.cut!=null?`<span class="chip ${s.short?'bad':'good'}">${s.short?`Sectional cut-off ${s.cut}: missed by ${s.short}`:`Sectional cut-off ${s.cut}: cleared by ${r2(s.marks-s.cut)}`}</span>`:''}</div>
- ${t?`<p style="margin:8px 0 0">${esc(t.x)}</p>`:'<p class="muted" style="margin:8px 0 0;font-size:14px">Attempts not entered, so accuracy is not worked out for this section.</p>'}
+ ${t?`<p style="margin:8px 0 0">${esc(t.x)}</p>`:s.desc?'<p class="muted" style="margin:8px 0 0;font-size:14px">Descriptive marks are part of your total. They are not counted in attempts or accuracy.</p>':s.whole?'<p class="muted" style="margin:8px 0 0;font-size:14px">You entered only your total for this exam. Add section-wise marks to see strong and weak areas here.</p>':'<p class="muted" style="margin:8px 0 0;font-size:14px">Attempts not entered, so accuracy is not worked out for this section.</p>'}
  ${s.off?'<p class="err" style="margin:8px 0 0;font-size:14px">These marks do not fit this number of attempts. Check both figures against your scorecard.</p>':''}</div>`}
 function examHtml(x,i){
  const A=x.A,kp=(k,v,d)=>`<div class="card kpi"><div class="k">${k}</div><div class="v">${v}</div><div class="d">${d}</div></div>`;
@@ -767,7 +796,7 @@ function show(Y,who){
  ${Y.marked.length?`<h2>Your score against the cut-off</h2>${cutChart(Y)}<div class="grid kp5">${kp('Stages cleared',`${N.cleared} <small>of ${N.out}</small>`,'Exams with marks out')}${kp('Accuracy',N.acc!=null?pc(N.acc):'–',N.acc!=null?'Across every section you entered':'Attempts not entered')}${kp('Questions attempted',N.rate!=null?pc(N.rate):'–',N.rate!=null?'Of the questions in those sections':'Attempts not entered')}${kp('Lost to wrong answers',`<span class="${N.lost?'down':''}">${N.lost}</span>`,'Marks cut as penalty this year')}</div>`:''}</div>
  <div class="card"><h2>Your ranks</h2><div class="rt">${Y.list.map((x,i)=>`<div class="box"><h3>${esc(x.exam)}</h3><div id="rk${i}"><p class="muted" style="margin:0;font-size:14px">${x.status==='Yet to write'?'A rank appears after you write the exam and add your marks.':'Working out your rank…'}</p></div></div>`).join('')}</div>
  <p class="muted" style="font-size:13.5px;margin:12px 0 0">Ranks are by total marks in each exam, among students who typed in their own scorecards.</p></div>
- <div class="card"><h2>Strong and weak areas</h2>${!Y.marked.length?none:`<div class="sw"><div><div class="sub up" style="margin-top:0">Strong areas</div>${Y.strong.length?Y.strong.map(areaCard).join(''):`<p class="muted" style="margin:0 0 10px">No area is strong yet. Your best is ${esc(Y.kinds.slice().sort((a,b)=>b.pct-a.pct)[0].label)}.</p>`}${Y.mid.length?`<div class="sub">In between</div>${Y.mid.map(areaCard).join('')}`:''}</div>
+ <div class="card"><h2>Strong and weak areas</h2>${!Y.marked.length?none:!Y.kinds.length?'<p class="muted" style="margin:0">You entered only your totals, so strong and weak areas cannot be worked out. Add section-wise marks for at least one exam to see them.</p>':`<div class="sw"><div><div class="sub up" style="margin-top:0">Strong areas</div>${Y.strong.length?Y.strong.map(areaCard).join(''):`<p class="muted" style="margin:0 0 10px">No area is strong yet. Your best is ${esc(Y.kinds.slice().sort((a,b)=>b.pct-a.pct)[0].label)}.</p>`}${Y.mid.length?`<div class="sub">In between</div>${Y.mid.map(areaCard).join('')}`:''}</div>
  <div><div class="sub down" style="margin-top:0">Weak areas</div>${Y.weak.length?Y.weak.map(areaCard).join(''):'<p class="muted" style="margin:0">No area is weak on these scorecards. Your gain is in raising every section a little.</p>'}</div></div>
  <p class="muted" style="font-size:13.5px;margin:4px 0 0">The bar is your share of the marks in that subject across the year. Weak: a missed sectional cut-off, too many wrong answers, low attempts or under 45% of the marks. Strong: 85% accuracy on 70% of the questions, or 65% of the marks.</p>`}</div>
  ${MAP?`<div class="card"><h2>Attempts and accuracy, section by section</h2><p class="muted" style="margin:0 0 10px;font-size:14px">Each dot is one section of one exam. Right is more questions attempted, up is more of them correct. The target is the top right.</p><p class="muted swp noprint" style="font-size:13px;margin:0 0 8px">Swipe the chart sideways to see all of it.</p><div class="tw mw">${MAP.replace('</svg>','</svg></div>')}
@@ -776,7 +805,7 @@ function show(Y,who){
  ${T.length?`<div class="card"><h2>Prelims against Mains</h2>${stageTable(T)}</div>`:''}
  ${LOST?`<div class="card"><h2>Marks lost to wrong answers</h2><p class="muted" style="margin:0 0 12px;font-size:14px">The penalty in each section, largest first. These marks come back the day you stop guessing.</p>${LOST}</div>`:''}
  ${WENT?`<div class="card"><h2>Where the marks of each paper went</h2><p class="muted" style="margin:0 0 12px;font-size:14px">Each bar is one full paper. The figure on the right is the share you scored.</p>${WENT}</div>`:''}
- ${Y.marked.length?`<div class="card wide"><h2>Subject by subject</h2><p class="muted" style="margin:0 0 12px;font-size:14px">Each subject added up across every exam with marks.</p>${kindTable(Y)}</div>
+ ${Y.marked.length&&Y.kinds.length?`<div class="card wide"><h2>Subject by subject</h2><p class="muted" style="margin:0 0 12px;font-size:14px">Each subject added up across every exam with marks.</p>${kindTable(Y)}</div>
  <div class="card wide"><h2>Every section in one table</h2>${secTable(Y)}</div>`:''}
  <div class="card"><h2>Your year at a glance</h2><div class="tw"><table><thead><tr><th>Exam</th><th>Score</th><th>Against the cut-off</th><th>Accuracy</th><th>Rank at your level</th></tr></thead><tbody>${rows}</tbody></table></div>
  <p class="muted swp noprint" style="font-size:13px;margin:8px 0 0">Swipe the table sideways to see accuracy and rank.</p></div>
