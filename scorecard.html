@@ -198,7 +198,7 @@ main{max-width:1040px}
 <div class="card">
 <h2>Your 2026 exams</h2>
 <p class="hint" style="margin:0 0 4px">Tick every exam of the 2026 cycle that you wrote or will write. For each one, choose where it stands:</p>
-<ul class="pts muted" style="font-size:14px;margin-bottom:6px"><li>Marks are out: enter marks and attempts.</li><li>Written, but marks are not released: enter your attempts now and add the marks later.</li><li>Yet to write: register it now and come back after the exam.</li></ul><p style="margin:8px 0 10px;padding:10px 14px;border-left:4px solid #f5b800;background:light-dark(#fff8e1,#3a3320);border-radius:6px;font-size:14px"><b>Attempts means the number of questions, not marks.</b> <span>In every section, type how many questions you answered. A question that carries more than one mark still counts as one question. Example: IBPS PO Mains Reasoning has 40 questions for 60 marks. If you answered 28 of them, type 28.</span></p>
+<ul class="pts muted" style="font-size:14px;margin-bottom:6px"><li>Marks are out: enter both your marks and your attempts. Attempts alone are not enough here: the marks decide your rank.</li><li>Written, but marks are not released: attempts alone are enough for now. Add the marks when the scorecard comes.</li><li>Yet to write: register it now and come back after the exam.</li></ul><p style="margin:8px 0 10px;padding:10px 14px;border-left:4px solid #f5b800;background:light-dark(#fff8e1,#3a3320);border-radius:6px;font-size:14px"><b>Attempts means the number of questions, not marks.</b> <span>In every section, type how many questions you answered. A question that carries more than one mark still counts as one question. Example: IBPS PO Mains Reasoning has 40 questions for 60 marks. If you answered 28 of them, type 28.</span></p>
 <div id="exs" data-keep></div>
 </div>
 
@@ -235,6 +235,16 @@ const EX=[
 {id:'rrb-clerk-mains',name:'IBPS RRB Clerk Mains',stage:'Mains',sec:[['Reasoning',40,50],['Computer Knowledge',40,20],['General Awareness',40,40],['English / Hindi Language',40,40],['Numerical Ability',40,50]],sectional:true},
 {id:'other',name:'Other bank or insurance exam',stage:'Prelims',sec:[['',null,null],['',null,null],['',null,null],['',null,null],['',null,null]],sectional:true,custom:true}
 ];
+/* Insurance and other exams: each has its own box, so a student can enter as many as were written.
+   The sections are typed from the scorecard, because these papers change from year to year. */
+const BLANK=()=>[['',null,null],['',null,null],['',null,null],['',null,null],['',null,null]];
+[['oicl-ao-pre','OICL AO Prelims','Prelims'],['oicl-ao-mains','OICL AO Mains','Mains'],
+ ['nicl-ao-pre','NICL AO Prelims','Prelims'],['nicl-ao-mains','NICL AO Mains','Mains'],
+ ['nicl-asst-pre','NICL Assistant Prelims','Prelims'],['nicl-asst-mains','NICL Assistant Mains','Mains'],
+ ['niacl-ao-pre','NIACL AO Prelims','Prelims'],['niacl-ao-mains','NIACL AO Mains','Mains'],
+ ['uiic-ao-pre','UIIC AO Prelims','Prelims'],['uiic-ao-mains','UIIC AO Mains','Mains'],
+ ['iob-lbo','IOB LBO','Prelims']].forEach(([id,n,st])=>EX.push({id,name:n,stage:st,sec:BLANK(),sectional:true,custom:true,fixed:n}));
+['other2','other3'].forEach(id=>EX.push({id,name:'Other bank or insurance exam',stage:'Prelims',sec:BLANK(),sectional:true,custom:true}));
 const B='Beginners Guidance Programme',QN='Personal Mentorship Program for Quants',EN='Personal Mentorship Program for English',CA='Personal Mentorship Program for Current Affairs';
 const r1=x=>Math.round(x*10)/10, r2=x=>Math.round(x*100)/100;
 const mk=x=>x+(x===1?' mark':' marks'), list=a=>a.length<3?a.join(' and '):a.slice(0,-1).join(', ')+' and '+a[a.length-1];
@@ -492,7 +502,8 @@ function examBlock(e){
  return `<div class="exm" data-id="${e.id}"><label class="pick"><input type="checkbox" class="on"><span>${esc(e.name)}</span></label>
  <div class="body hide">
  <label>Where does this exam stand?<select class="stt"><option value="Cleared">Marks are out: I cleared this stage</option><option value="Did not clear">Marks are out: I did not clear</option><option value="Marks not released">Written, marks not released yet</option><option value="Yet to write">Yet to write</option></select></label>
- ${e.custom?'<label>Name of the exam<input class="xn" maxlength="50" placeholder="e.g. NICL Assistant Prelims"></label><label>Which stage was it?<select class="stg"><option>Prelims</option><option>Mains</option></select></label>':''}
+ ${e.custom&&!e.fixed?'<label>Name of the exam<input class="xn" maxlength="50" placeholder="e.g. LIC AAO Prelims"></label><label>Which stage was it?<select class="stg"><option>Prelims</option><option>Mains</option></select></label>':''}
+ ${e.fixed?'<p class="hint" style="margin:0">Type each section from your scorecard: its name, the number of questions and the maximum marks.</p>':''}
  <p class="hint nx hide" style="margin:0">Registered. Come back after the exam and enter your attempts the same day.</p>
  <div class="secs">${e.sec.map((s,i)=>`<div class="sec" data-i="${i}">
  ${e.custom?`<label style="margin-bottom:10px">Section ${i+1} name<input class="nm" placeholder="e.g. Reasoning"></label>`:`<h3>${esc(s[0])}</h3>`}
@@ -504,11 +515,12 @@ function examBlock(e){
  ${e.sectional?`<label class="mo">Sectional cut-off<input class="ct" type="number" inputmode="decimal" step="0.01" min="0" max="200" placeholder="If printed"></label>`:''}
  </div></div>`).join('')}
  <p class="hint" style="margin:0">${e.custom?'Fill one box for each section of your exam and leave the others empty. ':'<span class="mo">The questions and maximum marks are filled in for you. Change them if your scorecard shows different figures. </span><span class="aw">The number of questions is filled in for you. </span>'}Attempts are counted in questions, not in marks. <span class="mo">If you do not remember your attempts, leave that box empty.</span></p></div>
- <label class="mo">Overall cut-off for your category<input class="cut" type="number" inputmode="decimal" step="0.01" min="0" placeholder="Printed on your scorecard"></label>
+ <label class="mo">Overall cut-off for your category<input class="cut" type="number" inputmode="decimal" step="0.01" min="0" placeholder="e.g. 52.25"></label>
+ <p class="hint mo" style="margin:-4px 0 0">Type the cut-off mark for your state and category, as printed on your scorecard or in the official cut-off list. Not your own score. Example: if the OBC cut-off for Tamil Nadu is 52.25, type 52.25.</p>
  <div class="tot mo"><span>Your total</span><span class="tv">0 out of 0</span></div>
  </div></div>`;
 }
-$('exs').innerHTML='<div class="grp">Prelims</div>'+EX.filter(e=>e.stage==='Prelims'&&!e.custom).map(examBlock).join('')+'<div class="grp">Mains</div>'+EX.filter(e=>e.stage==='Mains').map(examBlock).join('')+'<div class="grp">Any other exam</div>'+EX.filter(e=>e.custom).map(examBlock).join('');
+$('exs').innerHTML='<div class="grp">Prelims</div>'+EX.filter(e=>e.stage==='Prelims'&&!e.custom).map(examBlock).join('')+'<div class="grp">Mains</div>'+EX.filter(e=>e.stage==='Mains'&&!e.custom).map(examBlock).join('')+'<div class="grp">Insurance and other exams</div>'+EX.filter(e=>e.fixed).map(examBlock).join('')+'<div class="grp">Any other exam (up to 3)</div>'+EX.filter(e=>e.custom&&!e.fixed).map(examBlock).join('');
 function sync(b){
  const on=b.querySelector('.on').checked,st=b.querySelector('.stt').value,m=st==='Cleared'||st==='Did not clear';
  b.classList.toggle('on',on);b.querySelector('.body').classList.toggle('hide',!on);
@@ -533,8 +545,9 @@ restore();blocks().forEach(sync);
 function num(el){if(!el)return null;const v=el.value.trim();if(v==='')return null;const x=Number(v);return isNaN(x)?NaN:x}
 /* reads one ticked exam; returns {entry} or {err} */
 function readExam(b){
- const e=EX.find(x=>x.id===b.dataset.id),status=b.querySelector('.stt').value,m=status==='Cleared'||status==='Did not clear',secs=[],stage=e.custom?b.querySelector('.stg').value:e.stage;let err='',name=e.custom?b.querySelector('.xn').value.trim().replace(/\s+/g,' '):e.name;
+ const e=EX.find(x=>x.id===b.dataset.id),status=b.querySelector('.stt').value,m=status==='Cleared'||status==='Did not clear',secs=[],stage=e.custom&&!e.fixed?b.querySelector('.stg').value:e.stage;let err='',name=e.custom&&!e.fixed?b.querySelector('.xn').value.trim().replace(/\s+/g,' '):e.name;
  if(!name)return{err:'Other exam: type the name of the exam.'};
+ if(e.custom&&!e.fixed){const fx=EX.find(x=>x.fixed&&x.name.toLowerCase()===name.toLowerCase());if(fx)return{err:`${fx.name} has its own box under Insurance and other exams. Tick it there and untick this one.`}}
  if(e.custom){const same=EX.find(x=>!x.custom&&x.name.toLowerCase()===name.toLowerCase());if(same)return{err:`${same.name} is in the list above. Tick it there and untick the other exam.`}}
  if(status==='Yet to write')return{entry:{id:e.id,exam:name,stage,status,secs:[]}};
  b.querySelectorAll('.sec').forEach((r,i)=>{
@@ -570,7 +583,7 @@ $('sf').addEventListener('submit',ev=>{ev.preventDefault();
  if(mains==='')return fail('Choose how many Mains you had written before 2026.');
  const picked=blocks().filter(b=>b.querySelector('.on').checked);
  if(!picked.length)return fail('Tick at least one exam.');
- const list=[];for(const b of picked){const r=readExam(b);if(r.err)return fail(r.err);list.push(r.entry)}
+ const list=[];for(const b of picked){const r=readExam(b);if(r.err)return fail(r.err);if(list.some(x=>x.exam.toLowerCase()===r.entry.exam.toLowerCase()))return fail(`${r.entry.exam} is entered twice. Keep one and untick the other.`);list.push(r.entry)}
  if(!name)return fail('Enter your name.');
  if(phone.replace(/\D/g,'').length<10)return fail('Enter your 10-digit phone number.');
  fail('');
