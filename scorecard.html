@@ -596,8 +596,11 @@ $('sf').addEventListener('submit',ev=>{ev.preventDefault();
   return c});
  const go=$('go'),lab=go.textContent;go.disabled=true;go.textContent='Saving…';
  const done=()=>{go.disabled=false;go.textContent=lab};
- fetch(API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({type:'scorecard',name,phone,year:YEAR,state:who.state,cat:who.cat,mains:+mains,rec:Y.rec?Y.rec.p:'',cards,ref:window.REF||''})})
-  .then(r=>r.json()).then(d=>{done();if(!d||!d.ok)return fail('Your scorecards could not be saved. Check the figures and press the button again.');if(d.open){show(Y,who);ranks(d.ranks,Y)}else saved(Y,who)})
+ /* The sheet takes 14 exams in one request, so a longer list is sent in parts, one after another. */
+ const parts=[];for(let i=0;i<cards.length;i+=14)parts.push(cards.slice(i,i+14));
+ const send=c=>fetch(API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({type:'scorecard',name,phone,year:YEAR,state:who.state,cat:who.cat,mains:+mains,rec:Y.rec?Y.rec.p:'',cards:c,ref:window.REF||''})}).then(r=>r.json());
+ parts.reduce((p,c)=>p.then(acc=>acc.bad?acc:send(c).then(d=>(!d||!d.ok)?{bad:true}:{open:!!d.open,ranks:acc.ranks.concat(d.ranks||[])})),Promise.resolve({ranks:[]}))
+  .then(d=>{done();if(d.bad)return fail('Your scorecards could not be saved. Check the figures and press the button again.');if(d.open){show(Y,who);ranks(d.ranks,Y)}else saved(Y,who)})
   .catch(()=>{done();fail('Your scorecards could not be saved just now. Check your connection and press the button again.')});
 });
 /* works out every exam of one student */
