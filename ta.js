@@ -167,6 +167,7 @@ var RX=[
 [/^(\d+) of (\d+)$/,function(m){return m[2]+'-இல் '+m[1]}],
 [/^(\d+)\. (.+)$/,function(m){return T[m[2]]?m[1]+'. '+T[m[2]]:null}],
 [/^(.+) for (\d+) months · Your batch type:$/,function(m){return m[1]+', '+m[2]+' மாதங்கள் · உங்கள் பேட்ச் வகை:'}],
+ [/^(.+) for (\d+) years? · Your batch type:$/,function(m){return m[1]+', '+m[2]+' ஆண்டு · உங்கள் பேட்ச் வகை:'}],
 [/^Your batch type:$/,function(){return 'உங்கள் பேட்ச் வகை:'}],
 [/^· Admissions: (.+)$/,function(m){return '· சேர்க்கை: '+(ADM[m[1]]||m[1])}],
 [/^You are number (\d+) on the waitlist\. We will message you on WhatsApp the day admissions open\.$/,function(m){return 'காத்திருப்புப் பட்டியலில் உங்கள் இடம்: '+m[1]+'. சேர்க்கை தொடங்கும் நாளில் வாட்ஸ்அப்பில் தகவல் அனுப்புவோம்.'}],
