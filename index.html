@@ -352,7 +352,7 @@ const FT=[
 ];
 const API='https://script.google.com/macros/s/AKfycbywKxmRZRDqnDciVl8X_gBXql0ngT0cAuBTuKYckuMNcGLroB_e4l1WZ_RcuIUkFTzB2Q/exec';
 const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
-const seats=p=>{const a=[];if(p.starts)a.push(L('Batch starts ','பேட்ச் தொடக்கம்: ')+esc(p.starts));if(p.status==='Open'&&p.left!==''&&p.left!=null)a.push(+p.left===0?L('Batch full','பேட்ச் நிரம்பியது'):p.total?L(`${p.left} of ${p.total} seats left`,`${p.total} இடங்களில் ${p.left} மீதம்`):L(`${p.left} seats left`,`${p.left} இடங்கள் மீதம்`));return a.length?`<div class="seatline">${a.join(' · ')}</div>`:''};
+const seats=p=>{const a=[];if(p.starts)a.push(L((/^batch started/i.test(p.starts)?'':'Batch starts ')+esc(p.starts),'பேட்ச் தொடக்கம்: '+esc(String(p.starts).replace(/^batch started\s*/i,''))));if(p.status==='Open'&&p.left!==''&&p.left!=null)a.push(+p.left===0?L('Batch full','பேட்ச் நிரம்பியது'):p.total?L(`${p.left} of ${p.total} seats left`,`${p.total} இடங்களில் ${p.left} மீதம்`):L(`${p.left} seats left`,`${p.left} இடங்கள் மீதம்`));return a.length?`<div class="seatline">${a.join(' · ')}</div>`:''};
 const PG={'Quants':'quants.html','English':'english.html','Beginners':'beginners.html','Current Affairs':'current-affairs.html'};
 const more=p=>PG[p.short]?`<a class="more" href="${PG[p.short]}">${L('Full details →','முழு விவரம் →')}</a>`:'';
 const wa=t=>'https://wa.me/916384053889?text='+encodeURIComponent(t);
