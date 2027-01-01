@@ -102,7 +102,7 @@ input[type=number]{appearance:textfield;-moz-appearance:textfield}input[type=num
 .lg{font-size:16px;color:var(--mute);margin-top:6px}.lg::before{content:"";display:inline-block;width:3px;height:15px;background:var(--ink);margin-right:8px;vertical-align:-2px}
 details{margin-top:12px;max-width:80ch}summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:center;gap:10px;list-style:none}summary::-webkit-details-marker{display:none}summary::before{content:"";width:9px;height:9px;border:solid var(--bar);border-width:0 2.5px 2.5px 0;transform:rotate(-45deg);transition:transform .2s;margin-left:3px}details[open]>summary::before{transform:rotate(45deg)}
 #dw .first{border:0;padding-top:0}#dw .first h2,#dw .wm{font-size:25px}#dw .wm{border-top:1.5px solid var(--rule);padding-top:20px}
-#cs2:empty{display:none}
+#cs2:empty{display:none}#pic img{display:block;width:100%;max-width:440px;height:auto;margin-top:12px;border-radius:6px}#pic p{margin-top:4px}
 .note{display:block;border-top:3px solid var(--navy);padding-top:12px;max-width:none}.note details{margin:0}.note p{margin-top:8px}.note summary{color:var(--ink);font-size:17px}:root[data-theme=dark] .note{border-color:var(--rule)}
 #tb td span{white-space:nowrap}
 @media(max-width:900px){
@@ -142,6 +142,7 @@ fieldset label{text-align:center;line-height:1.15}
 <div class="rk" id="n"></div><p class="by" id="by"></p>
 <div class="act"><button type="button" class="wa" id="wa">Share on WhatsApp</button><button type="button" id="img">Save as image</button><button type="button" id="cpy">Copy as text</button><span id="cs2" class="mute" role="status"></span></div>
 <form class="blk hide" id="sf" novalidate><h2 id="sfh"></h2><p class="mute" id="sfp"></p><div class="sg"><label>Phone number<input id="ph" type="tel" inputmode="numeric" autocomplete="tel" maxlength="14" placeholder="10 digits"></label><label>State you applied for<select id="sta"><option>Tamil Nadu</option><option>Other state</option></select></label></div><p id="sm2" role="alert"></p><button class="go" id="sb"></button><p class="fine">One entry for each number. Your name and number are never shown to anyone. Abith Sir English may message you about your result and our courses.</p></form>
+<section class="blk hide" id="pic"><h2>Your result picture</h2><p class="mute">Press and hold the picture to save it or send it. On a computer, press Save as image.</p><img id="pim" alt="Your result picture"></section>
 <p class="ga" id="ga"></p>
 <div class="blk" id="yb"><h2 id="yh"></h2><div class="yr" id="yr"></div><div class="yk"><span><i class="on"></i>You clear it</span><span><i></i>You don’t</span><span><i class="y"></i>Your score</span></div></div>
 
@@ -156,21 +157,26 @@ fieldset label{text-align:center;line-height:1.15}
 <script>
 {
 const $=i=>document.getElementById(i),el=(t,x,c)=>{const e=document.createElement(t);if(x!=null)e.textContent=x;if(c)e.className=c;return e},r2=x=>Math.round(x*100)/100,f2=x=>r2(x).toFixed(2);
-const LS={get(){try{return JSON.parse(localStorage.getItem('ase-rank'))||{}}catch{return{}}},set(v){try{localStorage.setItem('ase-rank',JSON.stringify(v))}catch{}}};
+let GIFT=null,PT=0,PU='';
+const LS={get(){try{return JSON.parse(localStorage.getItem('ase-rank'))||{}}catch{return{}}},set(v){if(!GIFT)try{localStorage.setItem('ase-rank',JSON.stringify(v))}catch{}}};
 const C=['General','OBC','EWS','SC','ST','BC','BC Muslim','MBC','SC Arunthathiyar'],NB='\u00a0';
 let X=[],E,CARD,YOU=null;const mode=()=>document.querySelector('[name=md]:checked').value;
 const LIVE=/(^|\.)abithsirenglish\.com$|^localhost$/.test(location.hostname),API='https://script.google.com/macros/s/AKfycbywKxmRZRDqnDciVl8X_gBXql0ngT0cAuBTuKYckuMNcGLroB_e4l1WZ_RcuIUkFTzB2Q/exec',HOME='https://mentorship.abithsirenglish.com/',yr=e=>e.yr||2026,full=e=>e.n+' '+yr(e),catsOf=e=>e.cats||['OBC','General','SC','ST','EWS'];
 const SLUG=e=>e.n.toLowerCase().replace(/ /g,'-'),linkOf=e=>HOME+'rank.html?exam='+SLUG(e);
-const MINE={get(){try{return JSON.parse(localStorage.getItem('ase-rank-saved'))||{}}catch{return{}}},set(v){try{localStorage.setItem('ase-rank-saved',JSON.stringify(v))}catch{}}};
+const MINE={get(){if(GIFT)return{[GIFT.ex]:GIFT.me};try{return JSON.parse(localStorage.getItem('ase-rank-saved'))||{}}catch{return{}}},set(v){if(!GIFT)try{localStorage.setItem('ase-rank-saved',JSON.stringify(v))}catch{}}};
 let T=0;
 /* Puts the anonymous numbers into each exam. If this phone already saved an entry, that entry is taken out so nobody is ranked against themselves. */
 function pour(L){if(!L||!L.e||!(L.t>T))return;T=L.t;const mine=MINE.get();X.forEach(e=>{const q=L.e[e.id]||{m:[],a:[],sm:[],sa:[],shl:[]},me=mine[e.id],cut=(a,f)=>{const i=a.findIndex(f);if(i>=0)a.splice(i,1)};e.m=q.m.slice();e.a=q.a.slice();e.shl=q.shl;
   if(me&&me.t<L.t){if(me.m!=null)cut(e.m,x=>x[0]===me.m);if(me.att!=null)cut(e.a,x=>x[0]===me.att&&x[3]===me.est)}
   e.sec.forEach((c,i)=>{c.sm=(q.sm[i]||[]).length>=30?q.sm[i]:[];c.sa=(q.sa[i]||[]).length>=30?q.sa[i]:[]})});
  (L.cut||[]).forEach(c=>{const e=X.find(x=>x.id===c.id);if(!e)return;let w=e.cut.find(x=>x.y===c.y);if(!w){w={y:c.y};e.cut.push(w);e.cut.sort((a,b)=>b.y-a.y)}Object.assign(w,c.c);if(c.said)e.said=c.said;if(c.y===yr(e))e.out=1})}
-fetch('rank-data.json').then(r=>r.json()).then(({conf,live})=>{const today=new Date().toISOString().slice(0,10),P=new URLSearchParams(location.search);X=conf.filter(e=>!e.from||e.from<=today||P.get('exam')===SLUG(e));const d=X;pour(live);['Bank','Insurance','SSC','TNPSC'].forEach(g=>{const o=el('optgroup');o.label=g;d.filter(e=>e.g===g).forEach(e=>o.append(new Option(full(e),e.id)));if(o.children.length)$('ex').append(o)});const s=LS.get(),ask=d.find(e=>SLUG(e)===P.get('exam'));if(ask&&ask.id!==s.ex){s.ex=ask.id;delete s.v;delete s.mk;delete s.md;delete s.sh}
+/* A personal link opens one student's picture: #c=name~category~shift~sections~total~attempts~expected. The part after # is not sent to any server. */
+function gift(d,slug){const h=location.hash;if(!h.startsWith('#c='))return;try{const a=decodeURIComponent(h.slice(3)).split('~'),e=d.find(x=>SLUG(x)===slug),q=JSON.parse(a[3]),n=x=>x===''||x==null?null:+x,v={},mk=n(a[4]);if(!e||!Array.isArray(q)||q.length!==e.sec.length)return;
+  let t=0;q.forEach((x,i)=>{if(mk!=null){if(x!=null)v['s'+i]=x}else{v['t'+i]=x[0];v['w'+i]=x[1];const u=e.sec[i].m/e.sec[i].q;t+=(x[0]-x[1])*u-x[1]*u*(e.neg??.25)}});if(mk==null&&e.extra)v.xt=Math.max(0,r2(n(a[6])-t));
+  const k=e.sh.findIndex(x=>x.l===a[2]);GIFT={ex:e.id,me:mk!=null?{t:1,m:mk}:{t:1,att:n(a[5]),est:n(a[6])}};return{ex:e.id,nm:a[0].slice(0,26),cat:a[1],sh:k<0?'':String(k),md:mk!=null?'m':'a',mk,v}}catch{}}
+fetch('rank-data.json').then(r=>r.json()).then(({conf,live})=>{const today=new Date().toISOString().slice(0,10),P=new URLSearchParams(location.search);X=conf.filter(e=>!e.from||e.from<=today||P.get('exam')===SLUG(e));const d=X,gv=gift(d,P.get('exam'));pour(live);['Bank','Insurance','SSC','TNPSC'].forEach(g=>{const o=el('optgroup');o.label=g;d.filter(e=>e.g===g).forEach(e=>o.append(new Option(full(e),e.id)));if(o.children.length)$('ex').append(o)});const s=gv||LS.get(),ask=d.find(e=>SLUG(e)===P.get('exam'));if(ask&&ask.id!==s.ex){s.ex=ask.id;delete s.v;delete s.mk;delete s.md;delete s.sh}
  if(LIVE)fetch(API+'?what=predict').then(r=>r.json()).then(L=>{pour(L);if(E){table();build();go(false)}}).catch(()=>{});
- if(d.some(e=>e.id===s.ex))$('ex').value=s.ex;if(s.nm)$('nm').value=s.nm;pick(s)}).catch(()=>$('msg').textContent='The page didn’t load fully. Refresh and try again.');
+ if(d.some(e=>e.id===s.ex))$('ex').value=s.ex;if(s.nm)$('nm').value=s.nm;pick(s);if(GIFT)$('r').scrollIntoView()}).catch(()=>$('msg').textContent='The page didn’t load fully. Refresh and try again.');
 function num(id,max,step,val,label){const n=el('input');n.type='number';n.min=0;n.max=max;n.step=step;n.inputMode=step===1?'numeric':'decimal';n.id=id;n.enterKeyHint='next';n.setAttribute('aria-label',label);if(val!=null)n.value=val;return n}
 const tr=(...c)=>{const r=el('tr');c.forEach(x=>{if(!(x instanceof Element&&/^T[DH]$/.test(x.tagName))){const d=el('td');d.append(x);x=d}r.append(x)});return r};
 function hints(){const h=shift();document.querySelectorAll('#att .hint').forEach((p,i)=>p.textContent=h?'Good: '+h.s[i][0]+' to '+h.s[i][1]+'. '+h.s[i][2]:E.sec[i].q+' questions')}
@@ -284,7 +290,7 @@ $('f').addEventListener('focusin',e=>{if(e.target.type==='number')e.target.selec
 let lw=0;new ResizeObserver(()=>{const w=$('fd').clientWidth;if(w&&w!==lw){lw=w;build()}}).observe($('fd'));
 
 let D0=null;
-function saveBox(d){D0=d;const b=$('sf');b.classList.toggle('hide',!LIVE);if(!LIVE)return;const me=MINE.get()[E.id],m=d.att==null,same=me&&(m?me.m===d.tot:me.att===d.att&&me.est===d.tot)&&me.cat===$('cat').value&&me.sh===$('shf').value;b.classList.toggle('done',!!same);
+function saveBox(d){D0=d;const b=$('sf');b.classList.toggle('hide',!LIVE);if(!LIVE)return;const me=MINE.get()[E.id],m=d.att==null,same=me&&(m?me.m===d.tot:me.att===d.att&&me.est===d.tot)&&me.cat===$('cat').value&&me.sh===$('shf').value;b.classList.toggle('done',!!same);if(GIFT)b.classList.add('hide');const pc=$('pic');pc.classList.toggle('hide',!(same||GIFT)||!CARD||CARD.anon);clearTimeout(PT);if(!pc.classList.contains('hide'))PT=setTimeout(async()=>{try{await document.fonts.ready;paint().toBlob(x=>{if(PU)URL.revokeObjectURL(PU);$('pim').src=PU=URL.createObjectURL(x)},'image/png')}catch{pc.classList.add('hide')}},250);
  $('sfh').textContent=same?'You are in the live ranking':m?'Add your marks to the ranking':'Join the live ranking';
  $('sfp').textContent=same?'Come back any time. Your rank changes as more students save. When marks are out, enter them here and see how close your guess was.':'Save your entry and it counts in the rank for everyone from then on. The more students save, the more exact your rank gets.';
  $('sb').textContent=me?'Update my entry':'Save my entry';if(!$('ph').value)try{$('ph').value=localStorage.getItem('ase-ph')||''}catch{}}
@@ -295,7 +301,7 @@ $('sf').onsubmit=async e=>{e.preventDefault();const m=$('sm2'),b=$('sb'),nm=$('n
  const secs=E.sec.map((c,i)=>{const q=d.S.find(s=>s.i===i);return mk?(q?q.m:null):[q.a,q.w]}),xt=E.extra&&!mk?+($('xt').value||0):0;
  try{const r=await(await fetch(API,{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify({type:'predict',exam:x.id,name:nm,phone:ph,cat:$('cat').value,state:$('sta').value,shift:sh&&sh.value!==''?sh.textContent:'',mode:mk?'m':'a',total:mk?d.tot:undefined,secs,extra:xt,ref:window.REF||''})})).json();
   if(!r.ok)throw r.err||1;const all=MINE.get(),o=all[x.id]||{};Object.assign(o,{t:Date.now(),cat:$('cat').value,sh:$('shf').value},mk?{m:d.tot}:{att:d.att,est:d.tot});if(mk&&o.est==null&&r.before!=null)o.est=r.before;all[x.id]=o;MINE.set(all);try{localStorage.setItem('ase-ph',ph)}catch{}
-  b.disabled=false;if(E===x)go(false)}
+  b.disabled=false;if(E===x){go(false);if(innerWidth<=900)$('pic').scrollIntoView({block:'start'})}}
  catch(z){b.disabled=false;b.textContent=was;m.textContent=z==='limit'?'This number has saved too many times today. Try again tomorrow.':z==='missing'||z==='marks'||z==='attempts'?'Check your number and your entries once, then save again.':'Not saved. Check your internet and press the button again.'}};
 const say1=()=>{const c=CARD;return[c.sub+': my '+(D0&&D0.att!=null?'expected ':'')+'score is '+c.sc+' '+c.of+'. '+c.h+'.',c.ranks[0]?c.ranks[0][1]+' '+c.ranks[0][0]+'.':'','Check yours free: '+linkOf(E)].filter(Boolean).join('\n')};
 $('wa').onclick=async()=>{const t=say1();try{await document.fonts.ready;const b=await new Promise(r=>paint().toBlob(r,'image/png')),f=new File([b],'rank-card.png',{type:'image/png'});if(navigator.canShare&&navigator.canShare({files:[f]})&&matchMedia('(pointer:coarse)').matches){await navigator.share({files:[f],text:t});return}}catch(e){if(e&&e.name==='AbortError')return}window.open('https://wa.me/?text='+encodeURIComponent(t),'_blank','noopener')};
@@ -313,7 +319,7 @@ function paint(){const c=CARD,W=1080,P=64,k=document.createElement('canvas'),g=k
   F(400,27);g.fillStyle='#d3def2';g.textAlign='center';g.fillText(G.byM?(G.by==='e'?'Expected marks out of ':'Marks out of ')+E.max:'Questions attempted'+(G.ga?'. White line: good attempts, '+G.ga[0]+' to '+G.ga[1]:''),W/2,y-16);g.textAlign='left';y+=52}else y+=60;
  c.ranks.forEach((r,i)=>{const x=P+i*(W-2*P)/c.ranks.length;F(800,42);g.fillStyle='#fff';g.fillText(r[1],x,y);F(400,26);g.fillStyle='#d3def2';const y0=y;y+=36;wrap(r[0].replace(/, by (attempts|expected score)$/,''),x,(W-2*P)/c.ranks.length-24,32);y=y0});if(c.ranks.length)y+=102;if(c.ga){F(400,30);g.fillStyle='#fff';y+=14;wrap(c.ga,P,W-2*P,40)}y+=46;
  c.secs.forEach(q=>{g.fillStyle='#3a5a92';g.fillRect(P,y-44,W-2*P,2);F(600,34);g.fillStyle='#fff';g.fillText(q[0],P,y);F(800,36);g.textAlign='right';g.fillText(q[1],W-P,y);g.textAlign='left';y+=18;g.fillStyle='#3a5a92';g.fillRect(P,y,W-2*P,10);g.fillStyle='#a9c6f7';g.fillRect(P,y,(W-2*P)*q[2]/100,10);y+=44;F(400,28);g.fillStyle='#d3def2';wrap(q[3],P,W-2*P,36);y+=44});
- F(400,26);g.fillStyle='#d3def2';wrap(c.foot,P,W-2*P,34);y+=20;const o=document.createElement('canvas');o.width=W;o.height=y;o.getContext('2d').drawImage(k,0,0);return o}
+ F(400,26);g.fillStyle='#d3def2';wrap(c.foot,P,W-2*P,34);y+=14;F(700,30);g.fillStyle='#f5b800';g.fillText('Check yours free: mentorship.abithsirenglish.com/rank.html',P,y);y+=54;const o=document.createElement('canvas');o.width=W;o.height=y;o.getContext('2d').drawImage(k,0,0);return o}
 $('img').onclick=async()=>{const m=$('cs2');try{await document.fonts.ready;const b=await new Promise(r=>paint().toBlob(r,'image/png')),n='rank-card.png';if(window.claude&&claude.use){const d=await claude.use('downloads');if(!d)throw 0;await d.save({filename:n,data:b})}else{const a=el('a');a.href=URL.createObjectURL(b);a.download=n;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),9e3)}m.textContent='Saved.'}catch(e){m.textContent=e&&e.code==='declined'?'':'Saving is not allowed here. Take a screenshot.'}};
 }
 </script>
