@@ -170,6 +170,43 @@ main{max-width:1040px}
 #start .card{border-radius:8px}
 #look{background:#0b2a5b;color:#fff;border:0}#look h2{color:#fff}#look label{color:#c9d4ea}#look .ghost{border-color:#f5b800;color:#f5b800}#look #lm{color:#ffe08a}
 .exm{border-radius:6px}#start .sec{border-radius:6px}
+/* ---------- the crisp result: verdict, three actions, one line an exam ---------- */
+.hero .vl{font:600 clamp(17px,2.6vw,21px)/1.4 Inter,sans-serif;color:#fff;margin:0;max-width:60ch}
+.td{display:grid;gap:0;grid-template-columns:repeat(auto-fit,minmax(min(100%,270px),1fr));border-top:2px solid var(--ink)}
+.ti{display:grid;grid-template-columns:auto minmax(0,1fr);gap:14px;padding:16px 18px 16px 0;border-bottom:1px solid var(--line);align-items:start}
+.ti .g{font:800 34px/1 Poppins,sans-serif;color:#1f8a55;min-width:84px}.ti .g small{display:block;font:500 12.5px Inter,sans-serif;color:var(--mute);margin-top:4px}
+.ti>div{min-width:0}.ti b{font-size:15.5px;overflow-wrap:anywhere}.ti p{margin:4px 0 0;font-size:14px;color:var(--mute)}
+table.sb{width:100%;border-collapse:collapse;min-width:0}
+table.sb th{text-align:left;padding:0 10px 8px 0;border-bottom:2px solid var(--ink);vertical-align:bottom;white-space:normal!important}
+table.sb td{padding:11px 10px 11px 0;border-bottom:1px solid var(--line);vertical-align:middle;font-size:14.5px;white-space:normal!important}
+table.sb td:first-child{min-width:128px}
+table.sb small{font-size:12.5px;color:var(--mute);font-weight:500}table.sb small.blk{display:block;margin-top:1px}table.sb small.up{color:#1f8a55}table.sb small.down{color:#c8352c}
+.sc{display:grid;grid-template-columns:minmax(90px,1fr) auto;gap:10px;align-items:center;min-width:190px}.sc .trk{height:16px}.sc .trk>b{top:-5px;bottom:-5px;width:2.5px;margin-left:-1px;background:var(--ink)}
+.sc span{white-space:nowrap;min-width:74px;text-align:right}
+.cmp{position:relative;height:16px;min-width:150px;margin:2px 6px 4px;border-bottom:2px solid var(--line)}
+.cmp>i{position:absolute;bottom:-2px;width:2px;height:12px;margin-left:-1px}.cmp>i.av,.cd.av{background:#7b8aa6}.cmp>i.tp,.cd.tp{background:#0b2a5b}
+.cmp>u{position:absolute;bottom:-7px;width:13px;height:13px;margin-left:-6.5px;border-radius:50%;background:var(--gold);border:2px solid var(--card)}
+.key i.cd{width:3px;height:13px;border-radius:0}.key i.cd.me{width:11px;height:11px;border-radius:50%;background:var(--gold)}
+table.sb td[id^=rc] b{font:800 20px/1 Poppins,sans-serif}
+.mb{display:grid;grid-template-columns:minmax(50px,1fr) auto;gap:8px;align-items:center;min-width:110px}.mb .trk{height:10px}.mb span{font-size:13.5px;min-width:36px;text-align:right}
+.duo{display:grid;grid-template-columns:1fr;border-top:1px solid var(--ink)}.duo>.card{border:0;border-radius:0;background:none;padding:26px 28px;min-width:0}.duo>.card>h2{font-size:20px;margin:0 0 6px}
+@media(min-width:900px){.duo{grid-template-columns:1fr 1fr}.duo>.card+.card{border-left:1px solid var(--line)}}
+@media(max-width:899px){.duo>.card+.card{border-top:1px solid var(--line)}}
+.duo .cr{grid-template-columns:minmax(90px,150px) 1fr minmax(44px,auto)}
+#result .duo .mw{overflow:visible;padding-right:0}#result .duo svg.map{min-width:0;width:100%;height:auto;display:block}
+details.lg{margin-top:8px;font-size:13.5px}details.lg summary{cursor:pointer;color:var(--mute);font-weight:600}
+#result>.card.more{padding-top:8px;padding-bottom:8px}#result>.card.more>details.xd>summary{font-size:16px}#result>.card.more details.xd details.xd>summary{font-size:15px}
+.cmp,.cmp>i,.cmp>u,.key i.cd{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+@media(max-width:700px){.duo>.card{padding:22px 16px}.ti .g{font-size:28px;min-width:70px}
+ table.sb thead{display:none}table.sb,table.sb tbody{display:block}
+ table.sb tr{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px 12px;padding:14px 0;border-bottom:1px solid var(--line)}
+ table.sb.sj tr{grid-template-columns:repeat(2,minmax(0,1fr))}.sc,.cmp,.mb{min-width:0}.cmp{margin-left:6px;margin-right:6px}
+ table.sb td{display:block;border:0;padding:0}table.sb td[colspan]{grid-column:1/-1}table.sb td[data-l="Compared"]{order:2}
+ table.sb td:first-child,table.sb td[data-l="Score"],table.sb td[data-l="Share of marks"],table.sb td[data-l="Compared"]{grid-column:1/-1}
+ table.sb td:not(:first-child)::before{content:attr(data-l);display:block;font-size:12px;color:var(--mute);margin-bottom:2px}
+ table.sb td:first-child b{font-size:16px}}
+@media print{.duo>.card{padding:14px 0}.duo{grid-template-columns:1fr 1fr;gap:0 18px}#result details.xd:not([open]){display:none}#result>.card.more:not(:has(details[open])){display:none}
+ .ti,table.sb tr,.duo>.card,table.sj{break-inside:avoid}table.sb td,table.sb th{padding:6px 7px 6px 0;font-size:11.5px}table.sb small{font-size:10.5px}table.sb td:first-child{min-width:84px}.sc{min-width:104px;grid-template-columns:minmax(48px,1fr) auto;gap:6px}.sc span{min-width:0}.cmp{min-width:84px}.mb{min-width:64px;gap:4px}.mb span{min-width:0;font-size:11px}#result .tw{overflow:visible}table.sb td[id^=rc] b{font-size:15px}.td{grid-template-columns:repeat(3,1fr)}.ti{padding-right:10px;gap:8px}.ti .g{min-width:0}.ti b{font-size:12.5px}.ti p{font-size:11.5px}.hero .kpi .v{font-size:24px}.ti .g{font-size:26px}details.lg{display:none}}
 @media print{#result.grid{border:0}#result>.card{padding:16px 0}#result>.card.hero{padding:18px}}
 </style>
 <script src="ref.js"></script>
@@ -285,7 +322,9 @@ function analyse(d){
  const at=secs.filter(s=>s.att!=null);
  A.att=at.reduce((a,s)=>a+s.att,0);A.q=at.reduce((a,s)=>a+s.q,0);A.correct=at.reduce((a,s)=>a+s.c,0);A.wrong=at.reduce((a,s)=>a+s.w,0);A.lost=r2(at.reduce((a,s)=>a+s.lost,0));
  A.acc=A.att?A.correct/A.att:null;
- A.gap=d.cut!=null?r2(A.total-d.cut):null;
+ /* a cut-off typed on another scale (17.25 against marks out of 100) cannot be compared, so no gap is drawn from it */
+ if(A.cut!=null&&A.cut<A.max*.25&&A.total-A.cut>A.max*.4){A.cutOdd=A.cut;A.cut=null}
+ A.gap=A.cut!=null?r2(A.total-A.cut):null;
  A.missed=secs.filter(s=>s.short>0);
  A.off=secs.filter(s=>s.off);
  /* zone: distance from the student's own cut-off */
@@ -671,19 +710,20 @@ $('lb').addEventListener('click',()=>{
 function ranks(R,Y){
  Y.list.forEach((x,i)=>{
   const el=$('rk'+i),cell=$('rc'+i),r=R&&R.filter(o=>String(o.exam).toLowerCase().replace(/\s+/g,' ')===x.exam.toLowerCase().replace(/\s+/g,' '))[0];
-  if(!el)return;
-  if(x.status==='Yet to write'){if(cell)cell.textContent='–';return}
-  if(!R){el.innerHTML='<p class="muted" style="margin:0;font-size:14px">Your rank could not be loaded just now. The analysis is complete. Open this page again later to see your rank.</p>';if(cell)cell.textContent='–';return}
-  const meter=(v)=>`<div class="trk" role="img" aria-label="rank ${v.pos} of ${v.n}"><i class="fn" style="width:${wd(v.n>1?(v.n-v.pos)/(v.n-1):1)}"></i><u style="left:${wd(v.n>1?(v.n-v.pos)/(v.n-1):1)}"></u></div>`;
-  if(marked(x)&&r&&r.marks){const M=r.marks,A=x.A,ahead=v=>v.n>1?Math.round((v.n-v.pos)/(v.n-1)*100):100;
-   el.innerHTML=`<div class="rank" style="display:block"><div class="big">${M.lvl.pos} <small>of ${M.lvl.n} at ${esc(Y.level.toLowerCase())} level</small></div>${meter(M.lvl)}<div class="muted" style="font-size:13px">Ahead of ${ahead(M.lvl)}% at your level · top ${r2(M.lvl.top*A.max/100)} · average ${r2(M.lvl.avg*A.max/100)} · you ${A.total}</div>
-   <div style="margin-top:12px;font-weight:600">${M.all.pos} <small class="muted" style="font-weight:500">of ${M.all.n} among everyone</small></div>${meter(M.all)}<div class="muted" style="font-size:13px">Top ${r2(M.all.top*A.max/100)} · average ${r2(M.all.avg*A.max/100)}</div></div>`;
-   if(cell)cell.textContent=`${M.lvl.pos} of ${M.lvl.n}`;
+  if(!el||!cell)return;
+  const none=t=>{el.innerHTML=`<span class="muted">${t}</span>`;cell.innerHTML='–'};
+  if(x.status==='Yet to write')return none('After you write it');
+  if(!R)return none('Could not load just now');
+  if(marked(x)&&r&&r.marks){const M=r.marks,A=x.A,L=M.lvl.n>=5?M.lvl:M.all,who=M.lvl.n>=5?Y.level.toLowerCase()+' level':'everyone',p=v=>wd(v/100);
+   if(M.all.n<5){el.innerHTML=`<span class="muted">Only ${M.all.n} entered this exam so far</span>`;cell.innerHTML='<span class="muted">Too few to rank</span>';return}
+   const ahead=L.n>1?Math.round((L.n-L.pos)/(L.n-1)*100):100;
+   el.innerHTML=`<div class="cmp" role="img" aria-label="You ${A.total}, average ${r1(L.avg*A.max/100)}, top ${r1(L.top*A.max/100)}"><i class="av" style="left:${p(L.avg)}"></i><i class="tp" style="left:${p(L.top)}"></i><u style="left:${wd(A.pct)}"></u></div><small>Average ${r1(L.avg*A.max/100)} · top ${r1(L.top*A.max/100)}</small>`;
+   cell.innerHTML=`<b>${L.pos}</b> <small>of ${L.n}</small><small class="blk">ahead of ${ahead}% · ${esc(who)}</small>`;
   }else if(x.status==='Marks not released'&&r&&r.att){const T=r.att;
-   el.innerHTML=`<p style="margin:0;font-size:14px">Your ${x.A.att} attempts stand <b>${T.lvl.pos} of ${T.lvl.n}</b> at your level and ${T.all.pos} of ${T.all.n} among everyone who entered this exam. The average at your level is ${r1(T.lvl.avg)} attempts and the highest is ${T.lvl.top}.</p>${meter(T.lvl)}<p class="muted" style="font-size:13px;margin:4px 0 0">This compares attempts only. Marks decide the rank, and they depend on accuracy.</p>`;
-   if(cell)cell.textContent='After marks';
-  }else if(marked(x)){el.innerHTML='<p class="muted" style="margin:0;font-size:14px">Your rank could not be loaded just now. Open this page again later.</p>';if(cell)cell.textContent='–'
-  }else{el.innerHTML='<p class="muted" style="margin:0;font-size:14px">Enter attempts in every section to see where your attempts stand.</p>';if(cell)cell.textContent='After marks'}
+   if(T.all.n<5){el.innerHTML=`<span class="muted">Only ${T.all.n} entered this exam so far</span>`;cell.innerHTML='<span class="muted">Too few to rank</span>';return}
+   el.innerHTML=`<span class="muted">Average ${r1(T.lvl.avg)} attempts · highest ${T.lvl.top}</span>`;cell.innerHTML=`<b>${T.lvl.pos}</b> <small>of ${T.lvl.n}</small><small class="blk">on attempts only</small>`;
+  }else if(marked(x))none('Could not load just now');
+  else none('After the marks come');
  });
 }
 
@@ -782,45 +822,81 @@ function examHtml(x,i){
  }else{sum='Yet to write';body=`<p style="margin:0">Registered. On the day of the exam, note your attempts in each section as soon as you come out, and enter them here the same day.</p>`}
  return `<details class="xd"${i===0?' open':''}><summary><span>${esc(x.exam)}</span><small>${esc(sum)}</small></summary><div>${body}</div></details>`;
 }
+/* one line that says where the year stands */
+function headline(Y){
+ if(!Y.marked.length)return 'Your marks are not in yet. Add them when the scorecard comes and the analysis opens here.';
+ const N=yearNumbers(Y),c=`You cleared ${N.cleared} of the ${N.out} ${ex1(N.out)} with marks out.`;let k;
+ if(Y.preC>0&&Y.preF===0&&Y.mnF>0&&Y.mnC===0)k='Prelims is working. Mains is where you are losing.';
+ else if(Y.preF>=2&&Y.preC===0)k='Clearing one Prelims comes before anything else.';
+ else if(Y.weak.length){const K=Y.weak[0];k=`${K.label==='Other sections'?K.worst.s.name:K.label} is pulling you down: ${pc(K.pct)} of its marks.`}
+ else if(N.lost>=10)k=`Wrong answers cost you ${N.lost} marks this year.`;
+ else k='No area is weak. Your gain is in more attempts.';
+ return c+' '+k}
+/* the three things to do first, each with a number on it */
+function todo(Y,F){
+ const T=[],seen=new Set();
+ F.forEach(f=>{if(T.length>=2||seen.has(f.s.kind))return;seen.add(f.s.kind);
+  T.push({g:'+'+f.gain,u:'marks',h:`${f.exam}: ${f.s.name}`,x:f.how==='acc'?`Raise accuracy from ${Math.round(f.s.acc*100)}% to 90% at the same ${f.s.att} attempts.`:`Attempt ${Math.min(f.s.q,f.s.att+5)-f.s.att} more at your ${Math.round(f.s.acc*100)}% accuracy.`})});
+ if(!F.length)Y.weak.slice(0,2).forEach(K=>{const s=K.worst.s,need=r1(Math.max(0,s.max*.6-s.marks));
+  T.push({g:need>0?'+'+need:pc(s.pct),u:need>0?'marks':'of marks',h:`${K.worst.exam}: ${s.name}`,x:`You scored ${s.marks} of ${s.max}. Take it to ${r1(s.max*.6)}, which is 60% of the section.`})});
+ const miss=Y.marked.filter(x=>x.status!=='Cleared'&&x.A.gap!=null&&x.A.gap<0).sort((a,b)=>b.A.gap-a.A.gap)[0];
+ if(miss){const A=miss.A;T.push({g:'+'+r2(5-A.gap),u:'marks',h:`${miss.exam}: clear the cut-off`,x:`You were ${mk(r2(-A.gap))} short of ${A.cut}. Aim for ${r2(A.cut+5)}, the cut-off plus a 5-mark margin.`})}
+ if(!F.length&&Y.marked.length)T.push({g:'Next',u:'',h:'Add your attempts',x:'You typed marks only. Add the questions you attempted in each section, and your accuracy and the marks lost to wrong answers are worked out.'});
+ if(!Y.marked.length){const lo=[];Y.wait.forEach(x=>x.A.secs.forEach(s=>{if(s.att!=null&&s.rate<.6&&s.kind!=='Computer')lo.push({x,s})}));
+  lo.sort((a,b)=>a.s.rate-b.s.rate).slice(0,2).forEach(o=>T.push({g:pc(o.s.rate),u:'attempted',h:`${o.x.exam}: ${o.s.name}`,x:`You attempted ${o.s.att} of ${o.s.q}. Attempts this low cap the score. Take one timed sectional test a day and add five attempts.`}));
+  if(Y.wait.length)T.push({g:'Next',u:'',h:'Add your marks',x:'When the scorecard comes, add the marks here. Your accuracy, the marks you lost and your rank on marks open then.'});
+  else if(Y.next.length)T.push({g:'Next',u:'',h:'Enter your attempts on exam day',x:'Write down your attempts in each section as soon as you come out, and enter them here the same day.'})}
+ if(!T.length&&Y.strong.length)T.push({g:pc(Y.strong[0].pct),u:'of marks',h:Y.strong[0].label,x:'Your strong area. Keep it warm with one sectional test every three days.'});
+ return T.slice(0,3)}
+/* every exam on one line: score against the cut-off, accuracy, and the comparison the server fills in */
+function board(Y,hasAtt){
+ return `<div class="tw"><table class="sb"><thead><tr><th>Exam</th><th>Your score and the cut-off</th><th>Cut-off gap</th>${hasAtt?'<th>Accuracy</th>':''}<th>You, the average and the topper</th><th>Rank</th></tr></thead><tbody>${Y.list.map((x,i)=>{const A=x.A,m=marked(x);
+  if(!m)return `<tr><td data-l="Exam"><b>${esc(x.exam)}</b></td><td data-l="Score" colspan="${hasAtt?3:2}" class="muted">${x.status==='Yet to write'?'Yet to write':'Marks awaited'+(A&&A.hasAtt?` · ${A.att} attempts of ${A.q}`:'')}</td><td data-l="Compared" id="rk${i}" class="muted">…</td><td data-l="Rank" id="rc${i}">…</td></tr>`;
+  const g=A.gap,ok=g!=null&&g>=0&&!A.missed.length,c=A.cut==null?'fn':ok?'fg':g>=0?'fw':'fb';
+  return `<tr><td data-l="Exam"><b>${esc(x.exam)}</b><small class="blk">${esc(x.status)}</small></td>
+  <td data-l="Score"><div class="sc"><div class="trk" role="img" aria-label="${A.total} of ${A.max}${A.cut!=null?', cut-off '+A.cut:''}"><i class="${c}" style="width:${wd(A.pct)}"></i>${A.cut!=null?`<b style="left:${wd(A.cut/A.max)}"></b>`:''}</div><span><b>${A.total}</b> <small>/ ${A.max}</small></span></div></td>
+  <td data-l="Cut-off gap">${g!=null?`<b class="${ok?'up':'down'}">${g>=0?'+':''}${g}</b>${A.missed.length?'<small class="blk down">sectional missed</small>':`<small class="blk">cut-off ${A.cut}</small>`}`:A.cutOdd!=null?`–<small class="blk">cut-off ${A.cutOdd} is on another scale</small>`:'–<small class="blk">not entered</small>'}</td>
+  ${hasAtt?`<td data-l="Accuracy">${A.acc!=null?`<b>${pc(A.acc)}</b><small class="blk">${A.att} of ${A.q} attempted</small>`:'–'}</td>`:''}
+  <td data-l="Compared" id="rk${i}" class="muted">…</td><td data-l="Rank" id="rc${i}">…</td></tr>`}).join('')}</tbody></table></div>
+ <div class="key"><span><s></s>Cut-off</span><span><i class="fg"></i>Above it</span><span><i class="fb"></i>Short of it</span><span><i class="cd av"></i>Average</span><span><i class="cd tp"></i>Topper</span><span><i class="cd me"></i>You</span></div>`}
+/* every subject on one line, Prelims beside Mains */
+function subjects(Y,hasAtt){
+ const st=(K,s)=>{const it=K.it.filter(i=>Y.marked.find(x=>x.exam===i.exam).stage===s);return it.length?it.reduce((a,i)=>a+i.s.marks,0)/it.reduce((a,i)=>a+i.s.max,0):null};
+ const mini=(v,f)=>v==null?'<span class="muted">–</span>':`<div class="mb"><div class="trk"><i class="${f}" style="width:${wd(v)}"></i></div><span>${pc(v)}</span></div>`;
+ return `<div class="tw"><table class="sb sj"><thead><tr><th>Subject</th><th>Share of marks you got</th><th>Prelims</th><th>Mains</th>${hasAtt?'<th>Accuracy</th><th>Attempted</th><th>Lost to wrong answers</th>':''}</tr></thead><tbody>${Y.kinds.map(K=>{
+  const at=K.it.filter(i=>i.s.att),att=at.reduce((a,i)=>a+i.s.att,0),q=at.reduce((a,i)=>a+i.s.q,0),lost=r2(at.reduce((a,i)=>a+i.s.lost,0)),f=K.st==='strong'?'fg':K.st==='weak'?'fb':'fw';
+  return `<tr><td data-l="Subject"><b>${esc(K.label)}</b><small class="blk ${K.st==='strong'?'up':K.st==='weak'?'down':''}">${K.st==='strong'?'Strong':K.st==='weak'?'Weak':'In between'} · ${K.n} ${ex1(K.n)}</small></td>
+  <td data-l="Share of marks"><div class="sc"><div class="trk"><i class="${f}" style="width:${wd(K.pct)}"></i></div><span><b>${pc(K.pct)}</b></span></div></td>
+  <td data-l="Prelims">${mini(st(K,'Prelims'),'fn')}</td><td data-l="Mains">${mini(st(K,'Mains'),'fy')}</td>
+  ${hasAtt?`<td data-l="Accuracy">${K.acc!=null?`<b>${pc(K.acc)}</b>`:'–'}</td><td data-l="Attempted">${q?pc(att/q):'–'}</td><td data-l="Lost">${q?`<b class="${lost?'down':''}">${lost?'−'+lost:0}</b>`:'–'}</td>`:''}</tr>`}).join('')}</tbody></table></div>`}
 function show(Y,who){
- const rows=Y.list.map((x,i)=>{const A=x.A,m=marked(x);
-  return `<tr><td><b>${esc(x.exam)}</b></td><td>${m?`${A.total} / ${A.max}`:x.status==='Yet to write'?'Yet to write':'Marks awaited'+(A&&A.hasAtt?` · ${A.att} attempts`:'')}</td><td>${m&&A.gap!=null?`<span class="${A.gap>=0&&!A.missed.length?'up':'down'}">${A.gap>=0?'+':''}${A.gap}</span>`:'–'}${m&&A.missed.length?'<br><span class="down" style="font-size:12.5px">sectional missed</span>':''}</td><td>${m&&A.acc!=null?pc(A.acc):'–'}</td><td id="rc${i}">…</td></tr>`}).join('');
  const R=Y.rec,p=R?(P.find(x=>x.name===R.p)||{}):{},open=p.status==='Open'&&p.plan;
  const msg=`Hi Sir, I analysed my 2026 exams on the scorecard page. ${Y.marked.map(x=>`${x.exam} ${x.A.total}/${x.A.max}`).join(', ')||'Marks awaited'}. Mains written before 2026: ${Y.mains}.`+(Y.weak.length?` Weak area: ${Y.weak[0].label}.`:'')+(R?` I want to know about the ${R.p}.`:'');
- const none='<p class="muted" style="margin:0">This is worked out from marks. Add the marks of at least one exam to see it.</p>';
- const N=yearNumbers(Y),F=Y.marked.length?fixes(Y.marked):[],T=Y.marked.length?stages(Y):[],MAP=Y.marked.length?mapChart(Y):'',LOST=Y.marked.length?lostChart(Y):'',WENT=Y.marked.length?wentAll(Y):'';
+ const N=yearNumbers(Y),has=Y.marked.length>0,F=has?fixes(Y.marked):[],MAP=has?mapChart(Y):'',WENT=has?wentAll(Y):'',hasAtt=N.acc!=null,TD=todo(Y,F);
  const kp=(k,v,d)=>`<div class="card kpi"><div class="k">${k}</div><div class="v">${v}</div><div class="d">${d}</div></div>`;
  $('result').innerHTML=`
- <div class="card hero"><p class="meta">2026 exams · ${esc(who.state)} · ${esc(who.cat)}</p>
+ <div class="card hero"><p class="meta">2026 exams · ${esc(who.state)} · ${esc(who.cat)} · ${esc(Y.level)} level</p>
  <h1>${esc(who.name)}, your 2026 in ${Y.list.length} ${ex1(Y.list.length)}</h1>
- <p style="margin:0"><span class="chip">${esc(Y.level)} level: ${esc(levelNote(Y.mains))}</span></p>
- ${Y.marked.length?`<h2>Your score against the cut-off</h2>${cutChart(Y)}<div class="grid kp5">${kp('Stages cleared',`${N.cleared} <small>of ${N.out}</small>`,'Exams with marks out')}${kp('Accuracy',N.acc!=null?pc(N.acc):'–',N.acc!=null?'Across every section you entered':'Attempts not entered')}${kp('Questions attempted',N.rate!=null?pc(N.rate):'–',N.rate!=null?'Of the questions in those sections':'Attempts not entered')}${kp('Lost to wrong answers',`<span class="${N.lost?'down':''}">${N.lost}</span>`,'Marks cut as penalty this year')}</div>`:''}</div>
- <div class="card"><h2>Your ranks</h2><div class="rt">${Y.list.map((x,i)=>`<div class="box"><h3>${esc(x.exam)}</h3><div id="rk${i}"><p class="muted" style="margin:0;font-size:14px">${x.status==='Yet to write'?'A rank appears after you write the exam and add your marks.':'Working out your rank…'}</p></div></div>`).join('')}</div>
- <p class="muted" style="font-size:13.5px;margin:12px 0 0">Ranks are by total marks in each exam, among students who typed in their own scorecards.</p></div>
- <div class="card"><h2>Strong and weak areas</h2>${!Y.marked.length?none:!Y.kinds.length?'<p class="muted" style="margin:0">You entered only your totals, so strong and weak areas cannot be worked out. Add section-wise marks for at least one exam to see them.</p>':`<div class="sw"><div><div class="sub up" style="margin-top:0">Strong areas</div>${Y.strong.length?Y.strong.map(areaCard).join(''):`<p class="muted" style="margin:0 0 10px">No area is strong yet. Your best is ${esc(Y.kinds.slice().sort((a,b)=>b.pct-a.pct)[0].label)}.</p>`}${Y.mid.length?`<div class="sub">In between</div>${Y.mid.map(areaCard).join('')}`:''}</div>
- <div><div class="sub down" style="margin-top:0">Weak areas</div>${Y.weak.length?Y.weak.map(areaCard).join(''):'<p class="muted" style="margin:0">No area is weak on these scorecards. Your gain is in raising every section a little.</p>'}</div></div>
- <p class="muted" style="font-size:13.5px;margin:4px 0 0">The bar is your share of the marks in that subject across the year. Weak: a missed sectional cut-off, too many wrong answers, low attempts or under 45% of the marks. Strong: 85% accuracy on 70% of the questions, or 65% of the marks.</p>`}</div>
- ${MAP?`<div class="card"><h2>Attempts and accuracy, section by section</h2><p class="muted" style="margin:0 0 10px;font-size:14px">Each dot is one section of one exam. Right is more questions attempted, up is more of them correct. The target is the top right.</p><p class="muted swp noprint" style="font-size:13px;margin:0 0 8px">Swipe the chart sideways to see all of it.</p><div class="tw mw">${MAP.replace('</svg>','</svg></div>')}
+ <p class="vl">${esc(headline(Y))}</p>
+ ${has?`<div class="grid kp5">${kp('Exams cleared',`${N.cleared} <small>of ${N.out}</small>`,'With marks out')}${hasAtt?kp('Accuracy',pc(N.acc),'Across every section')+kp('Questions attempted',pc(N.rate),'Of those sections')+kp('Lost to wrong answers',`<span class="${N.lost?'down':''}">${N.lost}</span>`,'Marks cut this year'):kp('Best paper',pc(Math.max(...Y.marked.map(x=>x.A.pct))),'Highest share of marks')+kp('Lowest paper',pc(Math.min(...Y.marked.map(x=>x.A.pct))),'Lowest share of marks')+kp('Accuracy','–','Add attempts to see it')}</div>`:''}</div>
+ ${TD.length?`<div class="card wide"><h2>Do these first</h2><div class="td">${TD.map(t=>`<div class="ti"><div class="g">${esc(t.g)}<small>${esc(t.u)}</small></div><div><b>${esc(t.h)}</b><p>${esc(t.x)}</p></div></div>`).join('')}</div></div>`:''}
+ <div class="card wide"><h2>Every exam at a glance</h2>${board(Y,hasAtt)}
+ <p class="muted" style="font-size:13px;margin:10px 0 0">Ranks are by total marks, among students who typed in their own scorecards for the same exam. They move as more students enter.</p></div>
+ ${has&&Y.kinds.length?`<div class="card wide"><h2>Subject by subject</h2>${subjects(Y,hasAtt)}</div>`:has?'<div class="card wide"><h2>Subject by subject</h2><p class="muted" style="margin:0">You entered only totals. Add section-wise marks for at least one exam to see your strong and weak subjects.</p></div>':''}
+ ${MAP||WENT?`<div class="duo">${MAP?`<div class="card"><h2>Attempts and accuracy</h2><p class="muted" style="margin:0 0 10px;font-size:13.5px">One dot is one section of one exam. The target is the top right.</p><div class="tw mw">${MAP.replace('</svg>','</svg></div>').replace('<ol class="pl">','<details class="lg"><summary>Which dot is which</summary><ol class="pl">').replace('</ol>','</ol></details>')}
  <div class="key">${Object.keys(KCOL).filter(k=>Y.kinds.some(K=>K.k===k)).map(k=>`<span><i style="background:${KCOL[k]};border-radius:50%"></i>${esc(KLABEL[k])}</span>`).join('')}</div></div>`:''}
- ${F.length?`<div class="card"><h2>Where your next marks are</h2><p class="muted" style="margin:0 0 12px;font-size:14px">The sections where the smallest change gives the most marks, largest first.</p>${fixChart(F)}</div>`:''}
- ${T.length?`<div class="card"><h2>Prelims against Mains</h2>${stageTable(T)}</div>`:''}
- ${LOST?`<div class="card"><h2>Marks lost to wrong answers</h2><p class="muted" style="margin:0 0 12px;font-size:14px">The penalty in each section, largest first. These marks come back the day you stop guessing.</p>${LOST}</div>`:''}
- ${WENT?`<div class="card"><h2>Where the marks of each paper went</h2><p class="muted" style="margin:0 0 12px;font-size:14px">Each bar is one full paper. The figure on the right is the share you scored.</p>${WENT}</div>`:''}
- ${Y.marked.length&&Y.kinds.length?`<div class="card wide"><h2>Subject by subject</h2><p class="muted" style="margin:0 0 12px;font-size:14px">Each subject added up across every exam with marks.</p>${kindTable(Y)}</div>
- <div class="card wide"><h2>Every section in one table</h2>${secTable(Y)}</div>`:''}
- <div class="card"><h2>Your year at a glance</h2><div class="tw"><table><thead><tr><th>Exam</th><th>Score</th><th>Against the cut-off</th><th>Accuracy</th><th>Rank at your level</th></tr></thead><tbody>${rows}</tbody></table></div>
- <p class="muted swp noprint" style="font-size:13px;margin:8px 0 0">Swipe the table sideways to see accuracy and rank.</p></div>
- <div class="card"><h2>What the year shows</h2><ul class="pts">${yearVerdict(Y).map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>
- <div class="card"><h2>Your action plan</h2><ol class="pts">${yearPlan(Y).map(x=>`<li><b>${esc(x.h)}.</b> ${esc(x.x)}</li>`).join('')}</ol></div>
- <div class="card"><h2>Exam by exam</h2>${Y.list.map(examHtml).join('')}
- <p class="muted" style="font-size:13.5px;margin:0">Correct and wrong counts are worked back from your marks and attempts: each wrong answer costs a quarter of the question's marks. Scores are normalised across shifts and some sections carry unequal marks, so the counts are close estimates, not exact figures.</p></div>
+ ${WENT?`<div class="card"><h2>Where the marks went</h2><p class="muted" style="margin:0 0 10px;font-size:13.5px">One bar is one full paper. The figure is the share you scored.</p>${WENT.split('<div class="tw"')[0]}</div>`:''}</div>`:''}
+ ${F.length>1?`<div class="card wide"><h2>Where your next marks are</h2>${fixChart(F)}</div>`:''}
+ <div class="card wide more"><details class="xd"><summary><span>What the year shows, and the full plan</span><small>Read the detail</small></summary><div><ul class="pts">${yearVerdict(Y).map(x=>`<li>${esc(x)}</li>`).join('')}</ul><div class="sub">Your action plan</div><ol class="pts">${yearPlan(Y).map(x=>`<li><b>${esc(x.h)}.</b> ${esc(x.x)}</li>`).join('')}</ol></div></details>
+ ${has&&Y.kinds.length?`<details class="xd"><summary><span>Every section in one table</span><small>Marks, attempts and accuracy of each section</small></summary><div>${secTable(Y)}</div></details>`:''}
+ <details class="xd"><summary><span>Exam by exam</span><small>Each paper opened up</small></summary><div>${Y.list.map(examHtml).join('').replace('<details class="xd" open>','<details class="xd">')}
+ <p class="muted" style="font-size:13.5px;margin:0">Correct and wrong counts are worked back from your marks and attempts: each wrong answer costs a quarter of the question's marks. Scores are normalised across shifts and some sections carry unequal marks, so the counts are close estimates, not exact figures.</p></div></details></div>
  ${R?`<div class="card rec"><div class="muted" style="font-weight:600;font-size:14px">The mentorship that fits you</div><h2 style="font-size:22px;margin:6px 0 8px">${esc(R.p)}</h2><p style="margin:0 0 14px">${esc(R.why)}</p>
  <div class="acts">${open?`<a class="btn gold" href="${esc(p.plan)}" target="_blank" rel="noopener">Join now</a>`:''}<a class="btn wa" target="_blank" rel="noopener" href="https://wa.me/916384053889?text=${encodeURIComponent(msg)}">Talk to us on WhatsApp</a><a class="btn ghost" href="${PAGE[R.p]}">See full details</a></div></div>`
  :`<div class="card rec"><h2 style="font-size:22px;margin:0 0 8px">Not sure which mentorship fits you?</h2><p style="margin:0 0 14px">A programme is suggested from your marks. Until they are in, five quick questions will find yours.</p><div class="acts"><a class="btn gold" href="fit.html">Find my programme</a><a class="btn wa" target="_blank" rel="noopener" href="https://wa.me/916384053889?text=${encodeURIComponent(msg)}">Talk to us on WhatsApp</a></div></div>`}
  <div class="acts noprint"><button class="btn ghost" type="button" id="pr">Save or print this analysis</button><button class="btn ghost" type="button" id="again">Add or change an exam</button></div>`;
  $('start').classList.add('hide');$('result').classList.remove('hide');scrollTo(0,0);
- document.querySelectorAll('#result .mw').forEach(m=>{m.scrollLeft=m.scrollWidth});
- $('pr').addEventListener('click',()=>{document.querySelectorAll('details.xd').forEach(d=>d.open=true);print()});
+ $('pr').addEventListener('click',()=>print());
  $('again').addEventListener('click',()=>{$('result').classList.add('hide');$('start').classList.remove('hide');scrollTo(0,0)});
 }
 </script>
