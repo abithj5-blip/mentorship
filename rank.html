@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <title>IBPS, SBI and RRB rank predictor and cut-off 2026 | Abith Sir English</title>
 <meta name="description" content="Free rank predictor for IBPS Clerk Mains, RRB PO Mains, SBI Clerk Mains, SSC CHSL and more. Enter your attempts or marks and see your score, your rank among Tamil Nadu students and your chance against the cut-off.">
+<link rel="preload" href="anek-latin.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="rank-data.json" as="fetch" crossorigin>
 <link rel="canonical" href="https://mentorship.abithsirenglish.com/rank.html">
 <meta property="og:title" content="Will you clear the cut-off? Free rank predictor">
 <meta property="og:description" content="Enter your attempts and get your rank card at once. IBPS, SBI, RRB and SSC exams.">
@@ -71,7 +72,7 @@ fieldset label:has(:checked){background:var(--navy);color:#fff}fieldset label:ha
 .yr>span{line-height:34px}.yr>b{text-align:right;font-weight:600}.yr i{display:block;height:16px;border:1.5px solid var(--bar);width:var(--p)}.yr i.on{background:var(--bar)}
 .yr em{position:absolute;top:-4px;bottom:-4px;left:calc(54px + (100% - 122px)*var(--p));width:3px;margin-left:-1.5px;background:var(--gold)}
 .yk{display:flex;flex-wrap:wrap;gap:2px 18px;margin-top:8px;font-size:16px;color:var(--mute)}.yk i{display:inline-block;width:14px;height:11px;border:1.5px solid var(--bar);margin-right:6px}.yk i.on{background:var(--bar)}.yk i.y{width:3px;height:15px;border:0;background:var(--gold);vertical-align:-2px}
-.se{padding:9px 0}.se div{display:flex;justify-content:space-between;gap:12px;font-weight:600}.se div b{white-space:nowrap}
+.se{padding:9px 0}.se div{display:flex;justify-content:space-between;gap:12px;font-weight:600}.se div b{white-space:nowrap;flex:none}
 .se u{display:block;height:6px;background:var(--tint);margin:5px 0;text-decoration:none}.se u::before{content:"";display:block;height:100%;width:var(--p);background:var(--bar)}.se.bad u::before{background:var(--err)}
 .se small{font-size:16px;color:var(--mute);display:block;line-height:1.3}.se.bad small b{color:var(--err)}
 .btn{display:inline-flex;align-items:center;min-height:48px;padding:6px 18px;border:1.5px solid var(--bar);border-radius:3px;font-weight:600;text-decoration:none;margin-top:10px}#gl p{font-weight:600}
@@ -87,12 +88,40 @@ fieldset label:has(:checked){background:var(--navy);color:#fff}fieldset label:ha
 @media(max-width:600px){#tb{font-size:15.5px}#tb th,#tb td{padding-inline:4px}.rk b{font-size:25px}.rk{gap:8px 12px}.rk span{font-size:16px}.en td+td{width:88px}.wide{margin-inline:0}}
 .note{font-size:16px;color:var(--mute);display:grid;gap:8px;padding-bottom:60px;max-width:80ch}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+/* phone first: boxes near the top, then the bubbles, then the card */
+input[type=number]{appearance:textfield;-moz-appearance:textfield}input[type=number]::-webkit-inner-spin-button,input[type=number]::-webkit-outer-spin-button{appearance:none;margin:0}
+.pick{grid-template-columns:1.5fr .8fr 1fr}
+.two{grid-template-rows:auto 1fr;row-gap:34px}#f{grid-area:1/1}.cd{grid-area:1/2/3/3}#dw{grid-area:2/1;padding-block:22px 0}
+#band{display:none}
+.who{align-items:center}.who label{flex:1;max-width:330px}#nm{border:0;border-bottom:1.5px solid var(--rule);border-radius:0;padding:4px 0;min-height:44px;font-size:22px;font-weight:700}#nm::placeholder{color:var(--mute);font-weight:400;font-size:18px;opacity:1}.who span{flex:none;max-width:48%}
+.st.mid{background:var(--tint);color:var(--ink);box-shadow:inset 0 0 0 3px var(--gold)}
+.rk{padding-bottom:6px}.by{color:var(--mute);padding-bottom:20px}
+.act{padding-bottom:24px}.act .wa{flex:1 1 210px;justify-content:center}
+.se u{position:relative;height:10px;margin:6px 0}.se u em{position:absolute;top:-4px;bottom:-4px;width:3px;margin-left:-1.5px;left:var(--c);background:var(--ink);box-shadow:0 0 0 1.5px var(--bg)}
+.lg{font-size:16px;color:var(--mute);margin-top:6px}.lg::before{content:"";display:inline-block;width:3px;height:15px;background:var(--ink);margin-right:8px;vertical-align:-2px}
+details{margin-top:12px;max-width:80ch}summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:center;gap:10px;list-style:none}summary::-webkit-details-marker{display:none}summary::before{content:"";width:9px;height:9px;border:solid var(--bar);border-width:0 2.5px 2.5px 0;transform:rotate(-45deg);transition:transform .2s;margin-left:3px}details[open]>summary::before{transform:rotate(45deg)}
+#dw .first{border:0;padding-top:0}#dw .first h2,#dw .wm{font-size:25px}#dw .wm{border-top:1.5px solid var(--rule);padding-top:20px}
+#cs2:empty{display:none}
+.note{display:block;border-top:3px solid var(--navy);padding-top:12px;max-width:none}.note details{margin:0}.note p{margin-top:8px}.note summary{color:var(--ink);font-size:17px}:root[data-theme=dark] .note{border-color:var(--rule)}
+#tb td span{white-space:nowrap}
+@media(max-width:900px){
+.two{grid-template-columns:minmax(0,1fr);grid-template-rows:none;gap:26px;padding-top:22px}.two>*{grid-area:auto!important}
+.bar{gap:12px;padding-block:14px 18px}h1{font-size:clamp(29px,8.4vw,48px)}.top .in img{height:42px!important}
+#band{display:block;background:var(--navy);margin-inline:-20px;padding:18px 20px 14px;overflow:hidden}#band .hall{padding:0;max-width:none}.hall p{min-height:0}
+#sub .go{width:100%}form{gap:14px}#dw{padding-top:22px}}
+@media(max-width:640px){.pick{grid-template-columns:1fr 1.15fr;gap:10px 12px}.pick label:last-child{grid-column:auto}.pick label:has(#cat):has(+.hide){grid-column:1/-1}
+.who span{font-size:16px}#tb td span{display:block}#st :is(th,td):not(:first-child):not(:last-child){display:none}#st td{white-space:normal}#st :is(th,td):last-child{text-align:right;padding-right:0}.act .wa{flex:1 0 100%}.act button:not(.wa){flex:1 0 auto;justify-content:center}#cb{font-size:70px}#co{font-size:20px}#r .sc{gap:0 10px}#tb{font-size:15px!important}#tb th,#tb td{padding-inline:3px!important}#tb :is(th,td):first-child{line-height:1.25}.sg{gap:10px}}
+@media(max-width:600px){.en td{padding-block:6px}.en td+td{width:84px}}
+fieldset label{text-align:center;line-height:1.15}
+@media(max-width:360px){.rk b{font-size:21px}.rk{gap:8px}#cb{font-size:60px}#co{font-size:18px}fieldset label{font-size:16px;padding-inline:4px}#tb{font-size:13.5px!important}.act button:not(.wa){padding-inline:8px;font-size:16px}}
+@media(min-width:641px){.ph{display:none}}
 </style>
 </head>
 <body>
 <header class="top">
 <div class="w bar"><div class="in"><a href="./"><img src="logo_gold.png" alt="Abith Sir English"></a></div><h1>Will you clear the cut-off?</h1>
-<div class="pick"><label>Exam<select id="ex" form="f"></select></label><label>Category<select id="cat" form="f"><option>OBC</option><option>General</option><option>SC</option><option>ST</option><option>EWS</option></select></label><label id="shl">Your shift<select id="shf" form="f"></select></label><label>Your name<input id="nm" form="f" maxlength="26" autocomplete="name" placeholder="For the card, optional"></label></div></div>
+<div class="pick"><label>Exam<select id="ex" form="f"></select></label><label>Category<select id="cat" form="f"><option>OBC</option><option>General</option><option>SC</option><option>ST</option><option>EWS</option></select></label><label id="shl">Your shift<select id="shf" form="f"></select></label></div></div>
 <div class="w hall"><p id="cap" role="status"></p><svg id="fd" role="img"></svg></div>
 </header>
 <main>
@@ -103,23 +132,26 @@ fieldset label:has(:checked){background:var(--navy);color:#fff}fieldset label:ha
 <p id="msg" role="alert"></p>
 <div id="sub"><button class="go">Show my rank card</button></div>
 </form>
-<div>
+<div id="band"></div>
+<div class="cd">
 <div id="em"><h2>Your rank card appears here</h2><p class="mute" id="emt"></p></div>
 <div id="r" class="hide">
-<div class="who"><b id="cn"></b><span id="ci"></span></div>
+<div class="who"><label><input id="nm" form="f" maxlength="26" autocomplete="name" enterkeyhint="done" aria-label="Your name for the card" placeholder="Type your name"></label><span id="ci"></span></div>
 <div class="sc"><span id="cb"></span><span id="co"></span></div><p id="cw" class="mute"></p>
 <div class="st" id="cst"><b id="h"></b><span id="hp"></span></div>
-<div class="rk" id="n"></div><p class="ga" id="ga"></p>
-<div class="blk" id="yb"><h2 id="yh"></h2><div class="yr" id="yr"></div><div class="yk"><span><i class="on"></i>You clear it</span><span><i></i>You don’t</span><span><i class="y"></i>Your score</span></div></div>
-<div class="blk"><h2>Section by section</h2><div id="ss"></div></div>
-<div class="blk hide" id="gl"></div>
-<form class="blk hide" id="sf" novalidate><h2 id="sfh"></h2><p class="mute" id="sfp"></p><div class="sg"><label>Phone number<input id="ph" type="tel" inputmode="numeric" autocomplete="tel" maxlength="14" placeholder="10 digits"></label><label>State you applied for<select id="sta"><option>Tamil Nadu</option><option>Other state</option></select></label></div><p id="sm2" role="alert"></p><button class="go" id="sb"></button><p class="fine">One entry for each number. Your name and number are never shown to anyone. Abith Sir English may message you about your result and our courses.</p></form>
+<div class="rk" id="n"></div><p class="by" id="by"></p>
 <div class="act"><button type="button" class="wa" id="wa">Share on WhatsApp</button><button type="button" id="img">Save as image</button><button type="button" id="cpy">Copy as text</button><span id="cs2" class="mute" role="status"></span></div>
-</div></div></div>
-<div class="w"><section class="wide hide" id="dw"><h2>What this means for you</h2><ul class="do" id="do"></ul></section>
-<section class="wide" id="cutx"><h2 id="th"></h2><p class="mute" id="tp" style="margin-top:6px"></p><p id="said" class="hide" style="margin-top:12px;font-weight:700"></p><table id="tb"></table></section>
-<section class="wide" id="sx"><h2 id="sxh"></h2><p class="mute" style="margin-top:6px">Good attempts and difficulty as rated by Guidely. <a id="sxl" target="_blank" rel="noopener">See their analysis</a></p><div class="scr"><table id="st"></table></div></section>
-<div class="note"><p>Your rank is among students who entered this exam on our scorecard page or saved it here. Nearly all of them are from Tamil Nadu. It is not the all-India or the official state rank. Only the bank knows that.</p><p>Cut-offs were collected from Guidely and other coaching sites that publish the bank’s figures. Expected cut-offs, good attempts and shift difficulty are Guidely’s own opinion, not the bank’s. The 2026 Prelims cut-offs and the latest IBPS Clerk Mains cut-off were also matched with our students’ own scorecards. A dash means no figure was found. Check the official notice before you decide anything.</p><p>Marks worked out from attempts are an estimate. Banks adjust marks between shifts, so your official score can be higher or lower.</p></div></div>
+<form class="blk hide" id="sf" novalidate><h2 id="sfh"></h2><p class="mute" id="sfp"></p><div class="sg"><label>Phone number<input id="ph" type="tel" inputmode="numeric" autocomplete="tel" maxlength="14" placeholder="10 digits"></label><label>State you applied for<select id="sta"><option>Tamil Nadu</option><option>Other state</option></select></label></div><p id="sm2" role="alert"></p><button class="go" id="sb"></button><p class="fine">One entry for each number. Your name and number are never shown to anyone. Abith Sir English may message you about your result and our courses.</p></form>
+<p class="ga" id="ga"></p>
+<div class="blk" id="yb"><h2 id="yh"></h2><div class="yr" id="yr"></div><div class="yk"><span><i class="on"></i>You clear it</span><span><i></i>You don’t</span><span><i class="y"></i>Your score</span></div></div>
+
+</div></div>
+<section class="wide hide" id="dw"><div class="blk first"><h2>Section by section</h2><div id="ss"></div><p class="lg" id="lg"></p></div>
+<div class="blk hide" id="gl"></div><h2 class="wm">What this means for you</h2><ul class="do" id="do"></ul></section>
+</div>
+<div class="w"><section class="wide" id="cutx"><h2 id="th"></h2><p class="mute" id="tp" style="margin-top:6px"></p><details id="td" class="hide"><summary>How we estimate the cut-off</summary><p class="mute" id="te"></p></details><p id="said" class="hide" style="margin-top:12px;font-weight:700"></p><div class="scr"><table id="tb"></table></div></section>
+<section class="wide" id="sx"><h2 id="sxh"></h2><p class="mute" style="margin-top:6px">Good attempts and difficulty as rated by Guidely. <a id="sxl" target="_blank" rel="noopener">See their analysis</a><span class="ph">. Choose your shift at the top to see each section.</span></p><div class="scr"><table id="st"></table></div></section>
+<div class="note"><details><summary>About these numbers</summary><p>Your rank is among students who entered this exam on our scorecard page or saved it here. Nearly all of them are from Tamil Nadu. It is not the all-India or the official state rank. Only the bank knows that.</p><p>Cut-offs were collected from Guidely and other coaching sites that publish the bank’s figures. Expected cut-offs, good attempts and shift difficulty are Guidely’s own opinion, not the bank’s. The 2026 Prelims cut-offs and the latest IBPS Clerk Mains cut-off were also matched with our students’ own scorecards. A dash means no figure was found. Check the official notice before you decide anything.</p><p>Marks worked out from attempts are an estimate. Banks adjust marks between shifts, so your official score can be higher or lower.</p></details></div></div>
 </main>
 <script>
 {
@@ -139,7 +171,7 @@ function pour(L){if(!L||!L.e||!(L.t>T))return;T=L.t;const mine=MINE.get();X.forE
 fetch('rank-data.json').then(r=>r.json()).then(({conf,live})=>{const today=new Date().toISOString().slice(0,10),P=new URLSearchParams(location.search);X=conf.filter(e=>!e.from||e.from<=today||P.get('exam')===SLUG(e));const d=X;pour(live);['Bank','Insurance','SSC','TNPSC'].forEach(g=>{const o=el('optgroup');o.label=g;d.filter(e=>e.g===g).forEach(e=>o.append(new Option(full(e),e.id)));if(o.children.length)$('ex').append(o)});const s=LS.get(),ask=d.find(e=>SLUG(e)===P.get('exam'));if(ask&&ask.id!==s.ex){s.ex=ask.id;delete s.v;delete s.mk;delete s.md;delete s.sh}
  if(LIVE)fetch(API+'?what=predict').then(r=>r.json()).then(L=>{pour(L);if(E){table();build();go(false)}}).catch(()=>{});
  if(d.some(e=>e.id===s.ex))$('ex').value=s.ex;if(s.nm)$('nm').value=s.nm;pick(s)}).catch(()=>$('msg').textContent='The page didn’t load fully. Refresh and try again.');
-function num(id,max,step,val,label){const n=el('input');n.type='number';n.min=0;n.max=max;n.step=step;n.inputMode=step===1?'numeric':'decimal';n.id=id;n.setAttribute('aria-label',label);if(val!=null)n.value=val;return n}
+function num(id,max,step,val,label){const n=el('input');n.type='number';n.min=0;n.max=max;n.step=step;n.inputMode=step===1?'numeric':'decimal';n.id=id;n.enterKeyHint='next';n.setAttribute('aria-label',label);if(val!=null)n.value=val;return n}
 const tr=(...c)=>{const r=el('tr');c.forEach(x=>{if(!(x instanceof Element&&/^T[DH]$/.test(x.tagName))){const d=el('td');d.append(x);x=d}r.append(x)});return r};
 function hints(){const h=shift();document.querySelectorAll('#att .hint').forEach((p,i)=>p.textContent=h?'Good: '+h.s[i][0]+' to '+h.s[i][1]+'. '+h.s[i][2]:E.sec[i].q+' questions')}
 function pick(s={}){E=X.find(e=>e.id===$('ex').value);const cv=s.cat||$('cat').value,cl=catsOf(E);$('cat').replaceChildren(...cl.map(c=>new Option(c)));$('cat').value=cl.includes(cv)?cv:cl[0];if(LIVE){try{history.replaceState(null,'','?exam='+SLUG(E))}catch{}document.title=full(E)+' rank predictor and cut-off | Abith Sir English'}const F=$('shf');F.replaceChildren();if(E.sh.length>1)F.append(new Option('Not sure',''));E.sh.forEach((x,i)=>F.append(new Option(x.l,i)));if(s.sh&&[...F.options].some(o=>o.value===s.sh))F.value=s.sh;$('shl').classList.toggle('hide',!E.sh.length);const v=s.v||{};$(s.md==='m'||(!s.md&&E.out)?'md2':'md1').checked=true;
@@ -156,18 +188,18 @@ function swap(){const a=mode()==='a';$('att').classList.toggle('hide',!a);$('mar
 $('ex').onchange=()=>pick();$('cat').onchange=()=>{table();go(false)};document.querySelectorAll('[name=md]').forEach(m=>m.onchange=()=>{swap();go(false)});
 $('f').addEventListener('input',e=>{if(e.target.type==='number')go(false)});$('nm').oninput=()=>go(false);
 $('f').addEventListener('change',e=>{if(e.target.type==='number'&&e.target.value!=='')go(false,true)});
-$('f').onsubmit=e=>{e.preventDefault();if(go(true)&&innerWidth<=900)$('r').scrollIntoView({block:'start',behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})};
+$('f').onsubmit=e=>{e.preventDefault();if(go(true)&&innerWidth<=900)(G?$('band'):$('r')).scrollIntoView({block:'start',behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})};
 const cutsOf=cat=>{const a=E.cut.filter(c=>c[cat]!=null).map(c=>({y:c.y,v:c[cat]}));return{now:a.find(c=>c.y===yr(E)),old:a.filter(c=>c.y!==yr(E))}};
 const shift=()=>{if(!E.sh.length)return null;const i=$('shf').value;if(i!=='')return E.sh[i];const m=(f)=>{const a=E.sh.map(f),l=[...new Set(a.map(x=>x[2]))];return[Math.min(...a.map(x=>x[0])),Math.max(...a.map(x=>x[1])),l.length===1?l[0]:'Easy to moderate']};return{l:'',s:E.sec.map((_,k)=>m(x=>x.s[k])),o:m(x=>x.o)}};
 const refOf=cat=>{const{now,old}=cutsOf(cat);return now?now.v:old.length?Math.max(...old.map(c=>c.v)):null},safe=v=>Math.min(E.scale,r2(v*1.05));
 /* Our own range: two checks. One is the latest real cut-off. The other turns our students' attempts into marks at the rate seen in IBPS PO Mains 2026 (65.4% of the marks attempted) and takes the score that 81% of them fall below, where that cut-off fell. */
 function own(cat){if(E.said&&cat==='OBC')return E.said;if(!E.mains)return null;const{old}=cutsOf(cat),ci=C.indexOf(cat),A=E.a.filter(x=>x[1]===ci),q=E.sec.reduce((p,c)=>p+c.q,0),u=E.sec.reduce((p,c)=>p+c.m,0)/q;if(A.length<100||!old.length)return null;const v=A.map(x=>x[3]!=null?x[3]:x[0]*u*.654).sort((a,b)=>a-b),p=v[Math.floor(v.length*.81)]*E.scale/E.max;return[Math.min(p,old[0].v),Math.max(p,old[0].v)].map(x=>Math.round(x*2)/2)}
-function table(){const me=$('cat').value,t=$('tb');$('th').textContent=E.n+' cut-offs'+(E.tn?', Tamil Nadu':'');
+function table(){const me=$('cat').value,t=$('tb');{const k=el('span','cut-offs'+(E.tn?',':''));k.style.whiteSpace='nowrap';$('th').replaceChildren(E.n+' ',k,E.tn?' Tamil Nadu':'')};
  const has=E.cut.length>0,ow=C.some(c=>own(c));$('cutx').classList.toggle('hide',!has&&!E.note);
- $('tp').textContent=[has?'Out of '+E.scale+(E.scale!==E.max?'. The paper is '+E.max+' marks and the bank halves it.':'.'):'',!E.out&&has?'The '+yr(E)+' cut-off is not out.':'',E.expn||'',ow&&!E.out?'Our estimate puts two checks together: the latest real cut-off, and what our own students attempted this time. The cut-off should fall between them, but it can miss.':'',has?'The safe score is 5% above the '+(E.out?yr(E)+' cut-off, or the highest past one where that is missing.':'highest past cut-off.'):'',E.note||''].filter(Boolean).join(' ');
- const K=E.cats||['General','OBC','EWS','SC','ST'];t.classList.toggle('hide',!has);
- const row=(a,f,h)=>{const w=el('tr');w.append(el(h||'td',a));K.forEach(c=>{const x=f(c);w.append(el(h||'td',x==null?'–':x,c===me?'me':''))});return w};
- t.replaceChildren(row('Year',c=>c,'th'),...(E.exp?[row(yr(E)+', expected by Guidely',c=>E.exp[c]&&E.exp[c].join(' to '))]:[]),...(ow?[row(yr(E)+(E.out?', what we said':', our estimate'),c=>{const o=own(c);return o&&o.join(' to ')})]:[]),...E.cut.map(r=>row(r.y,c=>r[c])),row('Safe score',c=>{const v=refOf(c);return v==null?null:safe(v)}));
+ $('tp').textContent=[has?'Out of '+E.scale+(E.scale!==E.max?'. The paper is '+E.max+' marks and the bank halves it.':'.'):'',!E.out&&has?'The '+yr(E)+' cut-off is not out.':'',E.expn||'',false?'Our estimate puts two checks together: the latest real cut-off, and what our own students attempted this time. The cut-off should fall between them, but it can miss.':'',has?'The safe score is 5% above the '+(E.out?yr(E)+' cut-off, or the highest past one where that is missing.':'highest past cut-off.'):'',E.note||''].filter(Boolean).join(' ');
+ const K=E.cats||['General','OBC','EWS','SC','ST'];t.classList.toggle('hide',!has);$('td').classList.toggle('hide',!(ow&&!E.out));$('te').textContent='We put two checks together: the latest real cut-off, and what our own students attempted this time. The cut-off should fall between them, but it can miss.';
+ const row=(a,f,h)=>{const w=el('tr');w.append(el(h||'td',a));K.forEach(c=>{const x=f(c);const d=el(h||'td',x==null?'–':null,c===me?'me':'');if(x!=null)String(x).split(/ (?=to )/).forEach((q,i)=>d.append(i?' ':'',el('span',q)));w.append(d)});return w};
+ t.replaceChildren(row('Year',c=>c,'th'),...(E.exp?[row(yr(E)+', Guidely expects',c=>E.exp[c]&&E.exp[c].join(' to '))]:[]),...(ow?[row(yr(E)+(E.out?', what we said':', our estimate'),c=>{const o=own(c);return o&&o.join(' to ')})]:[]),...E.cut.map(r=>row(r.y,c=>r[c])),row('Safe score',c=>{const v=refOf(c);return v==null?null:safe(v)}));
  const o=own('OBC'),n=cutsOf('OBC').now,x=$('said');x.classList.toggle('hide',!(E.said&&n));if(E.said&&n)x.textContent='We said the OBC cut-off would be '+E.said.join(' to ')+'. It came at '+n.v+'. '+(n.v>=E.said[0]&&n.v<=E.said[1]?'Inside our range.':r2(n.v<E.said[0]?E.said[0]-n.v:n.v-E.said[1])+' outside our range.')}
 function shifts(){$('sx').classList.toggle('hide',!E.sh.length);if(!E.sh.length)return;$('sxh').textContent='How hard was each '+E.n+' shift?';if(E.sh.length===1)$('sxh').textContent='How hard was '+E.n+'?';$('sxl').href='https://'+E.src;const h=el('tr');['Shift',...E.sec.map(c=>c.n),'Whole paper'].forEach(x=>h.append(el('th',x)));$('st').replaceChildren(h,...E.sh.map((x,i)=>{const w=el('tr',null,$('shf').value===String(i)&&E.sh.length>1?'on':'');w.append(el('td',x.l));[...x.s,x.o].forEach((v,j)=>{const d=el('td');d.append(el(j===x.s.length?'b':'span',v[0]+' to '+v[1]),el('small',v[2]));w.append(d)});return w}))}
 /* Reads the form. ask: say what is missing and move there. soft: only say what is wrong. */
@@ -182,25 +214,25 @@ function read(ask,soft){$('msg').textContent='';const bad=(t,i,blank)=>{if(ask||
    if(!/^\d+$/.test(a)||+a>c.q)return bad(c.n+': enter attempts from 0 to '+c.q+'.','t'+i);if(!/^\d+$/.test(w)||+w>+a)return bad(c.n+': wrong answers can’t be more than attempts.','w'+i);const u=c.m/c.q,ng=E.neg??.25,m=(a-w)*u-w*u*ng;tot+=m;lost+=w*u*ng;att+=+a;S.push({i,m,a:+a,w:+w})}
   if(hole!=null)return bad(E.sec[hole].n+': enter how many you attempted.','t'+hole,true);if(!att)return bad('Enter your attempts first.','t0',true);
   if(E.extra){const x=v.xt||'0';if(isNaN(+x)||+x<0||+x>E.extra[1])return bad('Descriptive marks must be from 0 to '+E.extra[1]+'.','xt');tot+=+x}}
- return{tot:r2(tot),att,lost,S}}
+ return{tot:r2(tot),att,lost,S,nw:att!=null&&E.sec.every((c,i)=>!v['w'+i])}}
 function go(ask,soft){if(!E)return false;const d=read(ask,soft);$('r').classList.toggle('hide',!d);$('dw').classList.toggle('hide',!d);$('em').classList.toggle('hide',!!d);
  if(!d){$('emt').textContent=mode()==='a'?'Fill in what you attempted in each section. If you don’t know how many went wrong, make an honest guess.':'Enter your total marks. Add the section marks too and you will see your rank in each section.';YOU=null;shade();return false}
  result(d);return true}
 const rk=(L,x)=>({r:1+L.filter(y=>y>x).length,n:L.length+1,b:Math.round(L.filter(y=>y<x).length/L.length*100)});
 const pool=()=>{const one=(k,R)=>({by:k,byM:k!=='a',R});if(E.m.length>=30&&(E.out||E.m.length>=E.a.length*.3))return one('m',E.m.map(x=>({v:x[0],c:x[1],s:x[3],cl:x[2]})));const ex=E.a.filter(x=>x[3]!=null);if(ex.length>=50)return one('e',ex.map(x=>({v:x[3],c:x[1],s:x[2]})));return one('a',E.a.length>=30?E.a.map(x=>({v:x[0],c:x[1],s:x[2]})):[])};
-function result({tot,att,lost,S}){
+function result({tot,att,lost,S,nw}){
  const cat=$('cat').value,ci=C.indexOf(cat),sc=r2(tot*E.scale/E.max),est=att!=null,{now,old}=cutsOf(cat),ref=refOf(cat);let h,p,low=false;
  if(now){const g=r2(sc-now.v);low=g<0;h=g===0&&!est?'Exactly on the cut-off':g>=0?(est?'You should be above the cut-off':'Above the cut-off'):'Below the cut-off';p='The '+yr(E)+' '+cat+' cut-off is '+now.v+'. You are '+(g===0?'exactly on it.':g>0?g+' above it.':-g+' below it.')}
  else if(old.length){const lo=old[0].v*.93,n=old.filter(c=>sc>=c.v).length;low=sc<(E.out?old[0].v:lo);const x=E.exp&&E.exp[cat];if(x)low=sc<x[0];h=E.out?(sc>=old[0].v?'Above':'Below')+' the '+old[0].y+' cut-off':sc>=safe(ref)?'Strong chance':sc>=Math.max(x?x[1]:ref,(own(cat)||[0,0])[1])?'Good chance':sc>=(x?x[0]:lo)?'Borderline':'Low chance';p=(old.length===1?'The '+old[0].y+' '+cat+' cut-off was '+old[0].v+'.':'You clear '+n+' of the last '+old.length+' '+cat+' cut-offs we have.')+(E.out?' No '+yr(E)+' figure was found for '+cat+'.':'')+(x?' Guidely expects this year’s to fall between '+x[0]+' and '+x[1]+'.':'')}
  else{h=E.cut.length?'No '+cat+' cut-off found':'No cut-off to compare yet';p=E.cut.length?'Compare with the other categories in the table below.':'Your score and your rank are still worked out from what you entered.'}
  const cutOf=c=>ci===0||cat==='EWS'?c.cG:c.cR,fail=S.filter(q=>cutOf(E.sec[q.i])!=null&&q.m<cutOf(E.sec[q.i])).map(q=>E.sec[q.i].n),xi=$(est?'xt':'s'+E.sec.length),xv=E.xc&&xi?xi.value:'',xc=E.xc&&E.xc[ci===0||cat==='EWS'?1:0];if(xv!==''&&+xv<xc)fail.push(E.extra[0]);
  if(fail.length&&!low){h='Section cut-off missed';p+=' But '+fail.join(' and ')+' '+(fail.length>1?'are':'is')+' below the '+(E.out?'':'last ')+'section cut-off.';low=true}
- const nm=$('nm').value.trim();$('cn').textContent=nm||'Your rank card';$('ci').textContent=full(E)+', '+cat;
+ const nm=$('nm').value.trim();$('ci').textContent=full(E)+', '+cat;
  $('cb').textContent=f2(sc);$('co').textContent='out of '+E.scale;
- const w1=[est?'Estimated from your attempts.':'',E.scale!==E.max?'That is '+f2(tot)+' of '+E.max+' in the paper.':'',ref!=null?'The safe score for '+cat+' is '+safe(ref)+'.':''].filter(Boolean).join(' ');$('cw').textContent=w1;
- $('h').textContent=h;$('hp').textContent=p;low=low||ref==null;$('cst').classList.toggle('low',low);
- const{by:how,byM,R}=pool(),L=R.map(x=>x.v),mine=how==='e'&&!est?null:byM?tot:att,N=$('n');N.replaceChildren();const ranks=[],box=(a,b)=>{ranks.push([a,b]);const d=el('div');d.append(el('b',b),el('span',a));N.append(d)};
- const D=$('do');D.replaceChildren();const say=t=>D.append(el('li',t)),by=how==='a'?', by attempts':how==='e'?', by expected score':'';YOU=null;
+ const w1=[nw?'This counts every answer as right. Fill in your wrong ones for a real score.':est?'Estimated from your attempts.':'',E.scale!==E.max?'That is '+f2(tot)+' of '+E.max+' in the paper.':'',ref!=null?'The safe score for '+cat+' is '+safe(ref)+'.':''].filter(Boolean).join(' ');$('cw').textContent=w1;
+ $('h').textContent=h;$('hp').textContent=p;low=low||ref==null;$('cst').classList.toggle('low',low);$('cst').classList.toggle('mid',!low&&h==='Borderline');
+ const{by:how,byM,R}=pool(),L=R.map(x=>x.v),mine=how==='e'&&!est?null:byM?tot:att,N=$('n');N.replaceChildren();const ranks=[],box=(a,b)=>{ranks.push([a,b]);const d=el('div');d.append(el('b',b),el('span',by?a.replace(by,''):a));N.append(d)};
+ const D=$('do');D.replaceChildren();const say=t=>D.append(el('li',t)),by=how==='a'?', by attempts':how==='e'?', by expected score':'';YOU=null;$('by').textContent=by&&L.length&&mine!=null?'Ranked'+by.slice(1)+', because marks are not out yet.':'';$('by').classList.toggle('hide',!$('by').textContent);
  if(L.length&&mine!=null){YOU=mine;const all=rk(L,mine);box('of '+all.n+' students'+by,'Rank '+all.r);const K=R.filter(x=>x.c===ci).map(x=>x.v);if(K.length>=10){const q=rk(K,mine);box('of '+q.n+' in '+cat+by,'Rank '+q.r)}else say('Fewer than 10 of our '+cat+' students have entered this exam, so there is no '+cat+' rank yet.');box('of students are below you',all.b+'%');
   const sl=$('shf').selectedOptions[0],sn=sl&&sl.value!==''?sl.textContent:'';if(sn&&E.sh.length>1){const Z=R.filter(x=>x.s>=0&&E.shl[x.s]===sn).map(x=>x.v);if(Z.length>=30){const q=rk(Z,mine);box('of '+q.n+' in your shift'+by,'Rank '+q.r)}else if(LIVE)say('Your shift rank opens when 30 students of your shift have saved here. '+(Z.length?Z.length+' so far.':'Be the first.')+' Send this page to your shift friends.')}}
  else say(L.length?'Our students have entered only attempts for this exam so far. Choose “I know my attempts” to see your rank.':LIVE?'The rank opens when 30 students have saved this exam here. Save yours below and share the page.':'Not enough students have entered this exam yet, so there is no rank to show.');
@@ -209,13 +241,14 @@ function result({tot,att,lost,S}){
  cuts.forEach(c=>{const d=el('div'),i=el('i',null,sc>=c.v?'on':'');i.style.setProperty('--p',c.v/top*100+'%');d.append(i);Y.append(el('span',c.y),d,el('b',c.v))});const em=el('em');em.style.setProperty('--p',Math.max(0,sc)/top);Y.append(em);
  const B=$('ss');B.replaceChildren();const secs=[];let weak=null;if(!S.length)B.append(el('p','Enter your marks for each section to see where you stand in each one.','mute'));
  S.forEach(q=>{const c=E.sec[q.i],pc=Math.max(0,Math.min(100,q.m/c.m*100)),cut=cutOf(c),bad=cut!=null&&q.m<cut,d=el('div',null,'se'+(bad?' bad':'')),t=el('div');t.append(el('span',c.n),el('b',f2(q.m)+' of '+c.m));const u=el('u');u.style.setProperty('--p',pc+'%');
-  const U=q.a==null?c.sm:c.sa,x=[];let st=null;if(q.a!=null)x.push(q.a+' attempted'+(sf?' (good: '+sf.s[q.i][0]+' to '+sf.s[q.i][1]+')':'')+', '+(q.a?Math.round((q.a-q.w)/q.a*100)+'% right':'none right')+'.');
+  const U=q.a==null?c.sm:c.sa,x=[];let st=null;if(q.a!=null)x.push(q.a+' attempted, '+(q.a?Math.round((q.a-q.w)/q.a*100)+'% right':'none right')+'.');
   if(sf&&q.a!=null&&q.a<sf.s[q.i][0])say('You attempted '+q.a+' in '+c.n+'. Guidely’s good range for '+(sf.l?'your shift':'this exam')+' starts at '+sf.s[q.i][0]+'.');
-  if(U.length){const y=q.a==null?q.m:q.a;st=rk(U,y);x.push((q.a==null?'Rank ':'Attempts rank ')+st.r+NB+'of'+NB+st.n+'.');if(!weak||st.b<weak.b)weak={n:c.n,b:st.b}}
-  const cl=cut==null?'':(bad?'Below':'Clears')+' the '+(E.out?'':'last ')+'section cut-off'+NB+'of'+NB+cut+'.',s=el('small',x.join(' ')+(cl?' ':''));if(cl)s.append(el(bad?'b':'span',cl));
+  if(U.length){const y=q.a==null?q.m:q.a;st=rk(U,y);x.push('Rank'+NB+st.r+NB+'of'+NB+st.n+'.');if(!weak||st.b<weak.b)weak={n:c.n,b:st.b}}
+  const cl=cut==null?'':(bad?'Below':'Clears')+' the '+(E.out?'':'last ')+'section cut-off'+NB+'of'+NB+cut+'.',s=el('small',x.join(' ')+(bad?' ':''));if(bad)s.append(el('b',cl));if(cut!=null){const k=el('em');k.style.setProperty('--c',Math.min(100,cut/c.m*100)+'%');u.append(k)}
   if(bad)say(c.n+' is '+r2(cut-q.m)+' marks below the '+(E.out?'':'last ')+'section cut-off. You must clear every section, even with a high total.');
   d.append(t,u,s);B.append(d);secs.push([c.n,f2(q.m)+' / '+c.m,pc,[...x,cl].filter(Boolean).join(' ')])});
  if(xv!==''&&+xv<xc)say(E.extra[0]+' is '+r2(xc-xv)+' marks below its cut-off of '+xc+'. It counts like any other section.');
+ $('lg').classList.toggle('hide',!S.some(q=>cutOf(E.sec[q.i])!=null));$('lg').textContent='The mark on each bar is the '+(E.out?'':'last ')+'section cut-off.'+(est&&E.sec.some(c=>c.sa.length)?' Section ranks are by attempts.':'');
  if(weak&&S.length>1)say(weak.n+' is your weakest section against our students'+(est?' on attempts':'')+': '+weak.b+'% of them are below you there. Work on it first.');
  const gl=$('gl');gl.replaceChildren();{const w=weak&&S.length>1?weak.n:'',H=!w||E.g==='TNPSC'||E.g==='SSC'?null:/quan|numer|data/i.test(w)?['quants.html','See the Quants mentorship']:/engl/i.test(w)?['english.html','See the English mentorship']:/aware/i.test(w)?['current-affairs.html','See the Current Affairs mentorship']:/reason/i.test(w)?['test.html','Take the free 20-minute test']:null;if(H){const a=el('a',H[1]);a.href=(LIVE?'':HOME)+H[0];if(!LIVE)a.target='_blank';a.className='btn';gl.append(el('p','Weakest section: '+w+'.'),a)}gl.classList.toggle('hide',!H)}
  if(how==='m'){const w=E.max*.03,near=E.m.filter(x=>Math.abs(x[0]-tot)<=w);if(near.length>=8)say('Of the '+near.length+' students who scored within '+r2(w)+' marks of you, '+near.filter(x=>x[2]).length+' cleared. That mixes all categories.')}
@@ -224,7 +257,7 @@ function result({tot,att,lost,S}){
  const ow=own(cat);if(ow&&!E.out&&!E.exp)say('Our estimate for the '+cat+' cut-off is '+ow[0]+' to '+ow[1]+' out of '+E.scale+'. Your score is '+f2(sc)+'.');
  const pv=MINE.get()[E.id];if(!est&&pv&&pv.est!=null)say('You expected '+f2(pv.est)+' and you got '+f2(tot)+'. '+(Math.abs(tot-pv.est)<=E.max*.02?'You judge your own paper well.':tot<pv.est?'You scored '+r2(pv.est-tot)+' less than you thought, so more of your answers were wrong than you guessed.':'You scored '+r2(tot-pv.est)+' more than you thought.'));
  if(!E.out)say('Start preparing for the next exam now. Don’t wait for this result.');
- CARD={nm:nm||'Your rank card',anon:!nm,sub:full(E)+', '+cat,sc:f2(sc),of:'out of '+E.scale,w1,h,p,low,ranks,secs,ga:sf?$('ga').textContent:'',foot:'Each bubble is one Abith Sir English student. This is not the all-India rank.'};$('cs2').textContent='';saveBox({tot,att,S});shade()}
+ CARD={nm:nm||'Your rank card',anon:!nm,sub:full(E)+', '+cat,sc:f2(sc),of:'out of '+E.scale,w1,h,p,low:low||h==='Borderline',ranks,secs,ga:sf?$('ga').textContent:'',foot:($('by').textContent?$('by').textContent+' ':'')+'Each bubble is one Abith Sir English student. This is not the all-India rank.'};$('cs2').textContent='';saveBox({tot,att,S,nw});shade()}
 
 /* The hall: one bubble for each student, stacked over the number they attempted or scored. */
 function hall(W,H,small){const{by,byM,R}=pool();if(R.length<30)return null;const V=R.map(x=>x.v).sort((a,b)=>a-b),a=Math.floor(V[0]/10)*10,b=Math.ceil((V[V.length-1]+.1)/10)*10;
@@ -242,9 +275,12 @@ function build(){const s=$('fd');s.classList.remove('hide');const W=s.clientWidt
  const g=sv('g',{id:'me'});g.append(sv('line',{stroke:'#f5b800','stroke-width':2}),sv('circle',{r:Math.max(G.r*1.2,7),fill:'#f5b800'}),sv('text',{class:'yl'}));s.append(g);shade()}
 function shade(){const c=$('cap');if(!G){c.textContent='Not enough of our students have entered '+(E?E.n:'this exam')+' yet, so there is no rank here. You can still check your score against the cut-offs.';return}
  const what=G.by==='m'?'scored':G.by==='e'?'expect to score':'attempted',me=$('me');G.O.forEach(o=>o.e.classList.toggle('on',YOU!=null&&o.v<YOU));
- if(YOU==null){me.style.display='none';c.textContent='Each bubble is one of our '+G.n+' students who entered this exam. Type your '+(G.by==='m'?'marks':'attempts')+' below and the ones you have beaten get shaded.'}
+ if(YOU==null){me.style.display='none';c.textContent='Each bubble is one of our '+G.n+' students who entered this exam. Type your '+(G.by==='m'?'marks':'attempts')+' and the ones you have beaten get shaded.'}
  else{const p=G.spot(YOU),t=me.lastChild,n=G.O.filter(o=>o.v<YOU).length;me.style.display='';me.style.transform=`translate(${p.x}px,${p.y}px)`;t.textContent='You '+YOU;const up=p.ty-p.y-9;t.setAttribute('y',up);me.firstChild.setAttribute('y2',Math.min(0,up+5));t.setAttribute('text-anchor',p.x<40?'start':p.x>G.W-40?'end':'middle');c.replaceChildren('Shaded bubbles are the ',el('b',n+' of '+G.n+' students'),' who '+what+' less than you.'+(G.by==='m'?'':G.by==='e'?' Marks are not out, so this compares expected scores.':' Marks are not out, so this compares attempts, not accuracy.'))}
  $('fd').setAttribute('aria-label',c.textContent)}
+/* On a phone the bubbles sit under the boxes, next to the result. */
+const HALL=document.querySelector('.hall'),TOP=HALL.parentNode,MQ=matchMedia('(max-width:900px)'),place=()=>(MQ.matches?$('band'):TOP).append(HALL);place();MQ.addEventListener('change',place);
+$('f').addEventListener('focusin',e=>{if(e.target.type==='number')e.target.select()});
 let lw=0;new ResizeObserver(()=>{const w=$('fd').clientWidth;if(w&&w!==lw){lw=w;build()}}).observe($('fd'));
 
 let D0=null;
@@ -253,7 +289,8 @@ function saveBox(d){D0=d;const b=$('sf');b.classList.toggle('hide',!LIVE);if(!LI
  $('sfp').textContent=same?'Come back any time. Your rank changes as more students save. When marks are out, enter them here and see how close your guess was.':'Save your entry and it counts in the rank for everyone from then on. The more students save, the more exact your rank gets.';
  $('sb').textContent=me?'Update my entry':'Save my entry';if(!$('ph').value)try{$('ph').value=localStorage.getItem('ase-ph')||''}catch{}}
 $('sf').onsubmit=async e=>{e.preventDefault();const m=$('sm2'),b=$('sb'),nm=$('nm').value.trim(),ph=$('ph').value.replace(/\D/g,'').slice(-10);m.textContent='';
- if(!nm){m.textContent='Type your name at the top of the page first.';$('nm').focus();return}if(!/^[6-9]\d{9}$/.test(ph)){m.textContent='Enter your 10-digit mobile number.';$('ph').focus();return}
+ if(!nm){m.textContent='Type your name at the top of your card first.';$('nm').focus();return}if(!/^[6-9]\d{9}$/.test(ph)){m.textContent='Enter your 10-digit mobile number.';$('ph').focus();return}
+ if(D0.nw&&!E.sec.some((c,i)=>$('w'+i).value!=='')){m.textContent='Fill in your wrong answers first. Type 0 if you had none.';$('w0').focus();return}
  const d=D0,x=E,mk=d.att==null,sh=$('shf').selectedOptions[0],was=b.textContent;b.disabled=true;b.textContent='Saving…';
  const secs=E.sec.map((c,i)=>{const q=d.S.find(s=>s.i===i);return mk?(q?q.m:null):[q.a,q.w]}),xt=E.extra&&!mk?+($('xt').value||0):0;
  try{const r=await(await fetch(API,{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify({type:'predict',exam:x.id,name:nm,phone:ph,cat:$('cat').value,state:$('sta').value,shift:sh&&sh.value!==''?sh.textContent:'',mode:mk?'m':'a',total:mk?d.tot:undefined,secs,extra:xt,ref:window.REF||''})})).json();
@@ -274,7 +311,7 @@ function paint(){const c=CARD,W=1080,P=64,k=document.createElement('canvas'),g=k
   if(G.line!=null){const x=G.X(G.line);g.fillStyle='#fff';g.fillRect(x-2,30,4,G.base-30);F(700,27);g.textAlign=x<110?'left':x>G.W-110?'right':'center';g.fillText('Cut-off '+r2(G.line),x,20);g.textAlign='center'}
   const p=G.spot(YOU);g.fillStyle='#f5b800';g.beginPath();g.arc(p.x,p.y,G.r*1.3,0,7);g.fill();F(800,32);g.fillText('You '+YOU,Math.max(70,Math.min(G.W-70,p.x)),p.ty-14);g.fillRect(p.x-1.5,p.ty-8,3,Math.max(0,p.y-p.ty+8));g.restore();y+=400;
   F(400,27);g.fillStyle='#d3def2';g.textAlign='center';g.fillText(G.byM?(G.by==='e'?'Expected marks out of ':'Marks out of ')+E.max:'Questions attempted'+(G.ga?'. White line: good attempts, '+G.ga[0]+' to '+G.ga[1]:''),W/2,y-16);g.textAlign='left';y+=52}else y+=60;
- c.ranks.forEach((r,i)=>{const x=P+i*(W-2*P)/c.ranks.length;F(800,42);g.fillStyle='#fff';g.fillText(r[1],x,y);F(400,26);g.fillStyle='#d3def2';const y0=y;y+=36;wrap(r[0],x,(W-2*P)/c.ranks.length-24,32);y=y0});if(c.ranks.length)y+=92;if(c.ga){F(400,30);g.fillStyle='#fff';y+=14;wrap(c.ga,P,W-2*P,40)}y+=46;
+ c.ranks.forEach((r,i)=>{const x=P+i*(W-2*P)/c.ranks.length;F(800,42);g.fillStyle='#fff';g.fillText(r[1],x,y);F(400,26);g.fillStyle='#d3def2';const y0=y;y+=36;wrap(r[0].replace(/, by (attempts|expected score)$/,''),x,(W-2*P)/c.ranks.length-24,32);y=y0});if(c.ranks.length)y+=102;if(c.ga){F(400,30);g.fillStyle='#fff';y+=14;wrap(c.ga,P,W-2*P,40)}y+=46;
  c.secs.forEach(q=>{g.fillStyle='#3a5a92';g.fillRect(P,y-44,W-2*P,2);F(600,34);g.fillStyle='#fff';g.fillText(q[0],P,y);F(800,36);g.textAlign='right';g.fillText(q[1],W-P,y);g.textAlign='left';y+=18;g.fillStyle='#3a5a92';g.fillRect(P,y,W-2*P,10);g.fillStyle='#a9c6f7';g.fillRect(P,y,(W-2*P)*q[2]/100,10);y+=44;F(400,28);g.fillStyle='#d3def2';wrap(q[3],P,W-2*P,36);y+=44});
  F(400,26);g.fillStyle='#d3def2';wrap(c.foot,P,W-2*P,34);y+=20;const o=document.createElement('canvas');o.width=W;o.height=y;o.getContext('2d').drawImage(k,0,0);return o}
 $('img').onclick=async()=>{const m=$('cs2');try{await document.fonts.ready;const b=await new Promise(r=>paint().toBlob(r,'image/png')),n='rank-card.png';if(window.claude&&claude.use){const d=await claude.use('downloads');if(!d)throw 0;await d.save({filename:n,data:b})}else{const a=el('a');a.href=URL.createObjectURL(b);a.download=n;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),9e3)}m.textContent='Saved.'}catch(e){m.textContent=e&&e.code==='declined'?'':'Saving is not allowed here. Take a screenshot.'}};
