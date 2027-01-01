@@ -13,7 +13,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <style>
 @font-face{font-family:"Anek Tamil";src:url(anek-latin.woff2) format("woff2");font-weight:100 800;font-stretch:75% 125%;font-display:swap}
-:root{color-scheme:light dark;--navy:#12305f;--gold:#f5b800;--night:#14203a;--bg:light-dark(#fff,#0d1a30);--ink:light-dark(#14203a,#e9eef8);--mute:light-dark(#4c5b78,#a9b7d0);--rule:light-dark(#b9c6de,#35496e);--tint:light-dark(#eaf0fa,#172947);--bar:light-dark(#12305f,#9dbdf2);--err:light-dark(#b3261e,#ff9a92)}
+:root{color-scheme:light dark;--navy:#12305f;--gold:#f5b800;--night:#14203a;--bg:light-dark(#fff,#0d1a30);--ink:light-dark(#14203a,#e9eef8);--mute:light-dark(#4c5b78,#a9b7d0);--rule:light-dark(#b9c6de,#35496e);--tint:light-dark(#eaf0fa,#172947);--bar:light-dark(#12305f,#9dbdf2);--err:light-dark(#c0302b,#ff8a80);--ok:light-dark(#0f7a4f,#4cd39a);--warn:light-dark(#f28c1b,#ffa63d)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:400 17px/1.45 "Anek Tamil",Calibri,sans-serif;overflow-x:clip;font-variant-numeric:tabular-nums}
@@ -63,15 +63,15 @@ fieldset label:has(:checked){background:var(--navy);color:#fff}fieldset label:ha
 .who{display:flex;justify-content:space-between;gap:16px;padding-bottom:14px;margin-bottom:16px;border-bottom:3px solid var(--navy)}
 .who b{font-size:22px;font-weight:700;overflow-wrap:anywhere;line-height:1.15}.who span{text-align:right}
 :root[data-theme=dark] .who{border-color:var(--rule)}
-.st{background:var(--gold);color:var(--night);padding:16px 18px;margin:18px 0 4px}.st.low{background:var(--tint);color:var(--ink);box-shadow:inset 0 0 0 2px var(--rule)}
+.st{background:#0f7a4f;color:#fff;padding:16px 18px;margin:18px 0 4px}.st.low{background:#c0302b}.st.na{background:#a9c6f7;color:var(--night)}
 .st b{display:block;font-size:30px;font-weight:800;font-stretch:118%;line-height:1.05;margin-bottom:4px}
 .rk{display:grid;grid-template-columns:repeat(3,auto);justify-content:space-between;gap:8px 16px;padding:18px 0 24px}.ga{border-top:1.5px solid var(--rule);padding:14px 0 18px}.ga b{font-weight:700}
 .rk b{display:block;font-size:30px;font-weight:800;line-height:1.1;white-space:nowrap}.rk span{color:var(--mute);line-height:1.2;display:block}
 .blk{border-top:1.5px solid var(--rule);padding:18px 0 22px}.blk h2{font-size:21px;margin-bottom:12px}
 .yr{display:grid;grid-template-columns:44px 1fr 58px;gap:0 10px;align-items:center;position:relative}
-.yr>span{line-height:34px}.yr>b{text-align:right;font-weight:600}.yr i{display:block;height:16px;border:1.5px solid var(--bar);width:var(--p)}.yr i.on{background:var(--bar)}
+.yr>span{line-height:34px}.yr>b{text-align:right;font-weight:600}.yr i{display:block;height:16px;border:1.5px solid var(--bar);width:var(--p)}.yr i.on{background:var(--ok);border-color:var(--ok)}
 .yr em{position:absolute;top:-4px;bottom:-4px;left:calc(54px + (100% - 122px)*var(--p));width:3px;margin-left:-1.5px;background:var(--gold)}
-.yk{display:flex;flex-wrap:wrap;gap:2px 18px;margin-top:8px;font-size:16px;color:var(--mute)}.yk i{display:inline-block;width:14px;height:11px;border:1.5px solid var(--bar);margin-right:6px}.yk i.on{background:var(--bar)}.yk i.y{width:3px;height:15px;border:0;background:var(--gold);vertical-align:-2px}
+.yk{display:flex;flex-wrap:wrap;gap:2px 18px;margin-top:8px;font-size:16px;color:var(--mute)}.yk i{display:inline-block;width:14px;height:11px;border:1.5px solid var(--bar);margin-right:6px}.yk i.on{background:var(--ok);border-color:var(--ok)}.yk i.y{width:3px;height:15px;border:0;background:var(--gold);vertical-align:-2px}
 .se{padding:9px 0}.se div{display:flex;justify-content:space-between;gap:12px;font-weight:600}.se div b{white-space:nowrap;flex:none}
 .se u{display:block;height:6px;background:var(--tint);margin:5px 0;text-decoration:none}.se u::before{content:"";display:block;height:100%;width:var(--p);background:var(--bar)}.se.bad u::before{background:var(--err)}
 .se small{font-size:16px;color:var(--mute);display:block;line-height:1.3}.se.bad small b{color:var(--err)}
@@ -82,7 +82,7 @@ fieldset label:has(:checked){background:var(--navy);color:#fff}fieldset label:ha
 #em{border:2px dashed var(--rule);padding:30px 24px;display:grid;gap:8px}
 .wide{border-top:3px solid var(--navy);padding-block:28px 34px}:root[data-theme=dark] .wide{border-color:var(--rule)}
 .do{display:grid;gap:10px;margin:14px 0 0;padding:0;list-style:none;max-width:74ch}
-.do li{padding-left:26px;position:relative}.do li::before{content:"";position:absolute;left:0;top:5px;width:13px;height:13px;border-radius:50%;background:var(--gold)}
+.do li{padding-left:26px;position:relative}.do li::before{content:"";position:absolute;left:0;top:5px;width:13px;height:13px;border-radius:50%;background:var(--bar)}
 :is(a){color:inherit}.scr{overflow-x:auto}#st{border-collapse:collapse;width:100%;margin-top:14px}#st th,#st td{text-align:left;padding:10px 14px 10px 0;border-bottom:1.5px solid var(--rule);white-space:nowrap}#st th{font-weight:600;white-space:normal;vertical-align:bottom;line-height:1.2}#st td small{display:block;font-size:15px;color:var(--mute)}#st .on td{background:var(--tint)}#st .on td:first-child{box-shadow:inset 5px 0 0 var(--gold);padding-left:14px}#st td b{font-weight:700}
 #tb{border-collapse:collapse;width:100%;margin-top:14px}#tb th,#tb td{text-align:right;padding:10px 8px;border-bottom:1.5px solid var(--rule)}#tb th{font-weight:600}#tb :is(th,td):first-child{text-align:left}#tb .me{font-weight:800;background:var(--tint)}#tb tr:last-child td{border-bottom:0;border-top:3px solid var(--navy);font-weight:700}
 @media(max-width:600px){#tb{font-size:15.5px}#tb th,#tb td{padding-inline:4px}.rk b{font-size:25px}.rk{gap:8px 12px}.rk span{font-size:16px}.en td+td{width:88px}.wide{margin-inline:0}}
@@ -95,7 +95,7 @@ input[type=number]{appearance:textfield;-moz-appearance:textfield}input[type=num
 .two{grid-template-rows:auto 1fr;row-gap:34px}#f{grid-area:1/1}.cd{grid-area:1/2/3/3}#dw{grid-area:2/1;padding-block:22px 0}
 #band{display:none}
 .who{align-items:center}.who label{flex:1;max-width:330px}#nm{border:0;border-bottom:1.5px solid var(--rule);border-radius:0;padding:4px 0;min-height:44px;font-size:22px;font-weight:700}#nm::placeholder{color:var(--mute);font-weight:400;font-size:18px;opacity:1}.who span{flex:none;max-width:48%}
-.st.mid{background:var(--tint);color:var(--ink);box-shadow:inset 0 0 0 3px var(--gold)}
+.st.mid{background:#f28c1b;color:var(--night)}.se.clr u::before{background:var(--ok)}.se.wk u::before{background:var(--warn)}
 .rk{padding-bottom:6px}.by{color:var(--mute);padding-bottom:20px}
 .act{padding-bottom:24px}.act .wa{flex:1 1 210px;justify-content:center}
 .se u{position:relative;height:10px;margin:6px 0}.se u em{position:absolute;top:-4px;bottom:-4px;width:3px;margin-left:-1.5px;left:var(--c);background:var(--ink);box-shadow:0 0 0 1.5px var(--bg)}
@@ -236,7 +236,7 @@ function result({tot,att,lost,S,nw}){
  const nm=$('nm').value.trim();$('ci').textContent=full(E)+', '+cat;
  $('cb').textContent=f2(sc);$('co').textContent='out of '+E.scale;
  const w1=[nw?'This counts every answer as right. Fill in your wrong ones for a real score.':est?'Estimated from your attempts.':'',E.scale!==E.max?'That is '+f2(tot)+' of '+E.max+' in the paper.':'',ref!=null?'The safe score for '+cat+' is '+safe(ref)+'.':''].filter(Boolean).join(' ');$('cw').textContent=w1;
- $('h').textContent=h;$('hp').textContent=p;low=low||ref==null;$('cst').classList.toggle('low',low);$('cst').classList.toggle('mid',!low&&h==='Borderline');
+ $('h').textContent=h;$('hp').textContent=p;low=low||ref==null;const tone=ref==null?'na':h==='Borderline'?'mid':low?'low':'go';$('cst').className='st '+tone;
  const{by:how,byM,R}=pool(),L=R.map(x=>x.v),mine=how==='e'&&!est?null:byM?tot:att,N=$('n');N.replaceChildren();const ranks=[],box=(a,b)=>{ranks.push([a,b]);const d=el('div');d.append(el('b',b),el('span',by?a.replace(by,''):a));N.append(d)};
  const D=$('do');D.replaceChildren();const say=t=>D.append(el('li',t)),by=how==='a'?', by attempts':how==='e'?', by expected score':'';YOU=null;$('by').textContent=by&&L.length&&mine!=null?'Ranked'+by.slice(1)+', because marks are not out yet.':'';$('by').classList.toggle('hide',!$('by').textContent);
  if(L.length&&mine!=null){YOU=mine;const all=rk(L,mine);box('of '+all.n+' students'+by,'Rank '+all.r);const K=R.filter(x=>x.c===ci).map(x=>x.v);if(K.length>=10){const q=rk(K,mine);box('of '+q.n+' in '+cat+by,'Rank '+q.r)}else say('Fewer than 10 of our '+cat+' students have entered this exam, so there is no '+cat+' rank yet.');box('of students are below you',all.b+'%');
@@ -246,7 +246,7 @@ function result({tot,att,lost,S,nw}){
  const cuts=[...(now?[now]:[]),...old],Y=$('yr');Y.replaceChildren();$('yb').classList.toggle('hide',!cuts.length);$('yh').textContent=cat+' cut-offs, year by year';const top=Math.max(sc,...cuts.map(c=>c.v))*1.06;
  cuts.forEach(c=>{const d=el('div'),i=el('i',null,sc>=c.v?'on':'');i.style.setProperty('--p',c.v/top*100+'%');d.append(i);Y.append(el('span',c.y),d,el('b',c.v))});const em=el('em');em.style.setProperty('--p',Math.max(0,sc)/top);Y.append(em);
  const B=$('ss');B.replaceChildren();const secs=[];let weak=null;if(!S.length)B.append(el('p','Enter your marks for each section to see where you stand in each one.','mute'));
- S.forEach(q=>{const c=E.sec[q.i],pc=Math.max(0,Math.min(100,q.m/c.m*100)),cut=cutOf(c),bad=cut!=null&&q.m<cut,d=el('div',null,'se'+(bad?' bad':'')),t=el('div');t.append(el('span',c.n),el('b',f2(q.m)+' of '+c.m));const u=el('u');u.style.setProperty('--p',pc+'%');
+ S.forEach(q=>{const c=E.sec[q.i],pc=Math.max(0,Math.min(100,q.m/c.m*100)),cut=cutOf(c),bad=cut!=null&&q.m<cut,d=el('div',null,'se'+(bad?' bad':cut!=null?' clr':'')),t=el('div');t.append(el('span',c.n),el('b',f2(q.m)+' of '+c.m));const u=el('u');u.style.setProperty('--p',pc+'%');
   const U=q.a==null?c.sm:c.sa,x=[];let st=null;if(q.a!=null)x.push(q.a+' attempted, '+(q.a?Math.round((q.a-q.w)/q.a*100)+'% right':'none right')+'.');
   if(sf&&q.a!=null&&q.a<sf.s[q.i][0])say('You attempted '+q.a+' in '+c.n+'. The good range for '+(sf.l?'your shift':'this exam')+' starts at '+sf.s[q.i][0]+'.');
   if(U.length){const y=q.a==null?q.m:q.a;st=rk(U,y);x.push('Rank'+NB+st.r+NB+'of'+NB+st.n+'.');if(!weak||st.b<weak.b)weak={n:c.n,b:st.b}}
@@ -263,7 +263,8 @@ function result({tot,att,lost,S,nw}){
  const ow=own(cat);if(ow&&!E.out&&!E.exp)say('Our estimate for the '+cat+' cut-off is '+ow[0]+' to '+ow[1]+' out of '+E.scale+'. Your score is '+f2(sc)+'.');
  const pv=MINE.get()[E.id];if(!est&&pv&&pv.est!=null)say('You expected '+f2(pv.est)+' and you got '+f2(tot)+'. '+(Math.abs(tot-pv.est)<=E.max*.02?'You judge your own paper well.':tot<pv.est?'You scored '+r2(pv.est-tot)+' less than you thought, so more of your answers were wrong than you guessed.':'You scored '+r2(tot-pv.est)+' more than you thought.'));
  if(!E.out)say('Start preparing for the next exam now. Don’t wait for this result.');
- CARD={nm:nm||'Your rank card',anon:!nm,sub:full(E)+', '+cat,sc:f2(sc),of:'out of '+E.scale,w1,h,p,low:low||h==='Borderline',ranks,secs,est,nw,safe:ref!=null?safe(ref):null,weak:fail.length?fail.join(', ').replace(/, ([^,]*)$/,' and $1'):weak&&S.length>1?weak.n:'',cuts:secs.some(q=>q[4]!=null)?'The gold mark is the '+(E.out?'':'last ')+'section cut-off.':'',ga:sf?$('ga').textContent:'',foot:($('by').textContent?$('by').textContent+' ':'')+(ranks.length?'Each bubble is one Abith Sir English student. This is not the all-India rank.':'This is not an official result.')};$('cs2').textContent='';saveBox({tot,att,S,nw});shade()}
+ const wk=fail.length||!weak||S.length<2?-1:secs.findIndex(q=>q[0]===weak.n);if(wk>=0){B.children[wk].classList.add('wk');secs[wk][6]=1;if(!$('lg').classList.contains('hide'))$('lg').textContent+=' The orange one is where to work first.'}
+ CARD={tone,nm:nm||'Your rank card',anon:!nm,sub:full(E)+', '+cat,sc:f2(sc),of:'out of '+E.scale,w1,h,p,low:low||h==='Borderline',ranks,secs,est,nw,safe:ref!=null?safe(ref):null,weak:fail.length?fail.join(', ').replace(/, ([^,]*)$/,' and $1'):weak&&S.length>1?weak.n:'',cuts:secs.some(q=>q[4]!=null)?'The dark mark is the '+(E.out?'':'last ')+'section cut-off.':'',ga:sf?$('ga').textContent:'',foot:($('by').textContent?$('by').textContent+' ':'')+(ranks.length?'Each bubble is one Abith Sir English student. This is not the all-India rank.':'This is not an official result.')};$('cs2').textContent='';saveBox({tot,att,S,nw});shade()}
 
 /* The hall: one bubble for each student, stacked over the number they attempted or scored. */
 function hall(W,H,small){const{by,byM,R}=pool();if(R.length<30)return null;const V=R.map(x=>x.v).sort((a,b)=>a-b),a=Math.floor(V[0]/10)*10,b=Math.ceil((V[V.length-1]+.1)/10)*10;
@@ -275,8 +276,8 @@ const step=g=>g.W<500?20:10;
 function build(){const s=$('fd');s.classList.remove('hide');const W=s.clientWidth;if(!E||!W)return;const H=innerWidth<=640?250:290;G=hall(W,H,42);if(G){const gap=Math.min(...G.O.map(o=>o.y))-G.d-(G.line!=null?50:34),h=H-Math.max(0,gap);s.style.height=h+'px';G=hall(W,h,42)};s.replaceChildren();if(!G){s.classList.add('hide');shade();return}
  G.O.forEach(o=>{o.e=sv('circle',{cx:o.x,cy:o.y,r:G.r,class:'s'});o.e.style.transitionDelay=Math.round(o.x/G.W*260)+'ms';s.append(o.e)});
  for(let v=Math.ceil(G.a/step(G))*step(G);v<=G.b;v+=step(G)){const x=G.X(v);s.append(sv('text',{x,y:G.base+25,'text-anchor':x<12?'start':x>W-12?'end':'middle'},v))}
- s.append(sv('text',{x:W/2,y:G.base+48,'text-anchor':'middle'},G.byM?(G.by==='e'?'Expected marks out of ':'Marks out of ')+E.max:G.ga?(W<500?'Attempts. White line: good attempts, ':'Questions attempted. The white line marks good attempts, ')+G.ga[0]+' to '+G.ga[1]:'Questions attempted'));
- if(G.ga){const x0=Math.max(0,G.X(G.ga[0])),x1=Math.min(W,G.X(G.ga[1]));s.append(sv('rect',{x:x0,y:G.base+3,width:x1-x0,height:4,fill:'#fff'}))}
+ s.append(sv('text',{x:W/2,y:G.base+48,'text-anchor':'middle'},G.byM?(G.by==='e'?'Expected marks out of ':'Marks out of ')+E.max:G.ga?(W<500?'Attempts. Green line: good attempts, ':'Questions attempted. The green line marks good attempts, ')+G.ga[0]+' to '+G.ga[1]:'Questions attempted'));
+ if(G.ga){const x0=Math.max(0,G.X(G.ga[0])),x1=Math.min(W,G.X(G.ga[1]));s.append(sv('rect',{x:x0,y:G.base+3,width:x1-x0,height:4,fill:'#4cd39a'}))}
  if(G.line!=null){const x=G.X(G.line);s.append(sv('line',{x1:x,x2:x,y1:22,y2:G.base,stroke:'#fff','stroke-width':2.5}),sv('text',{x,y:14,class:'cl','text-anchor':x<70?'start':x>W-70?'end':'middle'},'Cut-off '+r2(G.line)))}
  const g=sv('g',{id:'me'});g.append(sv('line',{stroke:'#f5b800','stroke-width':2}),sv('circle',{r:Math.max(G.r*1.2,7),fill:'#f5b800'}),sv('text',{class:'yl'}));s.append(g);shade()}
 function shade(){const c=$('cap');if(!G){c.textContent='Not enough of our students have entered '+(E?E.n:'this exam')+' yet, so there is no rank here. You can still check your score against the cut-offs.';return}
@@ -321,31 +322,32 @@ function paint(){const W=1080,P=64,NAVY='#12305f',GOLD='#f5b800',NIGHT='#14203a'
   F(600,44);const ow=g.measureText(c.of).width+22;const sz=fit(c.sc,800,232,W-2*P-ow,120,'expanded');y=196+sz*.76;T(c.sc,P-8,y,'#fff');const sx=P-8+g.measureText(c.sc).width+22;F(600,44);T(c.of,sx,y,'#fff');
   y+=56;F(500,34);T([c.nw?'Every answer counted as right':c.est?'Estimated from attempts':'Actual marks',c.safe!=null?'Safe score '+c.safe:''].filter(Boolean).join('. ')+'.',P,y,PALE);y+=36;
   /* verdict: full width band */
-  const good=!c.low,mid=c.h==='Borderline';const vs=fit(c.h,800,70,W-2*P,44,'expanded');F(500,35);const L=wrap(c.p,W-2*P),vh=46+vs*.72+20+L.length*46+20;
-  g.fillStyle=good?GOLD:'#fff';g.fillRect(0,y,W,vh);if(mid){g.fillStyle=GOLD;g.fillRect(0,y,W,12)}
-  F(800,vs,'expanded');T(c.h,P-3,y+46+vs*.72,NIGHT);F(500,35);L.forEach((t,i)=>T(t,P,y+46+vs*.72+54+i*46,NIGHT));y+=vh;
+  const[VB,VT]={go:['#0f7a4f','#fff'],mid:['#f28c1b',NIGHT],low:['#c0302b','#fff'],na:[SKY,NIGHT]}[c.tone];const vs=fit(c.h,800,70,W-2*P,44,'expanded');F(500,35);const L=wrap(c.p,W-2*P),vh=46+vs*.72+20+L.length*46+20;
+  g.fillStyle=VB;g.fillRect(0,y,W,vh);
+  F(800,vs,'expanded');T(c.h,P-3,y+46+vs*.72,VT);F(500,35);L.forEach((t,i)=>T(t,P,y+46+vs*.72+54+i*46,VT));y+=vh;
   /* hall */
   let has=false;if(YOU!=null){const G=hall(W-2*P,hh||250,90);if(G){has=true;y+=26;if(hh){g.save();g.translate(P,y);
    G.O.forEach(o=>{g.beginPath();g.arc(o.x,o.y,o.v<YOU?G.r:G.r-1.2,0,7);if(o.v<YOU){g.fillStyle=SKY;g.fill()}else{g.strokeStyle='#7fa0d9';g.lineWidth=2.4;g.stroke()}});
    F(600,30);for(let v=Math.ceil(G.a/20)*20;v<=G.b;v+=20){const x=G.X(v);T(v,x,G.base+44,PALE,x<16?'left':x>G.W-16?'right':'center')}
-   if(G.ga){const a=Math.max(0,G.X(G.ga[0])),b=Math.min(G.W,G.X(G.ga[1]));g.fillStyle='#fff';g.fillRect(a,G.base+6,b-a,7)}
+   if(G.ga){const a=Math.max(0,G.X(G.ga[0])),b=Math.min(G.W,G.X(G.ga[1]));g.fillStyle='#4cd39a';g.fillRect(a,G.base+6,b-a,9)}
    if(G.line!=null){const x=G.X(G.line);g.fillStyle='#fff';g.fillRect(x-2,44,4,G.base-44);F(700,32);T('Cut-off '+r2(G.line),x,34,'#fff',x<120?'left':x>G.W-120?'right':'center')}
    const p=G.spot(YOU);let ty=p.ty-22;if(G.line!=null&&Math.abs(G.X(G.line)-p.x)<230)ty=Math.max(ty,84);g.fillStyle=GOLD;g.fillRect(p.x-2,ty+8,4,Math.max(0,p.y-ty-8));g.beginPath();g.arc(p.x,p.y,Math.max(G.r*1.35,13),0,7);g.fill();F(800,46);{const w=g.measureText('You '+YOU).width,lx=G.line!=null?G.X(G.line):null;let x=Math.max(w/2,Math.min(G.W-w/2,p.x));if(lx!=null&&Math.abs(lx-x)<w/2+14){const l=p.x<lx||lx+14+w>G.W;x=l&&lx-14-w>0?lx-14-w/2:lx+14+w/2}T('You '+YOU,x,ty,GOLD,'center')};g.restore()}
-   y+=(hh||250)+34;F(500,30);T(G.byM?(G.by==='e'?'Expected marks out of ':'Marks out of ')+E.max:'Questions attempted'+(G.ga?'. White line: good attempts, '+G.ga[0]+' to '+G.ga[1]:''),W/2,y,PALE,'center');y+=10}}
+   y+=(hh||250)+34;F(500,30);T(G.byM?(G.by==='e'?'Expected marks out of ':'Marks out of ')+E.max:'Questions attempted'+(G.ga?'. Green line: good attempts, '+G.ga[0]+' to '+G.ga[1]:''),W/2,y,PALE,'center');y+=10}}
   /* ranks */
-  if(c.ranks.length){y+=74;const n=c.ranks.length,cw=(W-2*P)/n;c.ranks.forEach((r,i)=>{const x=P+i*cw;fit(r[1],800,n>3?44:56,cw-18,30);T(r[1],x,y,'#fff');const t=r[0].replace(/, by (attempts|expected score)$/,'').replace('of students are below you','are below you');fit(t,500,31,cw-14,22);T(t,x,y+42,PALE)});y+=42}
+  if(c.ranks.length){y+=74;const n=c.ranks.length,cw=(W-2*P)/n;c.ranks.forEach((r,i)=>{const x=P+i*cw;fit(r[1],800,n>3?44:56,cw-18,30);T(r[1],x,y,/%$/.test(r[1])?SKY:'#fff');const t=r[0].replace(/, by (attempts|expected score)$/,'').replace('of students are below you','are below you');fit(t,500,31,cw-14,22);T(t,x,y+42,PALE)});y+=42}
   y+=44;
   /* sections: white sheet */
   const top=y,N=c.secs.length;if(N){const rh=N>4?78:86,h=34+N*rh+(c.cuts?50:0)+(c.weak?64:0)+10;g.fillStyle='#fff';g.fillRect(0,top,W,h);y=top+34;
-   c.secs.forEach(q=>{F(800,38);const mw=Math.max(150,g.measureText(q[1]).width);T(q[1],W-P,y+36,NIGHT,'right');fit(q[0],600,36,W-2*P-mw-20,26);T(q[0],P,y+36,q[5]?'#b3261e':NIGHT);
-    const by=y+52,w=W-2*P;g.fillStyle='#dde6f5';g.fillRect(P,by,w,14);g.fillStyle=q[5]?'#b3261e':NAVY;g.fillRect(P,by,w*q[2]/100,14);if(q[4]!=null){const x=P+w*q[4]/100;g.fillStyle='#fff';g.fillRect(x-5,by-7,10,28);g.fillStyle=GOLD;g.fillRect(x-3,by-7,6,28)}y+=rh});
-   if(c.cuts){g.fillStyle=GOLD;g.fillRect(P,y+6,6,28);F(500,29);T(c.cuts,P+20,y+31,'#4c5b78');y+=50}
-   if(c.weak){fit('Work on '+c.weak+' first.',700,35,W-2*P,24);T('Work on '+c.weak+' first.',P,y+38,NIGHT);y+=64}y=top+h}
-  /* foot */
-  y+=46;F(500,27);wrap(c.foot,W-2*P).forEach(t=>{T(t,P,y,PALE);y+=35});y+=14;F(700,34);T('Check yours free',P,y,'#fff');const u='mentorship.abithsirenglish.com/rank.html',x=P+g.measureText('Check yours free').width+20;fit(u,700,34,W-P-x,24);T(u,x,y,GOLD);y+=44;
+   c.secs.forEach(q=>{F(800,38);const mw=Math.max(150,g.measureText(q[1]).width);T(q[1],W-P,y+36,NIGHT,'right');fit(q[0],600,36,W-2*P-mw-20,26);T(q[0],P,y+36,q[5]?'#c0302b':NIGHT);
+    const by=y+52,w=W-2*P;g.fillStyle='#dde6f5';g.fillRect(P,by,w,14);g.fillStyle=q[5]?'#c0302b':q[6]?'#f28c1b':q[4]!=null?'#0f7a4f':'#2f6fc4';g.fillRect(P,by,w*q[2]/100,14);if(q[4]!=null){const x=P+w*q[4]/100;g.fillStyle='#fff';g.fillRect(x-5,by-7,10,28);g.fillStyle=NIGHT;g.fillRect(x-3,by-7,6,28)}y+=rh});
+   if(c.cuts){g.fillStyle=NIGHT;g.fillRect(P,y+6,6,28);F(500,29);T(c.cuts,P+20,y+31,'#4c5b78');y+=50}
+   if(c.weak){fit('Work on '+c.weak+' first.',700,35,W-2*P-42,24);const bd=c.secs.some(q=>q[5])||c.tone==='low'&&!c.secs.some(q=>q[6]);g.fillStyle=bd?'#c0302b':'#f28c1b';g.fillRect(P,y+14,26,26);T('Work on '+c.weak+' first.',P+42,y+38,NIGHT);y+=64}y=top+h}
+  /* foot: darker, so the sheet and the chart stay the main things */
+  g.fillStyle='#0b1f42';g.fillRect(0,y,W,2600-y);
+  y+=46;F(500,27);wrap(c.foot,W-2*P).forEach(t=>{T(t,P,y,PALE);y+=35});y+=14;F(700,34);T('Check yours free',P,y,SKY);const u='mentorship.abithsirenglish.com/rank.html',x=P+g.measureText('Check yours free').width+20;fit(u,700,34,W-P-x,24);T(u,x,y,'#fff');y+=44;
   return{k,y,has}};
  let a=draw(0),h=0;if(a.has){h=Math.max(250,Math.min(700,250+1920-a.y));a=draw(h)}
- const o=document.createElement('canvas');o.width=W;o.height=Math.round(a.y>1860&&a.y<1920?1920:a.y);const z=o.getContext('2d');z.fillStyle=NAVY;z.fillRect(0,0,W,o.height);z.drawImage(a.k,0,0);return o}
+ const o=document.createElement('canvas');o.width=W;o.height=Math.round(a.y>1860&&a.y<1920?1920:a.y);const z=o.getContext('2d');z.fillStyle='#0b1f42';z.fillRect(0,0,W,o.height);z.drawImage(a.k,0,0);return o}
 $('img').onclick=async()=>{const m=$('cs2');try{await document.fonts.ready;const b=await new Promise(r=>paint().toBlob(r,'image/png')),n='rank-card.png';if(window.claude&&claude.use){const d=await claude.use('downloads');if(!d)throw 0;await d.save({filename:n,data:b})}else{const a=el('a');a.href=URL.createObjectURL(b);a.download=n;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),9e3)}m.textContent='Saved.'}catch(e){m.textContent=e&&e.code==='declined'?'':'Saving is not allowed here. Take a screenshot.'}};
 }
 </script>
