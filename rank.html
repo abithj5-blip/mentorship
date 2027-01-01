@@ -102,7 +102,7 @@ input[type=number]{appearance:textfield;-moz-appearance:textfield}input[type=num
 .lg{font-size:16px;color:var(--mute);margin-top:6px}.lg::before{content:"";display:inline-block;width:3px;height:15px;background:var(--ink);margin-right:8px;vertical-align:-2px}
 details{margin-top:12px;max-width:80ch}summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:center;gap:10px;list-style:none}summary::-webkit-details-marker{display:none}summary::before{content:"";width:9px;height:9px;border:solid var(--bar);border-width:0 2.5px 2.5px 0;transform:rotate(-45deg);transition:transform .2s;margin-left:3px}details[open]>summary::before{transform:rotate(45deg)}
 #dw .first{border:0;padding-top:0}#dw .first h2,#dw .wm{font-size:25px}#dw .wm{border-top:1.5px solid var(--rule);padding-top:20px}
-#cs2:empty{display:none}#pic img{display:block;width:100%;max-width:440px;height:auto;margin-top:12px;border-radius:6px}#pic p{margin-top:4px}
+#cs2:empty{display:none}#pic img{display:block;width:100%;max-width:400px;height:auto;margin-top:12px}#pic p{margin-top:4px}
 .note{display:block;border-top:3px solid var(--navy);padding-top:12px;max-width:none}.note details{margin:0}.note p{margin-top:8px}.note summary{color:var(--ink);font-size:17px}:root[data-theme=dark] .note{border-color:var(--rule)}
 #tb td span{white-space:nowrap}
 @media(max-width:900px){
@@ -252,10 +252,10 @@ function result({tot,att,lost,S,nw}){
   if(U.length){const y=q.a==null?q.m:q.a;st=rk(U,y);x.push('Rank'+NB+st.r+NB+'of'+NB+st.n+'.');if(!weak||st.b<weak.b)weak={n:c.n,b:st.b}}
   const cl=cut==null?'':(bad?'Below':'Clears')+' the '+(E.out?'':'last ')+'section cut-off'+NB+'of'+NB+cut+'.',s=el('small',x.join(' ')+(bad?' ':''));if(bad)s.append(el('b',cl));if(cut!=null){const k=el('em');k.style.setProperty('--c',Math.min(100,cut/c.m*100)+'%');u.append(k)}
   if(bad)say(c.n+' is '+r2(cut-q.m)+' marks below the '+(E.out?'':'last ')+'section cut-off. You must clear every section, even with a high total.');
-  d.append(t,u,s);B.append(d);secs.push([c.n,f2(q.m)+' / '+c.m,pc,[...x,cl].filter(Boolean).join(' ')])});
+  d.append(t,u,s);B.append(d);secs.push([c.n,f2(q.m)+' / '+c.m,pc,'',cut==null?null:Math.min(100,cut/c.m*100),bad])});
  if(xv!==''&&+xv<xc)say(E.extra[0]+' is '+r2(xc-xv)+' marks below its cut-off of '+xc+'. It counts like any other section.');
  $('lg').classList.toggle('hide',!S.some(q=>cutOf(E.sec[q.i])!=null));$('lg').textContent='The mark on each bar is the '+(E.out?'':'last ')+'section cut-off.'+(est&&E.sec.some(c=>c.sa.length)?' Section ranks are by attempts.':'');
- if(weak&&S.length>1)say(weak.n+' is your weakest section against our students'+(est?' on attempts':'')+': '+weak.b+'% of them are below you there. Work on it first.');
+ if(weak&&S.length>1)say(weak.n+' is your weakest section against our students'+(est?' on attempts':'')+': '+weak.b+'% of them are below you there.'+(!fail.length||fail.includes(weak.n)?' Work on it first.':''));
  const gl=$('gl');gl.replaceChildren();{const w=weak&&S.length>1?weak.n:'',H=!w||E.g==='TNPSC'||E.g==='SSC'?null:/quan|numer|data/i.test(w)?['quants.html','See the Quants mentorship']:/engl/i.test(w)?['english.html','See the English mentorship']:/aware/i.test(w)?['current-affairs.html','See the Current Affairs mentorship']:/reason/i.test(w)?['test.html','Take the free 20-minute test']:null;if(H){const a=el('a',H[1]);a.href=(LIVE?'':HOME)+H[0];if(!LIVE)a.target='_blank';a.className='btn';gl.append(el('p','Weakest section: '+w+'.'),a)}gl.classList.toggle('hide',!H)}
  if(how==='m'){const w=E.max*.03,near=E.m.filter(x=>Math.abs(x[0]-tot)<=w);if(near.length>=8)say('Of the '+near.length+' students who scored within '+r2(w)+' marks of you, '+near.filter(x=>x[2]).length+' cleared. That mixes all categories.')}
  if(est&&lost>0)say('Wrong answers cost you about '+r2(lost)+' marks in penalty. Leaving those questions would have given you '+r2(tot+lost)+' out of '+E.max+'.');
@@ -263,7 +263,7 @@ function result({tot,att,lost,S,nw}){
  const ow=own(cat);if(ow&&!E.out&&!E.exp)say('Our estimate for the '+cat+' cut-off is '+ow[0]+' to '+ow[1]+' out of '+E.scale+'. Your score is '+f2(sc)+'.');
  const pv=MINE.get()[E.id];if(!est&&pv&&pv.est!=null)say('You expected '+f2(pv.est)+' and you got '+f2(tot)+'. '+(Math.abs(tot-pv.est)<=E.max*.02?'You judge your own paper well.':tot<pv.est?'You scored '+r2(pv.est-tot)+' less than you thought, so more of your answers were wrong than you guessed.':'You scored '+r2(tot-pv.est)+' more than you thought.'));
  if(!E.out)say('Start preparing for the next exam now. Don’t wait for this result.');
- CARD={nm:nm||'Your rank card',anon:!nm,sub:full(E)+', '+cat,sc:f2(sc),of:'out of '+E.scale,w1,h,p,low:low||h==='Borderline',ranks,secs,ga:sf?$('ga').textContent:'',foot:($('by').textContent?$('by').textContent+' ':'')+'Each bubble is one Abith Sir English student. This is not the all-India rank.'};$('cs2').textContent='';saveBox({tot,att,S,nw});shade()}
+ CARD={nm:nm||'Your rank card',anon:!nm,sub:full(E)+', '+cat,sc:f2(sc),of:'out of '+E.scale,w1,h,p,low:low||h==='Borderline',ranks,secs,est,nw,safe:ref!=null?safe(ref):null,weak:fail.length?fail.join(', ').replace(/, ([^,]*)$/,' and $1'):weak&&S.length>1?weak.n:'',cuts:secs.some(q=>q[4]!=null)?'The gold mark is the '+(E.out?'':'last ')+'section cut-off.':'',ga:sf?$('ga').textContent:'',foot:($('by').textContent?$('by').textContent+' ':'')+(ranks.length?'Each bubble is one Abith Sir English student. This is not the all-India rank.':'This is not an official result.')};$('cs2').textContent='';saveBox({tot,att,S,nw});shade()}
 
 /* The hall: one bubble for each student, stacked over the number they attempted or scored. */
 function hall(W,H,small){const{by,byM,R}=pool();if(R.length<30)return null;const V=R.map(x=>x.v).sort((a,b)=>a-b),a=Math.floor(V[0]/10)*10,b=Math.ceil((V[V.length-1]+.1)/10)*10;
@@ -306,20 +306,46 @@ $('sf').onsubmit=async e=>{e.preventDefault();const m=$('sm2'),b=$('sb'),nm=$('n
 const say1=()=>{const c=CARD;return[c.sub+': my '+(D0&&D0.att!=null?'expected ':'')+'score is '+c.sc+' '+c.of+'. '+c.h+'.',c.ranks[0]?c.ranks[0][1]+' '+c.ranks[0][0]+'.':'','Check yours free: '+linkOf(E)].filter(Boolean).join('\n')};
 $('wa').onclick=async()=>{const t=say1();try{await document.fonts.ready;const b=await new Promise(r=>paint().toBlob(r,'image/png')),f=new File([b],'rank-card.png',{type:'image/png'});if(navigator.canShare&&navigator.canShare({files:[f]})&&matchMedia('(pointer:coarse)').matches){await navigator.share({files:[f],text:t});return}}catch(e){if(e&&e.name==='AbortError')return}window.open('https://wa.me/?text='+encodeURIComponent(t),'_blank','noopener')};
 $('cpy').onclick=async()=>{const c=CARD;try{await navigator.clipboard.writeText([c.anon?'':c.nm,c.sub,'Score '+c.sc+' '+c.of+'. '+c.h+'. '+c.p,...c.ranks.map(r=>r[1]+' '+r[0]),c.ga,'This is not the all-India rank.'].filter(Boolean).join('\n'));$('cs2').textContent='Copied.'}catch{$('cs2').textContent='Copy is not allowed here. Take a screenshot.'}};
-function paint(){const c=CARD,W=1080,P=64,k=document.createElement('canvas'),g=k.getContext('2d');k.width=W;k.height=3200;let y=0;const F=(w,s,x)=>{g.font=w+' '+s+'px "Anek Tamil",Calibri,sans-serif';try{g.fontStretch=x||'normal'}catch{}};
- const wrap=(t,x,w,lh)=>{let l='';for(const o of t.split(' ')){if(l&&g.measureText(l+o).width>w){g.fillText(l.trim(),x,y);y+=lh;l=''}l+=o+' '}g.fillText(l.trim(),x,y);y+=lh};
- g.fillStyle='#12305f';g.fillRect(0,0,W,3200);const im=document.querySelector('.bar img');if(im.naturalWidth){const h=84,w=im.naturalWidth/im.naturalHeight*h;g.drawImage(im,W-P-w,50,w,h)}
- y=108;g.fillStyle='#fff';let s=56;do F(700,s);while(g.measureText(c.nm).width>690&&--s>30);g.fillText(c.nm,P,y);y+=48;F(400,34);g.fillStyle='#d3def2';g.fillText(c.sub,P,y);
- y+=180;F(800,176,'expanded');g.fillStyle='#fff';g.fillText(c.sc,P-6,y);const x=P+g.measureText(c.sc).width;F(600,42);g.fillText(c.of,x+14,y);y+=56;F(400,32);g.fillStyle='#d3def2';wrap(c.w1,P,W-2*P,42);
- y+=6;const top=y,bx=()=>{y=top+68;F(800,52,'expanded');g.fillText(c.h,P+30,y);y+=48;F(400,33);wrap(c.p,P+30,W-2*P-60,43)};bx();const bh=y-top-6;g.fillStyle=c.low?'#fff':'#f5b800';g.fillRect(P,top,W-2*P,bh);g.fillStyle='#14203a';bx();
- if(YOU!=null){y+=10;const G=hall(W-2*P,360,75);g.save();g.translate(P,y);G.O.forEach(o=>{g.beginPath();g.arc(o.x,o.y,G.r,0,7);if(o.v<YOU){g.fillStyle='#a9c6f7';g.fill()}else{g.strokeStyle='#7fa0d9';g.lineWidth=2.5;g.stroke()}});
-  F(500,26);g.fillStyle='#d3def2';g.textAlign='center';for(let v=Math.ceil(G.a/10)*10;v<=G.b;v+=10){const x=G.X(v);g.textAlign=x<12?'left':x>G.W-12?'right':'center';g.fillText(v,x,G.base+36)}g.textAlign='center';if(G.ga){g.fillStyle='#fff';g.fillRect(G.X(G.ga[0]),G.base+5,G.X(G.ga[1])-G.X(G.ga[0]),5)}
-  if(G.line!=null){const x=G.X(G.line);g.fillStyle='#fff';g.fillRect(x-2,30,4,G.base-30);F(700,27);g.textAlign=x<110?'left':x>G.W-110?'right':'center';g.fillText('Cut-off '+r2(G.line),x,20);g.textAlign='center'}
-  const p=G.spot(YOU);g.fillStyle='#f5b800';g.beginPath();g.arc(p.x,p.y,G.r*1.3,0,7);g.fill();F(800,32);g.fillText('You '+YOU,Math.max(70,Math.min(G.W-70,p.x)),p.ty-14);g.fillRect(p.x-1.5,p.ty-8,3,Math.max(0,p.y-p.ty+8));g.restore();y+=400;
-  F(400,27);g.fillStyle='#d3def2';g.textAlign='center';g.fillText(G.byM?(G.by==='e'?'Expected marks out of ':'Marks out of ')+E.max:'Questions attempted'+(G.ga?'. White line: good attempts, '+G.ga[0]+' to '+G.ga[1]:''),W/2,y-16);g.textAlign='left';y+=52}else y+=60;
- c.ranks.forEach((r,i)=>{const x=P+i*(W-2*P)/c.ranks.length;F(800,42);g.fillStyle='#fff';g.fillText(r[1],x,y);F(400,26);g.fillStyle='#d3def2';const y0=y;y+=36;wrap(r[0].replace(/, by (attempts|expected score)$/,''),x,(W-2*P)/c.ranks.length-24,32);y=y0});if(c.ranks.length)y+=102;if(c.ga){F(400,30);g.fillStyle='#fff';y+=14;wrap(c.ga,P,W-2*P,40)}y+=46;
- c.secs.forEach(q=>{g.fillStyle='#3a5a92';g.fillRect(P,y-44,W-2*P,2);F(600,34);g.fillStyle='#fff';g.fillText(q[0],P,y);F(800,36);g.textAlign='right';g.fillText(q[1],W-P,y);g.textAlign='left';y+=18;g.fillStyle='#3a5a92';g.fillRect(P,y,W-2*P,10);g.fillStyle='#a9c6f7';g.fillRect(P,y,(W-2*P)*q[2]/100,10);y+=44;F(400,28);g.fillStyle='#d3def2';wrap(q[3],P,W-2*P,36);y+=44});
- F(400,26);g.fillStyle='#d3def2';wrap(c.foot,P,W-2*P,34);y+=14;F(700,30);g.fillStyle='#f5b800';g.fillText('Check yours free: mentorship.abithsirenglish.com/rank.html',P,y);y+=54;const o=document.createElement('canvas');o.width=W;o.height=y;o.getContext('2d').drawImage(k,0,0);return o}
+/* The result picture, 1080 x 1920 so it fills a WhatsApp status. The bubble hall takes whatever height the rest leaves. */
+function paint(){const W=1080,P=64,NAVY='#12305f',GOLD='#f5b800',NIGHT='#14203a',SKY='#a9c6f7',PALE='#d3def2',c=CARD;
+ const draw=hh=>{const k=document.createElement('canvas'),g=k.getContext('2d');k.width=W;k.height=2600;let y=0;
+  const F=(w,s,x)=>{g.font=w+' '+s+'px "Anek Tamil",Calibri,sans-serif';try{g.fontStretch=x||'normal'}catch{}};
+  const T=(t,x,yy,col,al)=>{g.fillStyle=col;g.textAlign=al||'left';g.fillText(t,x,yy);g.textAlign='left'};
+  const fit=(t,w,s,max,min,x)=>{do F(w,s,x);while(g.measureText(t).width>max&&(s-=2)>=min);return s};
+  const wrap=(t,w)=>{const o=[];let l='';for(const q of t.split(' ')){if(l&&g.measureText(l+' '+q).width>w){o.push(l);l=q}else l=l?l+' '+q:q}if(l)o.push(l);return o};
+  g.fillStyle=NAVY;g.fillRect(0,0,W,2600);
+  /* who */
+  const im=document.querySelector('.bar img');let lw=0;if(im.naturalWidth){const h=104;lw=im.naturalWidth/im.naturalHeight*h;g.drawImage(im,W-P-lw+12,46,lw,h)}
+  const s0=fit(c.anon?'My result':c.nm,700,64,W-2*P-lw-20,38);T(c.anon?'My result':c.nm,P,104,'#fff');F(500,36);T(c.sub,P,154,PALE);
+  /* score */
+  F(600,44);const ow=g.measureText(c.of).width+22;const sz=fit(c.sc,800,232,W-2*P-ow,120,'expanded');y=196+sz*.76;T(c.sc,P-8,y,'#fff');const sx=P-8+g.measureText(c.sc).width+22;F(600,44);T(c.of,sx,y,'#fff');
+  y+=56;F(500,34);T([c.nw?'Every answer counted as right':c.est?'Estimated from attempts':'Actual marks',c.safe!=null?'Safe score '+c.safe:''].filter(Boolean).join('. ')+'.',P,y,PALE);y+=36;
+  /* verdict: full width band */
+  const good=!c.low,mid=c.h==='Borderline';const vs=fit(c.h,800,70,W-2*P,44,'expanded');F(500,35);const L=wrap(c.p,W-2*P),vh=46+vs*.72+20+L.length*46+20;
+  g.fillStyle=good?GOLD:'#fff';g.fillRect(0,y,W,vh);if(mid){g.fillStyle=GOLD;g.fillRect(0,y,W,12)}
+  F(800,vs,'expanded');T(c.h,P-3,y+46+vs*.72,NIGHT);F(500,35);L.forEach((t,i)=>T(t,P,y+46+vs*.72+54+i*46,NIGHT));y+=vh;
+  /* hall */
+  let has=false;if(YOU!=null){const G=hall(W-2*P,hh||250,90);if(G){has=true;y+=26;if(hh){g.save();g.translate(P,y);
+   G.O.forEach(o=>{g.beginPath();g.arc(o.x,o.y,o.v<YOU?G.r:G.r-1.2,0,7);if(o.v<YOU){g.fillStyle=SKY;g.fill()}else{g.strokeStyle='#7fa0d9';g.lineWidth=2.4;g.stroke()}});
+   F(600,30);for(let v=Math.ceil(G.a/20)*20;v<=G.b;v+=20){const x=G.X(v);T(v,x,G.base+44,PALE,x<16?'left':x>G.W-16?'right':'center')}
+   if(G.ga){const a=Math.max(0,G.X(G.ga[0])),b=Math.min(G.W,G.X(G.ga[1]));g.fillStyle='#fff';g.fillRect(a,G.base+6,b-a,7)}
+   if(G.line!=null){const x=G.X(G.line);g.fillStyle='#fff';g.fillRect(x-2,44,4,G.base-44);F(700,32);T('Cut-off '+r2(G.line),x,34,'#fff',x<120?'left':x>G.W-120?'right':'center')}
+   const p=G.spot(YOU);let ty=p.ty-22;if(G.line!=null&&Math.abs(G.X(G.line)-p.x)<230)ty=Math.max(ty,84);g.fillStyle=GOLD;g.fillRect(p.x-2,ty+8,4,Math.max(0,p.y-ty-8));g.beginPath();g.arc(p.x,p.y,Math.max(G.r*1.35,13),0,7);g.fill();F(800,46);{const w=g.measureText('You '+YOU).width,lx=G.line!=null?G.X(G.line):null;let x=Math.max(w/2,Math.min(G.W-w/2,p.x));if(lx!=null&&Math.abs(lx-x)<w/2+14){const l=p.x<lx||lx+14+w>G.W;x=l&&lx-14-w>0?lx-14-w/2:lx+14+w/2}T('You '+YOU,x,ty,GOLD,'center')};g.restore()}
+   y+=(hh||250)+34;F(500,30);T(G.byM?(G.by==='e'?'Expected marks out of ':'Marks out of ')+E.max:'Questions attempted'+(G.ga?'. White line: good attempts, '+G.ga[0]+' to '+G.ga[1]:''),W/2,y,PALE,'center');y+=10}}
+  /* ranks */
+  if(c.ranks.length){y+=74;const n=c.ranks.length,cw=(W-2*P)/n;c.ranks.forEach((r,i)=>{const x=P+i*cw;fit(r[1],800,n>3?44:56,cw-18,30);T(r[1],x,y,'#fff');const t=r[0].replace(/, by (attempts|expected score)$/,'').replace('of students are below you','are below you');fit(t,500,31,cw-14,22);T(t,x,y+42,PALE)});y+=42}
+  y+=44;
+  /* sections: white sheet */
+  const top=y,N=c.secs.length;if(N){const rh=N>4?78:86,h=34+N*rh+(c.cuts?50:0)+(c.weak?64:0)+10;g.fillStyle='#fff';g.fillRect(0,top,W,h);y=top+34;
+   c.secs.forEach(q=>{F(800,38);const mw=Math.max(150,g.measureText(q[1]).width);T(q[1],W-P,y+36,NIGHT,'right');fit(q[0],600,36,W-2*P-mw-20,26);T(q[0],P,y+36,q[5]?'#b3261e':NIGHT);
+    const by=y+52,w=W-2*P;g.fillStyle='#dde6f5';g.fillRect(P,by,w,14);g.fillStyle=q[5]?'#b3261e':NAVY;g.fillRect(P,by,w*q[2]/100,14);if(q[4]!=null){const x=P+w*q[4]/100;g.fillStyle='#fff';g.fillRect(x-5,by-7,10,28);g.fillStyle=GOLD;g.fillRect(x-3,by-7,6,28)}y+=rh});
+   if(c.cuts){g.fillStyle=GOLD;g.fillRect(P,y+6,6,28);F(500,29);T(c.cuts,P+20,y+31,'#4c5b78');y+=50}
+   if(c.weak){fit('Work on '+c.weak+' first.',700,35,W-2*P,24);T('Work on '+c.weak+' first.',P,y+38,NIGHT);y+=64}y=top+h}
+  /* foot */
+  y+=46;F(500,27);wrap(c.foot,W-2*P).forEach(t=>{T(t,P,y,PALE);y+=35});y+=14;F(700,34);T('Check yours free',P,y,'#fff');const u='mentorship.abithsirenglish.com/rank.html',x=P+g.measureText('Check yours free').width+20;fit(u,700,34,W-P-x,24);T(u,x,y,GOLD);y+=44;
+  return{k,y,has}};
+ let a=draw(0),h=0;if(a.has){h=Math.max(250,Math.min(700,250+1920-a.y));a=draw(h)}
+ const o=document.createElement('canvas');o.width=W;o.height=Math.round(a.y>1860&&a.y<1920?1920:a.y);const z=o.getContext('2d');z.fillStyle=NAVY;z.fillRect(0,0,W,o.height);z.drawImage(a.k,0,0);return o}
 $('img').onclick=async()=>{const m=$('cs2');try{await document.fonts.ready;const b=await new Promise(r=>paint().toBlob(r,'image/png')),n='rank-card.png';if(window.claude&&claude.use){const d=await claude.use('downloads');if(!d)throw 0;await d.save({filename:n,data:b})}else{const a=el('a');a.href=URL.createObjectURL(b);a.download=n;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),9e3)}m.textContent='Saved.'}catch(e){m.textContent=e&&e.code==='declined'?'':'Saving is not allowed here. Take a screenshot.'}};
 }
 </script>
