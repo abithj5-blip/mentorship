@@ -75,6 +75,7 @@ function exams(ss) {
 }
 function doGet(e) {
   if (e && e.parameter && e.parameter.what === 'exams') return out(exams(book()));
+  if (e && e.parameter && e.parameter.what === 'predict') return ContentService.createTextOutput(predLive(book(), false)).setMimeType(ContentService.MimeType.JSON);
   const ss = book(), rows = ss.getSheetByName('Programmes').getDataRange().getDisplayValues();
   rows.shift();
   const enrolled = {};
@@ -532,6 +533,144 @@ function scoreResult(ss, d) {
   return { ok: true, open: true, found: true, name: txt(who[1]), state: txt(who[5]), cat: txt(who[6]), mains: Number(who[8]), entries: entries, ranks: ranks };
 }
 
+/* ---------- rank predictor (rank.html) ----------
+   Each entry is one row in the Predictor tab. The page gets only numbers: no name and no phone number ever leaves the sheet through predLive. */
+const PRED = {
+  ibpsckm: ["IBPS Clerk Mains", [[40, 50], [40, 40], [40, 60], [40, 50]], 0, 0.25, 1, 2026],
+  rrbpom: ["IBPS RRB PO Mains", [[40, 50], [40, 20], [40, 40], [40, 40], [40, 50]], 0, 0.25, 1, 2026],
+  sbickm: ["SBI Clerk Mains", [[50, 50], [40, 40], [50, 50], [50, 60]], 0, 0.25, 1, 2026],
+  rrbckm: ["IBPS RRB Clerk Mains", [[40, 50], [40, 20], [40, 40], [40, 40], [40, 50]], 0, 0.25, 1, 2026],
+  sbipom: ["SBI PO Mains", [[40, 60], [60, 60], [40, 20], [30, 60]], 30, 0.25, 0, 2026],
+  ibpspom: ["IBPS PO Mains", [[40, 60], [50, 60], [40, 20], [40, 60]], 25, 0.25, 0, 2026],
+  ibpsckp: ["IBPS Clerk Prelims", [[30, 30], [35, 35], [35, 35]], 0, 0.25, 1, 2026],
+  rrbpop: ["IBPS RRB PO Prelims", [[40, 40], [40, 40]], 0, 0.25, 1, 2026],
+  rrbckp: ["IBPS RRB Clerk Prelims", [[40, 40], [40, 40]], 0, 0.25, 1, 2026],
+  sbickp: ["SBI Clerk Prelims", [[30, 30], [35, 35], [35, 35]], 0, 0.25, 1, 2026],
+  ibpspop: ["IBPS PO Prelims", [[30, 30], [35, 30], [35, 40]], 0, 0.25, 0, 2026],
+  sbipop: ["SBI PO Prelims", [[40, 40], [30, 30], [30, 30]], 0, 0.25, 0, 2026],
+  ioblbo: ["IOB LBO", [[40, 40], [30, 60], [40, 40], [30, 60]], 0, 0.25, 1, 2026],
+  niclam: ["NICL Assistant Mains", [[40, 40], [40, 40], [40, 40], [40, 40], [40, 40]], 0, 0.25, 1, 2026],
+  niclap: ["NICL Assistant Prelims", [[30, 30], [35, 35], [35, 35]], 0, 0.25, 1, 2026],
+  niclaop: ["NICL AO Prelims", [[30, 30], [35, 35], [35, 35]], 0, 0.25, 0, 2026],
+  sscchsl: ["SSC CHSL Tier 1", [[25, 50], [25, 50], [25, 50], [25, 50]], 0, 0.25, 0, 2026],
+  ssccgl: ["SSC CGL Tier 1", [[25, 50], [25, 50], [25, 50], [25, 50]], 0, 0.25, 0, 2026],
+  tnpscg4: ["TNPSC Group 4", [[100, 150], [75, 112.5], [25, 37.5]], 0, 0, 0, 2027]
+};
+const PRED_CATS = ['General', 'OBC', 'EWS', 'SC', 'ST', 'BC', 'BC Muslim', 'MBC', 'SC Arunthathiyar'];
+function predSheet(ss) {
+  let sh = ss.getSheetByName('Predictor');
+  if (!sh) { sh = ss.insertSheet('Predictor'); sh.appendRow(['Time', 'Name', 'Phone', 'Exam', 'State', 'Category', 'Shift', 'Entered', 'Attempts', 'Wrong (guess)', 'Expected score', 'Actual marks', 'Out of', 'Sections', 'Exam id', 'Status', 'Ref']); sh.setFrozenRows(1); }
+  return sh;
+}
+/* When a bank releases a cut-off, one row here updates the page. "We said" holds the range we had shown before the release. */
+function predCutSheet(ss) {
+  let sh = ss.getSheetByName('Predictor cut-offs');
+  if (!sh) { sh = ss.insertSheet('Predictor cut-offs'); sh.appendRow(['Exam id', 'Exam', 'Year'].concat(PRED_CATS).concat(['We said, OBC low', 'We said, OBC high'])); sh.setFrozenRows(1); }
+  return sh;
+}
+function predKind(n) {
+  n = String(n).toLowerCase();
+  if (/computer/.test(n) && !/reason/.test(n)) return 'c';
+  if (/reason/.test(n)) return 'r';
+  if (/quan|numer|data|math|aptitude/.test(n)) return 'q';
+  if (/english|hindi|language|tamil/.test(n)) return 'e';
+  if (/aware|knowledge|affairs|studies|^g\.?[ak]\.?$|^ca$/.test(n)) return 'g';
+  return '';
+}
+const PRED_ORDER = {"ibpsckm": "gerq", "rrbpom": "rcgeq", "sbickm": "geqr", "rrbckm": "rcgeq", "sbipom": "rgeq", "ibpspom": "rgeq", "ibpsckp": "eqr", "rrbpop": "rq", "rrbckp": "rq", "sbickp": "eqr", "ibpspop": "eqr", "sbipop": "eqr", "ioblbo": "ergq", "niclam": "reqgc", "niclap": "erq", "niclaop": "erq", "sscchsl": "rgqe", "ssccgl": "rgqe", "tnpscg4": "egq"};
+function predBuild(ss) {
+  const p10 = function (v) { return String(v).replace(/\D/g, '').slice(-10); }, byName = {}, P = {}, key = function (v) { return txt(v).toLowerCase().replace(/\s+/g, ' '); };
+  Object.keys(PRED).forEach(function (id) { byName[key(PRED[id][0])] = id; P[id] = {}; });
+  const nn = function (v) { if (v === '' || v == null) return null; const x = Number(v); return isNaN(x) ? null : x; };
+  const cols = function (name, n) { const sh = ss.getSheetByName(name); return sh && sh.getLastRow() > 1 ? sh.getRange(2, 1, sh.getLastRow() - 1, n).getValues() : []; };
+  const sizes = function (id) { const s = PRED[id][1]; return { q: s.reduce(function (a, x) { return a + x[0]; }, 0), m: s.reduce(function (a, x) { return a + x[1]; }, 0) + PRED[id][2] }; };
+  const local = function (id, st) { return !PRED[id][4] || !st || st === 'Tamil Nadu' || st === 'Puducherry'; };
+  cols('Scorecards', 16).forEach(function (r) {
+    const id = byName[key(r[3])], k = p10(r[2]), st = txt(r[7]);
+    if (!id || k.length !== 10 || txt(r[4]) !== '2026') return;
+    if (st === 'Yet to write' || !local(id, txt(r[5]))) { delete P[id][k]; return; }
+    const z = sizes(id), o = { c: PRED_CATS.indexOf(txt(r[6])), sh: '', sm: [], sa: [] }, a = nn(r[15]), t = nn(r[10]);
+    if (a != null && a >= 0.25 * z.q && a <= z.q) o.att = Math.round(a);
+    if (t != null && t > 0 && t <= z.m && nn(r[11]) === z.m && (st === 'Cleared' || st === 'Did not clear')) { o.m = t; o.cl = st === 'Cleared' ? 1 : 0; }
+    P[id][k] = o;
+  });
+  cols('Scorecard marks', 11).forEach(function (r) {
+    const id = byName[key(r[3])], o = id && P[id][p10(r[2])], i = id ? PRED_ORDER[id].indexOf(predKind(r[6])) : -1;
+    if (!o || i < 0) return;
+    const s = PRED[id][1][i], m = nn(r[7]), a = nn(r[9]);
+    o.sm[i] = m != null && nn(r[8]) === s[1] && m > -s[1] && m <= s[1] ? m : undefined;
+    o.sa[i] = a != null && a >= 0 && a <= s[0] ? Math.round(a) : undefined;
+  });
+  cols('Predictor', 16).forEach(function (r) {
+    const id = txt(r[14]), k = p10(r[2]);
+    if (!PRED[id] || k.length !== 10 || /^(remove|test)/i.test(txt(r[15])) || !local(id, txt(r[4]))) return;
+    const o = P[id][k] = P[id][k] || { sm: [], sa: [] };
+    let s = []; try { s = JSON.parse(String(r[13]) || '[]'); } catch (x) {}
+    o.c = PRED_CATS.indexOf(txt(r[5])); if (txt(r[6])) o.sh = txt(r[6]);
+    if (txt(r[7]) === 'Marks') { o.m = nn(r[11]); o.cl = o.cl || 0; o.sm = s.map(function (x) { return x == null ? undefined : x; }); }
+    else { o.att = nn(r[8]); o.est = nn(r[10]); o.sa = s.map(function (x) { return x[0]; }); }
+  });
+  const res = { t: Date.now(), cats: PRED_CATS, e: {}, cut: [] }, up = function (a, b) { return a - b; };
+  Object.keys(P).forEach(function (id) {
+    const shl = [], e = { m: [], a: [], sm: [], sa: [], shl: shl }, si = function (v) { if (!v) return -1; let i = shl.indexOf(v); if (i < 0) { shl.push(v); i = shl.length - 1; } return i; };
+    PRED[id][1].forEach(function () { e.sm.push([]); e.sa.push([]); });
+    Object.keys(P[id]).forEach(function (k) {
+      const o = P[id][k], s = si(o.sh);
+      if (o.m != null) e.m.push([o.m, o.c, o.cl, s]);
+      if (o.att != null) e.a.push([o.att, o.c, s, o.est == null ? null : o.est]);
+      PRED[id][1].forEach(function (x, i) { if (o.sm[i] != null) e.sm[i].push(o.sm[i]); if (o.sa[i] != null) e.sa[i].push(o.sa[i]); });
+    });
+    e.m.sort(function (a, b) { return a[0] - b[0]; }); e.a.sort(function (a, b) { return a[0] - b[0]; });
+    e.sm.forEach(function (x) { x.sort(up); }); e.sa.forEach(function (x) { x.sort(up); });
+    if (e.m.length || e.a.length) res.e[id] = e;
+  });
+  cols('Predictor cut-offs', 5 + PRED_CATS.length).forEach(function (r) {
+    if (!PRED[txt(r[0])] || !nn(r[2])) return;
+    const c = {}; PRED_CATS.forEach(function (n, i) { const v = nn(r[3 + i]); if (v != null) c[n] = v; });
+    const lo = nn(r[3 + PRED_CATS.length]), hi = nn(r[4 + PRED_CATS.length]);
+    res.cut.push({ id: txt(r[0]), y: nn(r[2]), c: c, said: lo != null && hi != null ? [lo, hi] : null });
+  });
+  return JSON.stringify(res);
+}
+/* The anonymous numbers are worked out at most once in ten minutes and kept in the cache in pieces. */
+function predLive(ss, fresh) {
+  const c = CacheService.getScriptCache(), n = fresh ? null : c.get('pred_n');
+  if (n) { const ks = []; for (let i = 0; i < Number(n); i++) ks.push('pred_' + i); const g = c.getAll(ks), parts = ks.map(function (k) { return g[k]; }); if (parts.every(Boolean)) return parts.join(''); }
+  const s = predBuild(ss), put = {}; let k = 0;
+  for (let i = 0; i < s.length; i += 90000) put['pred_' + (k++)] = s.slice(i, i + 90000);
+  try { c.putAll(put, 700); c.put('pred_n', String(k), 600); } catch (x) {}
+  return s;
+}
+function predSave(ss, d, t) {
+  const P = PRED[d.exam], name = String(d.name || '').trim(), phone = String(d.phone || '').replace(/\D/g, '').slice(-10), int = function (v) { return typeof v === 'number' && v >= 0 && v === Math.floor(v); }, r2 = function (x) { return Math.round(x * 100) / 100; };
+  if (!P || !name || !/^[6-9]\d{9}$/.test(phone) || /^(\d)\1{9}$/.test(phone) || PRED_CATS.indexOf(d.cat) < 0 || !Array.isArray(d.secs) || d.secs.length !== P[1].length) return { ok: false, err: 'missing' };
+  const ex = typeof d.extra === 'number' && d.extra >= 0 && d.extra <= P[2] ? d.extra : 0, max = P[1].reduce(function (a, x) { return a + x[1]; }, 0) + P[2];
+  let att = '', wr = '', est = '', mk = '';
+  if (d.mode === 'm') {
+    mk = d.total;
+    if (typeof mk !== 'number' || !(mk >= -max / 4 && mk <= max)) return { ok: false, err: 'marks' };
+    if (d.secs.some(function (x, i) { return x != null && (typeof x !== 'number' || x > P[1][i][1] || x < -P[1][i][1] / 4); })) return { ok: false, err: 'marks' };
+    mk = r2(mk);
+  } else {
+    att = 0; wr = 0; est = ex;
+    for (let i = 0; i < P[1].length; i++) {
+      const x = d.secs[i], q = P[1][i][0], u = P[1][i][1] / q;
+      if (!Array.isArray(x) || !int(x[0]) || !int(x[1]) || x[0] > q || x[1] > x[0]) return { ok: false, err: 'attempts' };
+      att += x[0]; wr += x[1]; est += (x[0] - x[1]) * u - x[1] * u * P[3];
+    }
+    if (!att) return { ok: false, err: 'attempts' };
+    est = r2(est);
+  }
+  const ck = 'predp_' + phone, c = CacheService.getScriptCache(), used = Number(c.get(ck) || 0);
+  if (used >= 15) return { ok: false, err: 'limit' };
+  c.put(ck, String(used + 1), 21600);
+  const sh = predSheet(ss);
+  let before = null;
+  if (d.mode === 'm') body(sh).forEach(function (r) { if (txt(r[14]) === d.exam && String(r[2]).replace(/\D/g, '').slice(-10) === phone && r[10] !== '') before = Number(r[10]); });
+  sh.appendRow([t, clean(name, 100), phone, P[0], d.state === 'Other state' ? 'Other state' : 'Tamil Nadu', d.cat, clean(d.shift, 30), d.mode === 'm' ? 'Marks' : 'Attempts', att, wr, est, mk, max, JSON.stringify(d.secs), d.exam, 'New', refc(d.ref)]);
+  return { ok: true, before: before };
+}
+
 /* ---------- write ---------- */
 const LEAD = { Enquiries: { status: 8, time: 9, notes: 10 }, Diagnostic: { status: 12 }, Waitlist: { status: 6 }, Payments: { status: 9, by: 10, time: 11, notes: 12 } };
 const OK_STATUS = ['New', 'Called', 'Interested', 'Joined', 'Not interested', 'Waiting', 'Informed', 'Verified', 'Not found'];
@@ -545,6 +684,7 @@ function doPost(e) {
   try {
     if (d.type === 'progress') return out(myProgress(ss, d));
     if (d.type === 'scoreresult') return out(scoreResult(ss, d));
+    if (d.type === 'predict') { lock.waitLock(20000); return out(predSave(ss, d, t)); }
     if (d.type === 'doubt') {
       const a = studentAuth(ss, d);
       if (a.err) return out({ ok: false, err: a.err });
